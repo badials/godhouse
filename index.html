@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-6"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-7"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -74,7 +74,7 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 #mine,#regav{display:flex;align-items:center;gap:12px;background:none;color:inherit;padding:0;font-size:18px;min-height:0;text-align:left}#mine{--a:48px}#regav{--a:72px}#mine u,#regav u{font-size:14px;font-weight:400}#mine>span:last-child,#regav>span:last-child{display:grid;overflow-wrap:anywhere}
 #rank .av{--a:28px;margin-right:9px}#throne .av{--a:92px;margin:2px 6px 8px}#throne .av svg{width:100%;margin:0}
 #avd{position:fixed;inset:0;z-index:12;background:#3d080ef7;display:grid;overflow:auto;place-content:safe center;justify-items:center;gap:14px;padding:18px;text-align:center}
-.emd{position:fixed;inset:0;z-index:12;background:#3d080ef7;display:grid;overflow:auto;place-content:safe center;padding:18px}.emd form{display:grid;gap:12px;width:min(92vw,420px)}.emd p{margin:0}
+.emd{position:fixed;inset:0;z-index:10;background:#3d080ef7;display:grid;overflow:auto;place-content:safe center;padding:18px}.emd form{display:grid;gap:12px;width:min(92vw,420px)}.emd p{margin:0}
 #avg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:12px;width:min(88vw,420px)}#avg button{background:none;padding:0;min-height:0;border-radius:50%;--a:100%;aspect-ratio:1}#avg .av{aspect-ratio:1;height:auto}#avg [aria-pressed=true] .av{box-shadow:0 0 0 5px var(--gold)}
 #crop{display:grid;justify-items:center;gap:12px}#crop canvas{width:min(70vw,260px);border-radius:50%;box-shadow:0 0 0 4px var(--gold);touch-action:none;cursor:grab}#crop input{padding:0;background:none;accent-color:var(--gold);width:min(70vw,260px)}
 .up{display:inline-flex;align-items:center;justify-content:center;background:var(--deep);border-radius:10px;padding:10px 18px;min-height:48px;font-weight:800;cursor:pointer}.up input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.up:focus-within{outline:3px solid #fff}
@@ -88,13 +88,12 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
   <button id="ago">Entra</button><button type="button" class="link" id="asw">Non hai un account? Registrati</button><button type="button" class="link" id="apers">Password dimenticata?</button></form>
 </main>
 <main id="home" hidden>
- <header class="me" id="top"><div class="io"><button id="mine" aria-label="Cambia avatar"><span class="av"></span><span><span class="wel">Benvenuto, <b id="hello"></b></span><u>Cambia avatar</u></span></button><button id="emb" hidden></button></div><button style="margin-left:auto" class="aud alt"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button class="alt" id="logout">Esci</button></header>
+ <header class="me" id="top"><button id="mine"><span class="av"></span><span><span class="wel">Benvenuto, <b id="hello"></b></span><u>Account</u></span></button><button style="margin-left:auto" class="aud alt"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></header>
  <div id="news" role="status" hidden><b>Nuova versione disponibile</b><button id="reload">Aggiorna</button></div>
  <div><div class="fan" id="fan"></div><h1>Godhouse Games Arena</h1><p>Carte, giochi da tavolo, dadi e giochi di gruppo con gli amici della Godhouse.</p>
  <div id="subito"><button id="resume" hidden>Riprendi la partita</button><h2 id="th" hidden>Tavoli aperti</h2><div id="tables"></div></div>
  <h2>A cosa giochiamo?</h2><div id="cats" role="group" aria-label="Categoria"></div><div id="games"></div></div>
  <div class="panel">
-  <button class="alt" id="avvisi" hidden>Avvisami quando mi invitano</button>
   
   <h2>Ti hanno dato un codice?</h2>
   <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Codice della stanza" placeholder="Codice"><button id="join">Entra</button></div>
@@ -223,7 +222,13 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 <div id="avvia" hidden role="dialog" aria-modal="true" aria-labelledby="avn"><div class="avc"><header><span id="avi"></span><h2 id="avn"></h2><button class="alt" id="avr">Regole</button><button class="alt" id="avx" aria-label="Chiudi">✕</button></header>
  <div class="avb"><p id="info"></p><h3 id="nh">Quanti giocatori?</h3><div class="sce" id="nums"></div><h3 id="toh">A quanti punti si vince?</h3><div class="sce" id="tos"></div><div id="casa" hidden><button aria-pressed="false">Regole nostre</button><p></p></div></div>
  <footer><button id="create">Gioca online con gli amici</button><div class="row"><button id="cpu">Contro il computer</button><button id="same">Stesso telefono</button></div></footer></div></div>
-<div id="emd" class="emd" hidden><form class="panel"><h2>La tua email</h2><p>Serve per entrare e per cambiare la password se la dimentichi. Il nome utente continua a funzionare.</p><label>Email<input id="eme" type="email" autocomplete="email" maxlength="190" required></label><label>La tua password di adesso<input id="emp" type="password" autocomplete="current-password" required></label><p class="msg" id="emm" role="status" hidden></p><button id="emo">Mandami la conferma</button><button type="button" class="alt" id="emx">Chiudi</button></form></div>
+<div id="conto" class="emd" hidden role="dialog" aria-modal="true" aria-labelledby="cot"><div class="panel"><header><span id="coa"></span><div><h2 id="cot">Account</h2><b id="con"></b></div><button class="alt" id="cox" aria-label="Chiudi">✕</button></header>
+ <div class="voci"><button id="coav">Avatar<small>Cambia</small></button>
+ <details id="emd" name="conto"><summary>Email di recupero<small id="emst"></small></summary><form><p>Serve per entrare e per cambiare la password se la dimentichi. Il nome utente continua a funzionare.</p><label>Email<input id="eme" type="email" autocomplete="email" maxlength="190" required></label><label>La tua password<input id="emp" type="password" autocomplete="current-password" required></label><p class="msg" id="emm" role="status" hidden></p><button id="emo">Mandami la conferma</button></form></details>
+ <details id="pwd" name="conto"><summary>Password<small>Cambia</small></summary><form><input type="text" autocomplete="username" id="pwu" hidden><label>Password di adesso<input id="pwo" type="password" autocomplete="current-password" required></label><label>Password nuova, almeno 8 caratteri<input id="pwn" type="password" autocomplete="new-password" minlength="8" required></label><p class="msg" id="pwm" role="status" hidden></p><button id="pwk">Cambia password</button></form></details>
+ <button id="avvisi" hidden>Avvisi degli inviti<small>Attiva</small></button>
+ <button id="cost">Le tue statistiche<small>Apri</small></button></div>
+ <button class="alt" id="logout">Esci dall'account</button></div></div>
 <div id="pick" hidden></div>
 <div id="over" hidden><h2 id="ot"></h2><div class="big" id="ob"></div><table id="sums"></table><div id="tots"></div><p id="op"></p><div id="rdy"></div><button id="ok"></button><button class="alt" id="chat2" hidden>Manda un messaggio</button><button class="alt" id="ox">Torna all'inizio</button></div>
 <div id="chat" aria-live="polite"></div><div id="phr" role="dialog" aria-label="Messaggi veloci" hidden></div>
@@ -456,8 +461,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-26-6"></script>
-<script src="viste.js?v=2026-12-26-6"></script><script src="sium.js?v=2026-12-26-6"></script>
+<script src="giochi.js?v=2026-12-26-7"></script>
+<script src="viste.js?v=2026-12-26-7"></script><script src="sium.js?v=2026-12-26-7"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -549,7 +554,7 @@ const ICO={briscola:()=>card(20),tressette:()=>card(12),scopa:()=>card(6),bazzig
 // Il pannello si chiude anche con «indietro» del telefono
 function apri(g){pickGame(g);$('avi').innerHTML=icona(g);$('avn').textContent=GAMES[g].name;$('avvia').hidden=false;$('avvia').querySelector('.avb').scrollTop=0;$('create').focus({preventScroll:true});try{history.pushState({avvia:1},'')}catch{}}
 function chiudi(ind){if($('avvia').hidden)return;$('avvia').hidden=true;if(!ind)try{if(history.state?.avvia)history.back()}catch{}}
-addEventListener('popstate',()=>chiudi(true));$('avx').onclick=()=>chiudi();$('avvia').onclick=e=>{if(e.target===$('avvia'))chiudi()};$('avr').onclick=()=>rules(game);
+addEventListener('popstate',()=>{chiudi(true);conto(false,true)});$('avx').onclick=()=>chiudi();$('avvia').onclick=e=>{if(e.target===$('avvia'))chiudi()};$('avr').onclick=()=>rules(game);
 function showCat(){const l=Object.entries(GAMES).filter(([k])=>catOf(k)===cat);
  $('cats').innerHTML=Object.entries(CATS).map(([k,t])=>`<button data-c="${k}" aria-pressed="${k===cat}">${t}</button>`).join('');
  $('games').innerHTML=l.map(([k,G])=>`<div class="gio"><button data-g="${k}"><span class="ico">${icona(k)}</span><b>${G.name}</b><small>${quanti(G)}</small></button><button class="reg" data-r="${k}" aria-label="Regolamento di ${G.name}" title="Regolamento">?</button></div>`).join('')||'<p>In arrivo. Per ora si gioca a carte.</p>';
@@ -839,7 +844,7 @@ function listen(room){let off=null,dead=false;FB.getRoom(room+'-chat').then(x=>{
 let back0=null;
 function sheet(t,b){back0=document.activeElement;$('sht').innerHTML=t;$('shb').innerHTML=b;$('sheet').hidden=false;$('sheet').scrollTop=0;$('shx').focus({preventScroll:true})}
 $('shx').onclick=()=>{$('sheet').hidden=true;back0?.focus?.({preventScroll:true})};$('sheet').onclick=e=>{if(e.target===$('sheet'))$('shx').click()};
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('sheet').hidden)$('shx').click();else chiudi()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('sheet').hidden)$('shx').click();else if(!$('avd').hidden)$('avno').click();else{chiudi();conto()}});
 const rules=g=>sheet(GAMES[g].name,`<p>${GAMES[g].min?`Si gioca da ${GAMES[g].min} a ${GAMES[g].np[0]}, ognuno dal suo dispositivo.`:GAMES[g].np.length>1?'Si gioca in '+GAMES[g].np.join(', ').replace(/, (\d)$/,' o $1')+'.':'Si gioca in 2.'}</p>`+(GAMES[g].rules||RULES[g]));
 $('rul').onclick=()=>S&&rules(S.game);
 
@@ -900,7 +905,7 @@ const folkAv={};
 async function notify(title,body){if(!('Notification'in window)||Notification.permission!=='granted')return;const o={body,icon:'icona.png',tag:'invito'};
  try{const r=await navigator.serviceWorker?.getRegistration();if(r)return await r.showNotification(title,o);const n=new Notification(title,o);n.onclick=()=>{window.focus();n.close()}}catch(e){console.warn('avviso',e)}}
 const canAsk=()=>$('avvisi').hidden=!('Notification'in window)||Notification.permission!=='default';
-$('avvisi').onclick=async()=>{const p=await Notification.requestPermission();canAsk();msg(p==='granted'?'Fatto: ti avviso anche se stai guardando un\'altra scheda o app, finché il sito resta aperto.':'Avvisi non attivati. Gli inviti li vedi comunque qui sul sito.')};canAsk();
+$('avvisi').onclick=async()=>{const p=await Notification.requestPermission();canAsk();conto();msg(p==='granted'?'Fatto: ti avviso anche se stai guardando un\'altra scheda o app, finché il sito resta aperto.':'Avvisi non attivati. Gli inviti li vedi comunque qui sul sito.')};canAsk();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('invsi').onclick=()=>{const x=inviteNow;if(!x)return;if(!$('game').hidden)quit();$('invito').hidden=true;online(()=>join(x.code))};
 $('invno').onclick=async()=>{const x=inviteNow;if(!x)return;$('invito').hidden=true;try{await FB.change(x.code,r=>{const s=r&&JSON.parse(r.j);if(!s||s.phase!=='wait'||!invited(s,myName))return null;s.inv[myName]=0;s.n++;return pack(s)})}catch{showInvites()}};
@@ -909,7 +914,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-26-6';let newest='';
+const VERSION='2026-12-26-7';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -929,7 +934,13 @@ $('avok').onclick=async()=>{let a=avSel;if(photo){const c=document.createElement
  $('avok').disabled=true;try{await avDone(a);$('avd').hidden=true}catch{avm('Non riesco a salvare l\'avatar. Controlla la connessione e riprova.')}$('avok').disabled=false};
 const showReg=()=>$('regav').querySelector('.av').outerHTML=avatar(regAv),showMine=()=>$('mine').querySelector('.av').outerHTML=avatar(myAv);
 $('regav').onclick=()=>openAv(regAv,a=>{regAv=a;showReg()});
-$('mine').onclick=()=>openAv(myAv,async a=>{if(a!==myAv){await FB.setAvatar(a);myAv=a;showMine();ranking()}});showReg();
+// Sezione account: si chiude anche con «indietro» del telefono
+function conto(apre,ind){const C=$('conto');if(C.hidden===!apre)return;C.hidden=!apre;if(apre){$('coa').innerHTML=avatar(myAv);$('con').innerHTML=nm(myName);$('pwu').value=myName;for(const e of['emp','pwo','pwn'])$(e).value='';emm('');pwm('');$('emd').open=$('pwd').open=false;showMail();$('cox').focus({preventScroll:true});try{history.pushState({avvia:1},'')}catch{}}else if(!ind)try{if(history.state?.avvia)history.back()}catch{}}
+$('mine').onclick=()=>conto(true);$('cox').onclick=()=>conto();$('conto').onclick=e=>{if(e.target===$('conto'))conto()};$('cost').onclick=()=>{conto();stats(myName)};
+const pwm=t=>{$('pwm').hidden=!t;$('pwm').textContent=t||''};
+$('pwd').querySelector('form').onsubmit=async e=>{e.preventDefault();const n=$('pwn').value;if(n.length<8)return pwm('La password nuova deve avere almeno 8 caratteri.');$('pwk').disabled=true;pwm('Un momento…');
+ try{await FB.setPass($('pwo').value,n);$('pwo').value=$('pwn').value='';pwm('Fatto: da adesso entri con la password nuova.')}catch(x){pwm(/credential|wrong-password/.test(x?.code)?'La password di adesso non è giusta.':authErr(x))}$('pwk').disabled=false};
+$('coav').onclick=()=>openAv(myAv,async a=>{if(a!==myAv){await FB.setAvatar(a);myAv=a;showMine();$('coa').innerHTML=avatar(a);ranking()}});showReg();
 const MAILRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const amsg=t=>{$('amsg').hidden=!t;$('amsg').textContent=t||''};
 function form(k){step=k;$('auth').hidden=false;$('home').hidden=$('aform').hidden=true;$('aform').hidden=false;
@@ -950,9 +961,8 @@ $('aform').onsubmit=async e=>{e.preventDefault();if(working)return;const u=$('au
 $('apers').onclick=async()=>{const u=$('au').value.trim().toLowerCase();if(!u)return amsg('Scrivi qui sotto il nome utente o l\'email, poi tocca di nuovo «Password dimenticata?».');if(working)return;amsg('Un momento…');$('apers').disabled=true;
  try{await FB.reset(u);amsg('Se l\'email è collegata e confermata, ti è arrivato un link per scegliere una password nuova. Guarda anche nello spam.')}catch(e){amsg(authErr(e))}$('apers').disabled=false};
 const emm=t=>{$('emm').hidden=!t;$('emm').textContent=t||''};
-async function showMail(){try{const m=await FB.email();$('emb').hidden=false;$('emb').textContent=m.vera||(m.attesa?'Conferma email':'Aggiungi email');$('emb').title=m.vera?'Email collegata, tocca per cambiarla':'Serve per recuperare la password';$('eme').value=m.vera||m.attesa||''}catch{$('emb').hidden=true}}
-$('emb').onclick=()=>{emm('');$('emp').value='';$('emd').hidden=false};$('emx').onclick=()=>$('emd').hidden=true;
-$('emd').firstChild.onsubmit=async e=>{e.preventDefault();const m=$('eme').value.trim().toLowerCase();if(!MAILRE.test(m))return emm('Controlla l\'email: non sembra giusta.');$('emo').disabled=true;emm('Un momento…');
+async function showMail(){try{const m=await FB.email();$('emd').hidden=$('pwd').hidden=false;$('emst').textContent=m.vera||(m.attesa?'Da confermare':'Aggiungi');$('eme').value=m.vera||m.attesa||''}catch{$('emd').hidden=$('pwd').hidden=true}}
+$('emd').querySelector('form').onsubmit=async e=>{e.preventDefault();const m=$('eme').value.trim().toLowerCase();if(!MAILRE.test(m))return emm('Controlla l\'email: non sembra giusta.');$('emo').disabled=true;emm('Un momento…');
  try{await FB.setEmail(m,$('emp').value);$('emp').value='';emm('Ti ho mandato un\'email: aprila e tocca il link. Poi rientra con la tua password di sempre. Se non la vedi guarda nello spam.');showMail()}
  catch(x){emm(/credential|wrong-password/.test(x?.code)?'La password non è giusta.':x?.code==='permission-denied'?'L\'email non è ancora attiva su questo sito.':x?.code==='auth/email-already-in-use'?'Questa email è già usata da un altro account.':authErr(x))}$('emo').disabled=false};
 let current=null;
@@ -961,9 +971,9 @@ async function user(u){current=u;if(working)return;offTables?.();offTables=null;
  let p;try{p=await FB.profile()}catch(e){if(e?.code!=='permission-denied'){amsg('Non riesco a collegarmi. Ricarica la pagina.');return}}
  if(current!==u)return;if(!p)return form('code');
  myId=u.id;myName=p.name;myAv=p.avatar||'a0';showMine();amsg('');$('auth').hidden=true;$('hello').innerHTML=nm(myName);showMail();leave();msg('');offTables=FB.tables(showTables,()=>{});FB.clean().catch(()=>{})}
-$('logout').onclick=()=>FB.logout();
+$('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-26-6"></script>
+<script type="module" src="online.js?v=2026-12-26-7"></script>
 </body></html>

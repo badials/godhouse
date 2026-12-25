@@ -21,6 +21,7 @@ try{
   async email(){const e=auth.currentUser?.email;if(!finta(e))return{vera:e};const n=await nome(name());return{attesa:n?.uid===auth.currentUser.uid?n.email:''}},
   async setEmail(e,p){const u=auth.currentUser;await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,p));const n=(await api.profile()).name,r=F.doc(db,'names',n),old=await nome(n);
    await F.setDoc(r,{uid:u.uid,email:e});try{await A.verifyBeforeUpdateEmail(u,e)}catch(x){await F.setDoc(r,{uid:u.uid,email:old?.email||''}).catch(()=>{});throw x}},
+  async setPass(o,n){const u=auth.currentUser;await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,o));await A.updatePassword(u,n)},
   async reset(u){const e=u.includes('@')?u:(await nome(u))?.email;if(!e)throw{code:'senza-email'};await A.sendPasswordResetEmail(auth,e)},
   register:(u,p)=>A.createUserWithEmailAndPassword(auth,mail(u),p),
   logout:()=>A.signOut(auth),
