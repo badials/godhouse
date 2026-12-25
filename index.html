@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-4"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-5"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -91,19 +91,15 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
  <header class="me" id="top"><button id="mine" aria-label="Cambia avatar"><span class="av"></span><span><span class="wel">Benvenuto, <b id="hello"></b></span><u>Cambia avatar</u></span></button><button style="margin-left:auto" class="aud alt"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button class="alt" id="logout">Esci</button></header>
  <div id="news" role="status" hidden><b>Nuova versione disponibile</b><button id="reload">Aggiorna</button></div>
  <div><div class="fan" id="fan"></div><h1>Godhouse Games Arena</h1><p>Carte, giochi da tavolo, dadi e giochi di gruppo con gli amici della Godhouse.</p>
- <h2>Scegli il gioco</h2><div class="games" id="cats" role="group" aria-label="Categoria"></div><div id="games"></div><h2 class="sub" id="nh">Quanti giocatori?</h2><div class="games" id="nums"></div><h2 class="sub" id="toh">A quanti punti si vince?</h2><div class="games" id="tos"></div><div id="casa" hidden><button aria-pressed="false">Regole nostre</button><p></p></div><p id="info"></p></div>
+ <div id="subito"><button id="resume" hidden>Riprendi la partita</button><h2 id="th" hidden>Tavoli aperti</h2><div id="tables"></div></div>
+ <h2>A cosa giochiamo?</h2><div id="cats" role="group" aria-label="Categoria"></div><div id="games"></div></div>
  <div class="panel">
   <button class="alt" id="avvisi" hidden>Avvisami quando mi invitano</button>
   <button class="alt" id="emb" hidden></button>
-  <button id="resume" hidden>Riprendi la partita</button>
   
-  <h2>Online</h2>
-  <button id="create">Crea una stanza</button>
+  <h2>Ti hanno dato un codice?</h2>
   <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Codice della stanza" placeholder="Codice"><button id="join">Entra</button></div>
   <p class="msg" id="msg" role="status" hidden></p>
-  <h2 id="th" hidden>Tavoli aperti</h2><div id="tables"></div>
-  <h2>Senza stanza online</h2>
-  <div class="row"><button class="alt" id="same">Stesso telefono</button><button class="alt" id="cpu">Contro il computer</button></div>
  </div>
  <section id="king"><h2>RE DELLA GODHOUSE</h2><div id="throne"></div><table id="rank"></table><button id="mystats">Le tue statistiche</button><p>Contano solo le partite online vinte contro altri giocatori, non quelle contro il computer.</p></section>
 </main>
@@ -224,6 +220,10 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 <div id="fly" aria-hidden="true"></div><div id="bubs" aria-live="polite"></div><div id="goal" role="status" hidden></div>
 <div id="avd" hidden><h2>Scegli il tuo avatar</h2><div id="avg"></div><div id="crop" hidden><canvas width="256" height="256" aria-label="Trascina la foto per centrarla"></canvas><label>Ingrandisci<input id="zoom" type="range" min="1" max="4" step=".01" value="1"></label></div>
  <label class="up">Carica una foto<input id="file" type="file" accept="image/*"></label><p class="msg" id="avm" role="status" hidden></p><div class="row"><button id="avok">Usa questo</button><button class="alt" id="avno">Annulla</button></div></div>
+<!-- Pannello per avviare una partita: tutte le scelte e i tasti per partire stanno qui -->
+<div id="avvia" hidden role="dialog" aria-modal="true" aria-labelledby="avn"><div class="avc"><header><span id="avi"></span><h2 id="avn"></h2><button class="alt" id="avr">Regole</button><button class="alt" id="avx" aria-label="Chiudi">✕</button></header>
+ <div class="avb"><p id="info"></p><h3 id="nh">Quanti giocatori?</h3><div class="sce" id="nums"></div><h3 id="toh">A quanti punti si vince?</h3><div class="sce" id="tos"></div><div id="casa" hidden><button aria-pressed="false">Regole nostre</button><p></p></div></div>
+ <footer><button id="create">Gioca online con gli amici</button><div class="row"><button id="cpu">Contro il computer</button><button id="same">Stesso telefono</button></div></footer></div></div>
 <div id="emd" class="emd" hidden><form class="panel"><h2>La tua email</h2><p>Serve per entrare e per cambiare la password se la dimentichi. Il nome utente continua a funzionare.</p><label>Email<input id="eme" type="email" autocomplete="email" maxlength="190" required></label><label>La tua password di adesso<input id="emp" type="password" autocomplete="current-password" required></label><p class="msg" id="emm" role="status" hidden></p><button id="emo">Mandami la conferma</button><button type="button" class="alt" id="emx">Chiudi</button></form></div>
 <div id="pick" hidden></div>
 <div id="over" hidden><h2 id="ot"></h2><div class="big" id="ob"></div><table id="sums"></table><div id="tots"></div><p id="op"></p><div id="rdy"></div><button id="ok"></button><button class="alt" id="chat2" hidden>Manda un messaggio</button><button class="alt" id="ox">Torna all'inizio</button></div>
@@ -457,8 +457,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-26-4"></script>
-<script src="viste.js?v=2026-12-26-4"></script><script src="sium.js?v=2026-12-26-4"></script>
+<script src="giochi.js?v=2026-12-26-5"></script>
+<script src="viste.js?v=2026-12-26-5"></script><script src="sium.js?v=2026-12-26-5"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -536,18 +536,29 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let game=GAMES[store.get('game')]?store.get('game'):'briscola',np=store.get('np')||2,to;
 const toText=s=>!s.to?'':GAMES[s.game].toLabel?GAMES[s.game].toLabel(+s.to).replace('Solo','solo'):GAMES[s.game].games&&+s.to===1?'partita secca':GAMES[s.game].games?`a chi arriva primo a ${+s.to} vittorie`:`a ${+s.to} punti`;
 // Categorie: un gioco nuovo si mette nella sua con cat:'tavolo' o cat:'dadi'
-const CATS={carte:'Carte',tavolo:'Giochi da tavolo',dadi:'Dadi',gruppo:'Giochi di gruppo'},catOf=g=>GAMES[g].cat||'carte';let cat=catOf(game),casa=false;
+const CATS={carte:'Carte',tavolo:'Tavolo',dadi:'Dadi',gruppo:'Gruppo'},catOf=g=>GAMES[g].cat||'carte';let cat=catOf(game),casa=false;
 $('casa').onclick=e=>{if(!e.target.closest('button'))return;store.set('casa-'+game,!casa);pickGame(game)};
 function pickGame(g,k=np){game=g;cat=catOf(g);const G=GAMES[g];np=G.np.includes(k)?k:G.np[0];store.set('game',g);store.set('np',np);
  $('nums').innerHTML=G.np.map(k=>`<button data-k="${k}" aria-pressed="${k===np}">${k>3&&!G.solo?k+' a squadre':k}</button>`).join('');$('info').textContent=G.info;$('casa').hidden=!G.casa;casa=!!G.casa&&(store.get('casa-'+g)??!!G.casaSi)===true;$('casa').firstChild.textContent=G.casaN||'Regole nostre';$('casa').firstChild.setAttribute('aria-pressed',casa);$('casa').lastChild.textContent=G.casa||'';pickTo(+store.get('to-'+g+np));showCat()}
+// Icone dei giochi, fatte con i pezzi veri
+const ICO={briscola:()=>card(20),tressette:()=>card(12),scopa:()=>card(6),bazziga:()=>card(10),goal:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff6e2" stroke="#26130c" stroke-width="3"/><path d="M30 19l10.500 7.600-4 12.300h-13l-4-12.300z" fill="#26130c"/><path d="M30 19V5M40.500 26.600 54 22M36.500 38.900 45 50M23.500 38.900 15 50M19.500 26.600 6 22" stroke="#26130c" stroke-width="3" fill="none"/></svg>',salta:()=>card(28),scalda:()=>VIEWS.pezzi.manoSvg(45),ultima:()=>VIEWS.pezzi.ucard(104),
+ tris:()=>VIEWS.pezzi.tris,quattro:()=>VIEWS.pezzi.token(0),navale:()=>VIEWS.pezzi.disegno(1),dadi:()=>VIEWS.pezzi.die(5),
+ lupi:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#14203f" stroke="#26130c" stroke-width="3"/><circle cx="40" cy="20" r="11" fill="#f7e6a8"/><path d="M12 52c2-12 6-17 8-22l-3-12 10 7 7-1 9 5 8 1-2 5-10 3c1 6 4 10 5 14z" fill="#8d97a3" stroke="#26130c" stroke-width="2.500" stroke-linejoin="round"/><circle cx="33" cy="29" r="1.800" fill="#c5281f"/></svg>',
+ white:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#23528f" stroke="#26130c" stroke-width="3"/><path d="M19 13h22v18H19z" fill="#fff6e2" stroke="#26130c" stroke-width="2.500"/><path d="M19 25h22v5H19z" fill="#c5281f"/><path d="M11 31h38v5H11z" fill="#fff6e2" stroke="#26130c" stroke-width="2.500"/><text x="30" y="53" font-size="17" font-weight="800" text-anchor="middle" fill="#f7c53f">?</text></svg>',
+ nomi:()=>'<svg viewBox="0 0 60 60"><g stroke="#26130c" stroke-width="2.500"><rect x="5" y="8" width="24" height="20" rx="4" fill="#c5281f"/><rect x="32" y="8" width="24" height="20" rx="4" fill="#fbf0d6"/><rect x="5" y="32" width="24" height="20" rx="4" fill="#fbf0d6"/><rect x="32" y="32" width="24" height="20" rx="4" fill="#2a62a8"/></g></svg>'},
+ icona=k=>ICO[k]?.()||'',quanti=G=>G.min?`${G.min}–${G.np[0]} giocatori`:G.np.length<2?`${G.np[0]} giocatori`:G.np.length===2?`${G.np[0]} o ${G.np[1]} giocatori`:G.np.at(-1)-G.np[0]===G.np.length-1?`${G.np[0]}–${G.np.at(-1)} giocatori`:G.np.join(', ').replace(/, (\d+)$/,' o $1')+' giocatori';
+// Il pannello si chiude anche con «indietro» del telefono
+function apri(g){pickGame(g);$('avi').innerHTML=icona(g);$('avn').textContent=GAMES[g].name;$('avvia').hidden=false;$('avvia').querySelector('.avb').scrollTop=0;$('create').focus({preventScroll:true});try{history.pushState({avvia:1},'')}catch{}}
+function chiudi(ind){if($('avvia').hidden)return;$('avvia').hidden=true;if(!ind)try{if(history.state?.avvia)history.back()}catch{}}
+addEventListener('popstate',()=>chiudi(true));$('avx').onclick=()=>chiudi();$('avvia').onclick=e=>{if(e.target===$('avvia'))chiudi()};$('avr').onclick=()=>rules(game);
 function showCat(){const l=Object.entries(GAMES).filter(([k])=>catOf(k)===cat);
  $('cats').innerHTML=Object.entries(CATS).map(([k,t])=>`<button data-c="${k}" aria-pressed="${k===cat}">${t}</button>`).join('');
- $('games').innerHTML=l.map(([k,G])=>`<div class="gr"><button data-g="${k}" aria-pressed="${k===game}">${G.name}</button><button class="alt" data-r="${k}" aria-label="Regolamento di ${G.name}">Regolamento</button></div>`).join('')||'<p>In arrivo. Per ora si gioca a carte.</p>';
- const has=cat===catOf(game);for(const e of document.querySelectorAll('#nh,#nums,#info'))e.hidden=!has||e.id!=='info'&&GAMES[game].np.length<2;if(!has)$('toh').hidden=$('tos').hidden=$('casa').hidden=true;for(const b of['create','same','cpu'])$(b).disabled=!has||b!=='create'&&!!GAMES[game].online&&!(b==='cpu'&&GAMES[game].cpuNp)}
+ $('games').innerHTML=l.map(([k,G])=>`<div class="gio"><button data-g="${k}"><span class="ico">${icona(k)}</span><b>${G.name}</b><small>${quanti(G)}</small></button><button class="reg" data-r="${k}" aria-label="Regolamento di ${G.name}" title="Regolamento">?</button></div>`).join('')||'<p>In arrivo. Per ora si gioca a carte.</p>';
+ const has=cat===catOf(game);for(const e of document.querySelectorAll('#nh,#nums,#info'))e.hidden=!has||e.id!=='info'&&GAMES[game].np.length<2;if(!has)$('toh').hidden=$('tos').hidden=$('casa').hidden=true;for(const b of['same','cpu'])$(b).hidden=!!GAMES[game].online&&!(b==='cpu'&&GAMES[game].cpuNp)}
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;const f=Object.keys(GAMES).find(k=>catOf(k)===cat);if(cat===catOf(game))pickGame(game);else if(f)pickGame(f);else showCat()};
 function pickTo(k){const l=goals(game,np);to=l.includes(k)?k:l[0];$('toh').hidden=$('tos').hidden=l.length<2;$('toh').textContent=GAMES[game].toTitle||(GAMES[game].games?'Quante partite?':'A quanti punti si vince?');$('tos').innerHTML=[...l].sort((a,b)=>a-b).map(k=>`<button data-k="${k}" aria-pressed="${k===to}">${GAMES[game].toLabel?.(k)||(GAMES[game].games?k===1?'Partita secca':'A '+k+' vittorie':k+' punti')}</button>`).join('')}
 $('tos').onclick=e=>{const b=e.target.closest('button');if(b){store.set('to-'+game+np,b.dataset.k);pickTo(+b.dataset.k)}};
-$('games').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.r?rules(b.dataset.r):pickGame(b.dataset.g)};$('nums').onclick=e=>{const b=e.target.closest('button');if(b)pickGame(game,+b.dataset.k)};pickGame(game);
+$('games').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.r?rules(b.dataset.r):apri(b.dataset.g)};$('nums').onclick=e=>{const b=e.target.closest('button');if(b)pickGame(game,+b.dataset.k)};pickGame(game);
 const tab=(...r)=>`<table>${r.map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>`,ul=(...l)=>`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 const RULES={
 briscola:`<h3>Scopo</h3><p>Fare più punti degli altri con le carte prese. In tutto sono 120: la partita è di chi ne fa almeno 61. Sul 60 pari non vince nessuno. La sfida è di chi arriva primo a <b>3 vittorie</b>.</p>
@@ -574,12 +585,12 @@ goal:`<h3>Scopo</h3><p>Fare più goal dell'avversario prima che finiscano i mazz
 <h3>Come si gioca</h3>${ul('12 carte a testa in un mazzo coperto. Le altre 16 stanno coperte sul tavolo, in 4 file da 4.','Al tuo turno scopri una carta del tuo mazzo: vale per tutto il turno.','Parti sempre dalla tua prima fila, anche se è già tutta scoperta.','Se la carta scelta ha lo stesso <b>numero</b> o lo stesso <b>seme</b> della tua, passi alla fila dopo.','Si avanza solo dritto o in diagonale.','Se arrivi in fondo all\'ultima fila è <b>goal</b>, e il turno passa.')}
 <h3>A ogni fila scegli una cosa sola</h3>${ul('Avanzi su una carta già scoperta che corrisponde, se da lì puoi proseguire.','Oppure ne giri una coperta: se corrisponde vai avanti da quella, se non corrisponde perdi il turno.')}
 <h3>Saltare il turno</h3><p>Dopo aver scoperto la tua carta puoi toccare «Salta turno», per non girare altre carte all'avversario. Se non hai nessuna carta utile il turno passa da solo.</p>`};
-const me=()=>myName,msg=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
+const me=()=>myName,msg=t=>{if(t)chiudi();$('msg').hidden=!t;$('msg').textContent=t||''};
 const save=()=>store.set('sess-'+myId,S&&{mode,seat,code,S:mode==='net'?null:S});
 const say=t=>$('say').textContent=t;
 
 function leave(){hush();dealt='';clearTimeout(peekT);peekKey='';grounded();clearTimeout(timer);clearTimeout(cput);unsub?.();unsub=null;S=null;bDone=bPend=null;document.querySelector('.cori')?.remove();showing=busy=false;$('game').hidden=$('over').hidden=$('pick').hidden=true;$('home').hidden=false;$('resume').hidden=!store.get('sess-'+myId);$('takeover').hidden=true;clearTimeout(idle);if(FB){ranking();showInvites()}}
-function enter(){$('home').hidden=true;$('game').hidden=false;msg('')}
+function enter(){chiudi();$('home').hidden=true;$('game').hidden=false;msg('')}
 // Nuovo stato: se c'e' una presa appena fatta la mostra per un attimo
 let talking=false,bubs={},cheer=0,lit=-1;
 // Fumetti: ognuno esce accanto al nome di chi parla, i miei sopra le mie carte
@@ -829,7 +840,7 @@ function listen(room){let off=null,dead=false;FB.getRoom(room+'-chat').then(x=>{
 let back0=null;
 function sheet(t,b){back0=document.activeElement;$('sht').innerHTML=t;$('shb').innerHTML=b;$('sheet').hidden=false;$('sheet').scrollTop=0;$('shx').focus({preventScroll:true})}
 $('shx').onclick=()=>{$('sheet').hidden=true;back0?.focus?.({preventScroll:true})};$('sheet').onclick=e=>{if(e.target===$('sheet'))$('shx').click()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)$('shx').click()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('sheet').hidden)$('shx').click();else chiudi()});
 const rules=g=>sheet(GAMES[g].name,`<p>${GAMES[g].min?`Si gioca da ${GAMES[g].min} a ${GAMES[g].np[0]}, ognuno dal suo dispositivo.`:GAMES[g].np.length>1?'Si gioca in '+GAMES[g].np.join(', ').replace(/, (\d)$/,' o $1')+'.':'Si gioca in 2.'}</p>`+(GAMES[g].rules||RULES[g]));
 $('rul').onclick=()=>S&&rules(S.game);
 
@@ -899,7 +910,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-26-4';let newest='';
+const VERSION='2026-12-26-5';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -955,5 +966,5 @@ $('logout').onclick=()=>FB.logout();
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-26-4"></script>
+<script type="module" src="online.js?v=2026-12-26-5"></script>
 </body></html>
