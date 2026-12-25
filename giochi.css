@@ -81,3 +81,5 @@
 @media(min-width:1200px){#home #games{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}#cats button{font-size:18px}}
 @media(orientation:landscape) and (max-height:520px){.avc{max-width:760px;max-height:98dvh}.avc header{padding:8px 14px 4px}.sce button{padding:8px 4px}#create{padding:11px}.avc footer{gap:8px;padding:8px 14px;grid-template-columns:1fr 1.3fr}.avc footer .row button{padding:11px 4px;font-size:15px}}
 @media(min-width:1200px){.gio b{font-size:17px}}
+.io{display:grid;justify-items:start;min-width:0}#home #emb{background:none;color:var(--ink);text-decoration:underline;font-size:14px;font-weight:600;padding:2px 0 6px;min-height:0;margin:0 0 0 60px;max-width:calc(100% - 60px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:679px){#home .wel{font-size:0}#home .wel b{font-size:20px}#home .io{flex:1}}
