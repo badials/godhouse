@@ -66,3 +66,4 @@
 @media(orientation:landscape){.guerra{grid-template-columns:auto auto;align-content:center;justify-content:center;align-items:center;gap:clamp(16px,4cqw,60px);--b:min(calc((100cqh - 28px)/10.8),5.6cqw,64px)}.g2{width:auto;flex-direction:column;align-items:center;gap:12px}.g2 h3{text-align:left}.flotta{grid-template-columns:auto minmax(180px,320px);justify-content:center;align-items:center;gap:clamp(16px,4cqw,50px)}.flotta .mare{--q:min(calc((100cqh - 6px)/10.8),5.4cqw,64px)}}
 @media(orientation:landscape) and (max-height:520px){.g2{flex-direction:row;gap:14px}.pic{--q:calc(var(--b)*.5)!important}.resto>div{width:calc(var(--n)*var(--b)*.5);height:calc(var(--b)*.5)}.g2 h3{font-size:13px}}
 #goal>svg,.cori>svg{will-change:transform}
+.cmd .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cmd .caso{background:var(--blue);color:#fff6e2}
