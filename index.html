@@ -347,18 +347,19 @@ function scopa(id,o){return{kind:'scopa',...o,
   if(empty){if(s.deck.length)this.deal(s);else this.count(s)}
   return s},
  count(s){if(s.took!=null){s.caps[s.took].push(...s.table);s.table=[]}
-  const C=s.caps,has=c=>C.map(x=>+x.includes(c));
-  s.sum=[['Scope',s.sc],['Carte',most(C.map(x=>x.length))],['Denari',(n=>!this.combo&&s.np===4&&s.to>=31?n:most(n))(C.map(x=>x.filter(c=>suit(c)===0).length))],['Settebello',has(6)],['Primiera',most(C.map(primiera))]];
+  const C=s.caps,has=c=>C.map(x=>+x.includes(c)),four=!this.combo&&s.np===4&&s.to>=31; // scopa in 4: ogni denaro 1 punto, piu' settebello e re bello
+  s.sum=[['Scope',s.sc],['Carte',most(C.map(x=>x.length))],['Denari',(n=>four?n:most(n))(C.map(x=>x.filter(c=>suit(c)===0).length))],['Settebello',has(6)],['Primiera',most(C.map(primiera))]];
+  if(four)s.sum.push(['Re bello',has(9)]);
   if(this.combo){s.sum.push(['Re bello',has(9)],['Due di bastoni',has(31).map(x=>x?-7:0)])}
   closeHand(s,s.tot.map((_,i)=>sum(s.sum.map(r=>r[1][i]))),this.target)},
- cpu(s,p){let best=null;const w=c=>1+(suit(c)===0?2:0)+(c===6?8:0)+(val(c)===7?2:val(c)===6?1:0)+(this.combo?(c===9?6:c===31?-40:0):0);
+ cpu(s,p){let best=null;const w=c=>1+(suit(c)===0?2:0)+(c===6?8:0)+(val(c)===7?2:val(c)===6?1:0)+(this.combo?(c===9?6:c===31?-40:0):s.np===4&&c===9?6:0);
   for(const c of s.hands[p]){const op=this.opts(s.table,c);
    (op.length?op:[null]).forEach((g,k)=>{const rest=g?s.table.filter(x=>!g.includes(x)):[...s.table,c],t=sum(rest.map(val));
     let v=g?w(c)+sum(g.map(w)):-w(c)/2-(val(c)===1&&this.ace?9:0);if(g&&(this.ace&&val(c)===1?!g.some(x=>val(x)===1):!rest.length))v+=10;
     if(rest.length&&t<=10)v-=7;if(!best||v>best[0])best=[v,c,k]})}
   return best.slice(1)}
 }}
-GAMES.scopa=scopa('scopa',{name:'Scopa',np:[2,4],target:11,to:np=>np===4?[31,41]:[11,16,21],ace:false,info:'3 carte a testa e 4 in tavola, in 4 si gioca a coppie. Se c\'è una carta uguale si prende quella. Punti: scope, carte, denari, settebello e primiera. In 4 ogni carta di denari vale 1 punto, e il settebello ne dà uno in più.'});
+GAMES.scopa=scopa('scopa',{name:'Scopa',np:[2,4],target:11,to:np=>np===4?[31,41]:[11,16,21],ace:false,info:'3 carte a testa e 4 in tavola, in 4 si gioca a coppie. Se c\'è una carta uguale si prende quella. Punti: scope, carte, denari, settebello e primiera. In 4 ogni carta di denari vale 1 punto, e settebello e re bello (il re di denari) ne danno uno in più.'});
 GAMES.bazziga=scopa('bazziga',{name:'Bazziga',np:[2,3,4,6],target:31,to:()=>[31,21],ace:true,combo:true,info:'In 4 e in 6 si gioca in due squadre, a turno uno per squadra. L\'asso prende tutto e fa sempre scopa, ma se c\'è un altro asso in tavola prende solo quello e non è scopa, e a tavola vuota resta in tavola. Con 3 carte in mano: somma fino a 9 o scala dello stesso seme 3 scope, tris 7, tre assi 10; vale solo la combinazione migliore, e i punti vanno alla squadra. Re bello +1, due di bastoni −7.'});
 
 // Goal: griglia 4x4, indice = riga*4+colonna. Il giocatore 0 parte dalla riga 3, il giocatore 1 dalla riga 0
@@ -649,7 +650,7 @@ function showTables(l){l=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code:x.cod
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-25-6';let newest='';
+const VERSION='2026-12-25-7';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -695,5 +696,5 @@ $('logout').onclick=()=>FB.logout();
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-25-6"></script>
+<script type="module" src="online.js?v=2026-12-25-7"></script>
 </body></html>
