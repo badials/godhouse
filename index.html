@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-7"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-8"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -461,8 +461,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-26-7"></script>
-<script src="viste.js?v=2026-12-26-7"></script><script src="sium.js?v=2026-12-26-7"></script>
+<script src="giochi.js?v=2026-12-26-8"></script>
+<script src="viste.js?v=2026-12-26-8"></script><script src="sium.js?v=2026-12-26-8"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -693,7 +693,7 @@ function volaB(l){if(calm.matches||document.hidden||!l?.length)return;let any=fa
   an.onfinish=end;setTimeout(end,delay+1000)}
  if(any)Sound.swish()}
 // Momenti speciali a tutto schermo nei giochi nuovi (s.fs)
-const FESTE={indizio:s=>[s.clue.t.toUpperCase()+' '+s.clue.n,'Indizio dei '+SQ[s.sq],'cav t'+s.sq],morra:(s,n)=>{const w=s.fs.win.map(p=>esc(s.names[p]));return w.length===1?[w[0].length>9?'COMINCIA!':w[0].toUpperCase()+'!',w[0]+' comincia per primo','re mor']:w.length?['ANCORA!','Restano '+w.join(' e '),'cav mor']:['PARI!','Si rifà','cav mor']},affondata:(s,n)=>['AFFONDATA!',n+' affonda una nave','cav mare'],yatzee:(s,n)=>['YATZEE!',n+': cinque uguali!','re'],uno:(s,n)=>['UNO!','A '+n+' resta una carta','re'],morto:(s,n)=>['SBRANATO!',n+' non si è svegliato','nott'],salvo:()=>['SALVI!','Stanotte non è morto nessuno','cav'],rogo:(s,n)=>['ELIMINATO!','Il villaggio ha scelto '+n,'re'],fuori:(s,n)=>['FUORI!',n+' è stato eliminato','re'],pari:()=>['PARI!','Nessuno viene eliminato','cav']};
+const FESTE={indizio:s=>[s.clue.t.toUpperCase()+' '+s.clue.n,'Indizio dei '+SQ[s.sq],'cav t'+s.sq],morra:(s,n)=>{const w=s.fs.win.map(p=>esc(s.names[p]));return w.length===1?[w[0].length>9?'COMINCIA!':w[0].toUpperCase()+'!',w[0]+' comincia per primo','re mor']:w.length?['ANCORA!','Restano '+w.join(' e '),'cav mor']:['PARI!','Si rifà','cav mor']},affondata:(s,n)=>['AFFONDATA!',n+' affonda una nave','cav fs-mare'],yatzee:(s,n)=>['YATZEE!',n+': cinque uguali!','re'],uno:(s,n)=>['UNO!','A '+n+' resta una carta','re'],morto:(s,n)=>['SBRANATO!',n+' non si è svegliato','nott'],salvo:()=>['SALVI!','Stanotte non è morto nessuno','cav'],rogo:(s,n)=>['ELIMINATO!','Il villaggio ha scelto '+n,'re'],fuori:(s,n)=>['FUORI!',n+' è stato eliminato','re'],pari:()=>['PARI!','Nessuno viene eliminato','cav']};
 function festa(s){const f=s.fs,[t,x,c]=FESTE[f.k](s,f.p==null?'':esc(s.names[f.p]));$('goal').className='combo fig fst '+c;$('goal').innerHTML=(/re|cav/.test(c)?confetti():'')+(f.g?`<div class="mo">${Object.entries(f.g).map(([p,k])=>`<span class="${f.win.includes(+p)?'si':''}"><i>${VIEWS.pezzi.morra(0,'pu')}${VIEWS.pezzi.morra(k,'ve')}</i><b>${esc(s.names[p])}</b></span>`).join('')}</div>`:'')+(f.p==null?'':pic(f.p))+`<div class="w" style="font-size:min(${(112/t.length).toFixed(1)}vw,22vh,140px)" aria-label="${t}">${letters(t,f.g?1.5:.1)}</div><p>${x}</p>`;$('goal').hidden=false;c==='nott'?Sound.slap():Sound.fanfare();navigator.vibrate?.(60);timer=setTimeout(()=>{hush();draw()},f.g?3700:2100)}
 // Coriandoli sulla schermata finale, una volta sola per partita
 let cori='';function coriandoli(s){const k=code+mode+(s.endn||s.n);if(cori===k||calm.matches)return;cori=k;const e=document.createElement('div');e.className='cori';e.innerHTML=confetti();document.body.append(e);Sound.fanfare();setTimeout(()=>e.remove(),4600)}
@@ -914,7 +914,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-26-7';let newest='';
+const VERSION='2026-12-26-8';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -975,5 +975,5 @@ $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-26-7"></script>
+<script type="module" src="online.js?v=2026-12-26-8"></script>
 </body></html>
