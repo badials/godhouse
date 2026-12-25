@@ -359,7 +359,7 @@ GAMES.scopa=scopa('scopa',{name:'Scopa',np:[2,4],target:11,ace:false,info:'3 car
 GAMES.bazziga=scopa('bazziga',{name:'Bazziga',np:[2,3,4,6],target:31,ace:true,combo:true,info:'In 4 e in 6 si gioca in due squadre, a turno uno per squadra. L\'asso prende tutto e fa sempre scopa, ma se c\'è un altro asso in tavola prende solo quello e non è scopa. Con 3 carte in mano: somma fino a 9 o scala dello stesso seme 3 scope, tris 7, tre assi 10; vale solo la combinazione migliore, e i punti vanno alla squadra. Re bello +1, due di bastoni −7. Si arriva a 31.'});
 
 // Goal: griglia 4x4, indice = riga*4+colonna. Il giocatore 0 parte dalla riga 3, il giocatore 1 dalla riga 0
-GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'12 carte a testa e 4 file da 4 coperte. Scopri una tua carta e parti sempre dalla tua prima fila: se numero o seme corrispondono avanzi di una fila, dritto o in diagonale. Puoi usare anche le carte già scoperte che corrispondono, pure dopo averne girata una sbagliata. Se arrivi in fondo è goal, se resti senza carte utili passa il turno. Con «Salta turno» ti fermi quando vuoi, senza girare altre carte. Si gioca finché finiscono i mazzi.',
+GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'12 carte a testa e 4 file da 4 coperte. Scopri una tua carta e parti sempre dalla tua prima fila: se numero o seme corrispondono avanzi di una fila, dritto o in diagonale. A ogni fila scegli: avanzi su una carta già scoperta che corrisponde, oppure ne giri una coperta. Se quella girata non corrisponde perdi il turno. Se arrivi in fondo è goal, se resti senza carte utili passa il turno. Con «Salta turno» ti fermi quando vuoi, senza girare altre carte. Si gioca finché finiscono i mazzi.',
  start(o){const{z,...s}=base('goal',o),d=shuffle();return Object.assign(s,{decks:[d.splice(0,12),d.splice(0,12)],grid:d,up:Array(16).fill(false),h:null,path:[],miss:null,goals:z()})},
  depth:(p,i)=>p===0?3-(i>>2):i>>2,
  match:(a,b)=>suit(a)===suit(b)||val(a)===val(b),
@@ -378,7 +378,7 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'12 carte a testa e 4 
   if(i===-1){if(s.h!=null)return null;s.h=s.decks[p].shift();
    if(!this.moves(s).length){const t=this.pass(s,false);t.last.none=true;return t}return s}
   if(!this.moves(s0).includes(i))return null;s.up[i]=true;
-  if(!this.match(s.grid[i],s.h)){s.miss=i;return this.moves(s).length?s:this.pass(s,false,i)}
+  if(!this.match(s.grid[i],s.h))return this.pass(s,false,i); // o si avanza su una scoperta o se ne gira una: girata sbagliata, turno finito
   s.miss=null;s.path.push(i);if(this.depth(p,i)===3)return this.pass(s,true);
   return this.moves(s).length?s:this.pass(s,false)},
  // Dopo aver scoperto la propria carta si puo' rinunciare, per non girare altre carte all'avversario
@@ -640,7 +640,7 @@ function showTables(l){l=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code:x.cod
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-25-2';let newest='';
+const VERSION='2026-12-25-3';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -686,5 +686,5 @@ $('logout').onclick=()=>FB.logout();
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-25-2"></script>
+<script type="module" src="online.js?v=2026-12-25-3"></script>
 </body></html>
