@@ -57,8 +57,9 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 #auth{max-width:420px;margin:auto;padding:20px 16px 40px;display:grid;gap:16px}#auth h1{font-size:clamp(34px,10vw,48px)}
 #auth form{display:grid;gap:12px}.link{background:none;color:var(--ink);text-decoration:underline;font-weight:700}
 .nn{display:inline-flex!important;align-items:center;max-width:100%;vertical-align:bottom;overflow:visible!important}.tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.lobby .nn,.wel .nn{flex-wrap:wrap}#rank .nn{flex-wrap:wrap;max-width:calc(100% - 40px);vertical-align:middle;line-height:1.25}#rank .ms{margin-left:0}#rank .tx{margin-right:.35em}#rank td:nth-child(2){white-space:nowrap}#throne .nn{justify-content:center}
-.ms{flex:none;display:inline-flex!important;align-items:center;gap:.25em;margin-left:.35em;overflow:visible!important}.ms svg{width:1.25em!important;height:.9em;margin:0!important;flex:none}.ms i{font:700 .72em/1 "Nunito Sans",sans-serif;letter-spacing:0;background:none;color:inherit;padding:0;min-width:0}
-@media(max-width:679px){#seats.many .ms i,#seats.full .ms i,#trick .ms i,.sb .ms i{display:none}}@media(max-height:520px){.sb .ms i{display:none}}@media(max-width:679px){.sb{font-size:15px!important}.sb>*{padding:9px 7px!important}.sb b{gap:6px!important;--a:22px!important}.sb .ms{margin-left:.2em}}
+.ms{flex:none;display:inline-flex!important;align-items:center;gap:.25em;margin-left:.35em;overflow:visible!important}.ms svg{width:1.25em!important;height:1em;margin:0!important;flex:none}.ms i{font:700 .72em/1 "Nunito Sans",sans-serif;letter-spacing:0;background:none;color:inherit;padding:0;min-width:0}
+.sb .lg .ms i{display:none}#rank .lg .tx{font-size:.84em;margin-right:0}.lobby .lg .tx{font-size:.8em}
+@media(max-width:679px){.sb .lg .tx{font-size:.8em;letter-spacing:-.02em}.sb .lg .ms svg{width:1em!important}#seats.many .ms i,#seats.full .ms i,#trick .ms i,.sb .ms i{display:none}}@media(max-height:520px){.sb .ms i{display:none}}@media(max-width:679px){.sb{font-size:15px!important}.sb>*{padding:9px 7px!important}.sb b{gap:6px!important;--a:22px!important}.sb .ms{margin-left:.2em}}
 #home>*{min-width:0}#top{grid-column:1/-1}.wel{font-size:clamp(18px,2.2vw,26px);line-height:1.2}.wel b{overflow-wrap:anywhere}
 #news{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--blue);border-radius:12px;padding:10px 14px}
 .me{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:18px}.me span{overflow:hidden;text-overflow:ellipsis}
@@ -332,7 +333,7 @@ function scopa(id,o){return{kind:'scopa',...o,
  deal(s){s.decl=[];for(const p of order(s,s.first)){s.hands[p]=s.deck.splice(0,3);const b=this.combo&&bonus(s.hands[p]);if(b){s.sc[side(s,p)]+=b[1];s.decl.push({p,t:b[0],v:b[1]})}}},
  legal:(s,p)=>s.hands[p],
  opts(t,c){const v=val(c);
-  if(this.ace&&v===1){const a=t.filter(x=>val(x)===1);return a.length?a.map(x=>[x]):[[...t]]}
+  if(this.ace&&v===1){const a=t.filter(x=>val(x)===1);return a.length?a.map(x=>[x]):t.length?[[...t]]:[]} // a tavola vuota l'asso non prende niente e resta giu'
   const e=t.filter(x=>val(x)===v);if(e.length)return e.map(x=>[x]);
   const r=[],go=(i,left,g)=>{if(!left)return void r.push(g);for(;i<t.length;i++)if(val(t[i])<=left)go(i+1,left-val(t[i]),[...g,t[i]])};go(0,v,[]);return r},
  play(s0,p,c,k=0){if(s0.phase!=='play'||s0.turn!==p||!s0.hands[p].includes(c))return null;
@@ -358,7 +359,7 @@ function scopa(id,o){return{kind:'scopa',...o,
   return best.slice(1)}
 }}
 GAMES.scopa=scopa('scopa',{name:'Scopa',np:[2,4],target:11,to:np=>np===4?[31,41]:[11,16,21],ace:false,info:'3 carte a testa e 4 in tavola, in 4 si gioca a coppie. Se c\'è una carta uguale si prende quella. Punti: scope, carte, denari, settebello e primiera. In 4 ogni carta di denari vale 1 punto, e il settebello ne dà uno in più.'});
-GAMES.bazziga=scopa('bazziga',{name:'Bazziga',np:[2,3,4,6],target:31,to:()=>[31,21],ace:true,combo:true,info:'In 4 e in 6 si gioca in due squadre, a turno uno per squadra. L\'asso prende tutto e fa sempre scopa, ma se c\'è un altro asso in tavola prende solo quello e non è scopa. Con 3 carte in mano: somma fino a 9 o scala dello stesso seme 3 scope, tris 7, tre assi 10; vale solo la combinazione migliore, e i punti vanno alla squadra. Re bello +1, due di bastoni −7.'});
+GAMES.bazziga=scopa('bazziga',{name:'Bazziga',np:[2,3,4,6],target:31,to:()=>[31,21],ace:true,combo:true,info:'In 4 e in 6 si gioca in due squadre, a turno uno per squadra. L\'asso prende tutto e fa sempre scopa, ma se c\'è un altro asso in tavola prende solo quello e non è scopa, e a tavola vuota resta in tavola. Con 3 carte in mano: somma fino a 9 o scala dello stesso seme 3 scope, tris 7, tre assi 10; vale solo la combinazione migliore, e i punti vanno alla squadra. Re bello +1, due di bastoni −7.'});
 
 // Goal: griglia 4x4, indice = riga*4+colonna. Il giocatore 0 parte dalla riga 3, il giocatore 1 dalla riga 0
 GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'12 carte a testa e 4 file da 4 coperte. Scopri una tua carta e parti sempre dalla tua prima fila: se numero o seme corrispondono avanzi di una fila, dritto o in diagonale. A ogni fila scegli: avanzi su una carta già scoperta che corrisponde, se da lì puoi proseguire, oppure ne giri una coperta. Se quella girata non corrisponde perdi il turno. Se arrivi in fondo è goal, se resti senza carte utili passa il turno. Con «Salta turno» ti fermi quando vuoi, senza girare altre carte. Si gioca finché finiscono i mazzi.',
@@ -445,7 +446,9 @@ function avatar(a){if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a))return
  const n=/^a\d+$/.test(a)?+a.slice(1)%AVN:-1,bg=['#f7c53f','#8fb8e0','#e8998f','#a9d3a0'];
  if(n<0)return`<span class="av"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#23528f" d="M0 0h40v40H0z"/><path d="M20 5v6" stroke="#fbf0d6" stroke-width="2"/><circle cx="20" cy="5" r="2.500" fill="#f7c53f"/><rect x="8" y="11" width="24" height="19" rx="5" fill="#fbf0d6"/><circle cx="15" cy="19" r="3" fill="#c5281f"/><circle cx="25" cy="19" r="3" fill="#c5281f"/><path d="M14 25.500h12" stroke="#26130c" stroke-width="2"/></svg></span>`;
  const s=n%4,v=[10,9,8,1][n>>2];return`<span class="av"><svg viewBox="${v===1?['14 14 72 72','12 14 76 76','14 88 72 72','12 8 76 76'][s]:v===10?'20 1 60 60':'18 2 64 64'}" aria-hidden="true"><path d="M0-40h100v240H0z" fill="${bg[v===1?(s+1)%4:s]}"/>${v===1?ACE[s]:half(s,v)}</svg></span>`}
-const MASTER='badials',nm=n=>n!==MASTER?esc(n):'<span class="nn"><span class="tx">'+esc(n)+'</span><span class="ms" title="Master del sito"><svg viewBox="0 0 100 70" role="img" aria-label="Master"><path d="M10 60L3 18l24 17L50 5l23 30 24-17-7 42z" fill="#f7c53f" stroke="#26130c" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="42" r="7" fill="#c5281f"/></svg><i>(Master)</i></span></span>';
+const TITLES={badials:['Master','<svg viewBox="0 0 100 70" role="img" aria-label="Master"><path d="M10 60L3 18l24 17L50 5l23 30 24-17-7 42z" fill="#f7c53f" stroke="#26130c" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="42" r="7" fill="#c5281f"/></svg>'],
+ tarantolax9562:['Primo iscritto','<svg viewBox="0 0 70 84" role="img" aria-label="Primo iscritto"><g stroke="#26130c" stroke-width="5" stroke-linejoin="round"><path d="M20 44L10 80l14-6 8 7 6-30zM50 44l10 36-14-6-8 7-6-30z" fill="#c5281f"/><circle cx="35" cy="30" r="26" fill="#23528f"/></g><circle cx="35" cy="30" r="19" fill="none" stroke="#fbf0d6" stroke-width="3"/><path d="M29 23l8-6v26" fill="none" stroke="#fbf0d6" stroke-width="7"/></svg>']},
+ nm=n=>{const t=Object.hasOwn(TITLES,n)&&TITLES[n];return t?`<span class="nn${n.length>10?' lg':''}"><span class="tx">${esc(n)}</span><span class="ms" title="${t[0]}">${t[1]}<i>(${t[0]})</i></span></span>`:esc(n)};
 const people=new Map();
 function pic(p){const id=S.ids?.[p];if(mode==='same')return p?avatar('a'+(3+p*5)):avatar(myAv);if(mode==='cpu')return avatar(p?'':myAv);if(!id||S.bots?.[p]&&id!==myId)return avatar('');if(id===myId)return avatar(myAv);
  if(!people.has(id)){people.set(id,'a0');FB.person(id).then(u=>{if(u?.avatar){people.set(id,u.avatar);if(S&&!$('game').hidden)draw()}}).catch(()=>people.delete(id))}return avatar(people.get(id))}
@@ -646,7 +649,7 @@ function showTables(l){l=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code:x.cod
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-25-5';let newest='';
+const VERSION='2026-12-25-6';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -692,5 +695,5 @@ $('logout').onclick=()=>FB.logout();
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-25-5"></script>
+<script type="module" src="online.js?v=2026-12-25-6"></script>
 </body></html>
