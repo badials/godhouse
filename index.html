@@ -359,14 +359,15 @@ GAMES.scopa=scopa('scopa',{name:'Scopa',np:[2,4],target:11,ace:false,info:'3 car
 GAMES.bazziga=scopa('bazziga',{name:'Bazziga',np:[2,3,4,6],target:31,ace:true,combo:true,info:'In 4 e in 6 si gioca in due squadre, a turno uno per squadra. L\'asso prende tutto e fa sempre scopa, ma se c\'è un altro asso in tavola prende solo quello e non è scopa. Con 3 carte in mano: somma fino a 9 o scala dello stesso seme 3 scope, tris 7, tre assi 10; vale solo la combinazione migliore, e i punti vanno alla squadra. Re bello +1, due di bastoni −7. Si arriva a 31.'});
 
 // Goal: griglia 4x4, indice = riga*4+colonna. Il giocatore 0 parte dalla riga 3, il giocatore 1 dalla riga 0
-GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'12 carte a testa e 4 file da 4 coperte. Scopri una tua carta e parti sempre dalla tua prima fila: se numero o seme corrispondono avanzi di una fila, dritto o in diagonale. A ogni fila scegli: avanzi su una carta già scoperta che corrisponde, oppure ne giri una coperta. Se quella girata non corrisponde perdi il turno. Se arrivi in fondo è goal, se resti senza carte utili passa il turno. Con «Salta turno» ti fermi quando vuoi, senza girare altre carte. Si gioca finché finiscono i mazzi.',
+GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'12 carte a testa e 4 file da 4 coperte. Scopri una tua carta e parti sempre dalla tua prima fila: se numero o seme corrispondono avanzi di una fila, dritto o in diagonale. A ogni fila scegli: avanzi su una carta già scoperta che corrisponde, se da lì puoi proseguire, oppure ne giri una coperta. Se quella girata non corrisponde perdi il turno. Se arrivi in fondo è goal, se resti senza carte utili passa il turno. Con «Salta turno» ti fermi quando vuoi, senza girare altre carte. Si gioca finché finiscono i mazzi.',
  start(o){const{z,...s}=base('goal',o),d=shuffle();return Object.assign(s,{decks:[d.splice(0,12),d.splice(0,12)],grid:d,up:Array(16).fill(false),h:null,path:[],miss:null,goals:z()})},
  depth:(p,i)=>p===0?3-(i>>2):i>>2,
  match:(a,b)=>suit(a)===suit(b)||val(a)===val(b),
  cells(p,d){const r=p===0?3-d:d;return[0,1,2,3].map(c=>r*4+c)},
  near(p,i){const d=this.depth(p,i)+1;return d>3?[]:this.cells(p,d).filter(j=>Math.abs(j%4-i%4)<2)},
- moves(s){if(s.h==null||s.phase!=='play')return[];const p=s.turn;
-  const miss=s.miss!=null,ok=i=>s.up[i]?this.match(s.grid[i],s.h):!miss; // dopo un errore valgono solo le carte gia' scoperte
+ // Una carta scoperta e' utile solo se corrisponde e da li' si puo' proseguire (coperta da girare o scoperta a sua volta utile)
+ useful(s,p,i){return!s.up[i]||this.match(s.grid[i],s.h)&&(this.depth(p,i)===3||this.near(p,i).some(j=>this.useful(s,p,j)))},
+ moves(s){if(s.h==null||s.phase!=='play')return[];const p=s.turn,ok=i=>this.useful(s,p,i);
   if(s.path.length)return this.near(p,s.path.at(-1)).filter(ok);
   return this.cells(p,0).filter(ok)}, // si parte sempre dalla propria prima fila, anche se e' tutta scoperta
  // Strada gia' tutta scoperta: serve solo al computer per scegliere
@@ -579,7 +580,7 @@ function drawGoal(s,G,mine,F,H){const l=showing?s.last:null,hc=l?l.h:s.h,path=l?
  F.innerHTML=ix.map(i=>`<button data-i="${i}" ${can.includes(i)?'':'disabled'} aria-label="${s.up[i]?label(s.grid[i]):'Carta coperta'}" class="${can.includes(i)?'can ':''}${lit<0?path.includes(i)?'hit':'':path.indexOf(i)>=0&&path.indexOf(i)<lit?'lit':''}${(l?l.bad:s.miss)===i?'miss':''}">${s.up[i]?card(s.grid[i]):back}</button>`).join('');
  const flip=mine&&s.h==null;H.className='small';
  H.innerHTML=(s.decks[view].length?`<button data-c="-1" aria-label="Scopri una carta dal tuo mazzo" ${flip?'':'disabled'}>${back}</button>`:'')+(hc!=null&&my?`<div class="hit">${card(hc)}</div>`:'');
- say(l?(l.goal?`GOAL di ${s.names[l.p]}!`:l.skip?`${s.names[l.p]} salta il turno`:l.bad!=null?`Non corrisponde, ${s.names[l.p]} perde il turno`:l.none?`Nessuna carta della prima fila corrisponde, ${s.names[l.p]} perde il turno`:`Nessuna strada per ${s.names[l.p]}`)
+ say(l?(l.goal?`GOAL di ${s.names[l.p]}!`:l.skip?`${s.names[l.p]} salta il turno`:l.bad!=null?`Non corrisponde, ${s.names[l.p]} perde il turno`:l.none?`Nessuna carta utile nella prima fila, ${s.names[l.p]} perde il turno`:`Nessuna strada per ${s.names[l.p]}`)
   :mine?(flip?`Scopri una carta dal tuo mazzo (${s.decks[view].length})`:s.miss!=null?'Tocca a te':s.path.length?'Corrisponde! Scegli la prossima carta':'Scegli una carta tra quelle segnate')
   :turnMsg(s,mine))}
 function cover(t,b,p,k,f){$('ot').textContent=t;$('ob').textContent=b;$('op').textContent=p;$('ok').hidden=!k;$('ok').textContent=k||'';$('ok').onclick=f;$('over').hidden=false}
@@ -640,7 +641,7 @@ function showTables(l){l=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code:x.cod
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-25-3';let newest='';
+const VERSION='2026-12-25-4';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -686,5 +687,5 @@ $('logout').onclick=()=>FB.logout();
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-25-3"></script>
+<script type="module" src="online.js?v=2026-12-25-4"></script>
 </body></html>
