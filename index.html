@@ -126,8 +126,9 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 #seats.full{flex-wrap:wrap}#seats.full>div{flex:1 0 30%}
 #score{display:flex;align-items:stretch;gap:6px}#deck{--s:18px;margin-left:auto}.pl.sm{--s:14px}
 .sd{flex:1 1 0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px 8px;background:var(--deep);border-radius:12px;padding:6px 10px;border:2px solid transparent}.sd.tn{border-color:var(--gold)}.sd .n{font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sd>b{font:400 26px/1 "Alfa Slab One",Rockwell,serif;color:var(--gold);white-space:nowrap}.sd>b small{font:700 14px/1 "Nunito Sans",sans-serif;color:var(--ink);opacity:.85;margin-left:2px}.br,.u{grid-column:1/-1}.br{display:block;height:6px;border-radius:9px;background:#0006;overflow:hidden}.br i{display:block;height:100%;background:var(--gold);border-radius:9px}.u{font-size:12.5px;line-height:1.2}#deck{align-self:center}
-#sums{border-collapse:collapse;font-size:16px;width:min(94vw,520px)}#sums:empty,#rdy:empty,#op:empty{display:none}#sums th{text-align:left;font-weight:600;padding:4px 8px}#sums td{text-align:right;padding:4px 8px;font-weight:700;font-variant-numeric:tabular-nums}#sums tr:first-child td{font-weight:800}#sums tr+tr{border-top:1px solid #fff2}#sums .sub{border-top:2px solid #fff8}#sums .tt{background:var(--gold);color:#26130c;font-size:19px}#sums .tt>*{font-weight:900}
-#rdy{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;--a:28px}#rdy>span{display:inline-flex;align-items:center;gap:8px;background:var(--deep);border-radius:99px;padding:5px 14px 5px 6px;font-size:15px}#rdy .si{background:#2f7d43}
+#sums{border-collapse:collapse;table-layout:fixed;font-size:16px;width:min(100%,520px)}#sums tr:first-child th{width:42%}#sums .nn,#tots .nn{display:flex!important;justify-content:flex-end}#tots .nn{justify-content:flex-start}#sums .ms,#tots .ms i,#rdy .ms i{display:none!important}#sums tr:first-child td{overflow:hidden;text-overflow:ellipsis}#sums:empty,#rdy:empty,#op:empty{display:none}#sums th{text-align:left;font-weight:600;padding:4px 8px}#sums td{text-align:right;padding:4px 8px;font-weight:700;font-variant-numeric:tabular-nums}#sums tr:first-child td{font-weight:800}#sums tr+tr{border-top:1px solid #fff2}#sums caption,#tots h3{font:800 16px/1.2 "Nunito Sans",sans-serif;color:var(--gold);margin:0;padding:0 0 4px;text-align:center}#sums.nuovo tr+tr{animation:riga .35s ease-out backwards}@keyframes riga{from{opacity:0;transform:translateX(-24px)}}#tots:empty{display:none}#tots{width:min(100%,520px)}#tots>div{display:flex;gap:8px;text-align:left}#tots .sd{flex:1 1 0}#tots .br i{transition:width .1s}#tots .su{animation:totale .5s}@keyframes totale{40%{transform:scale(1.07);border-color:var(--gold)}}
+#sums .tt{background:var(--gold);color:#26130c;font-size:19px}#sums .tt>*{font-weight:900}
+#rdy{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;--a:28px}#rdy>span{display:inline-flex;align-items:center;gap:8px;background:var(--deep);border-radius:99px;padding:5px 14px 5px 6px;font-size:15px}#rdy .si{background:#2f7d43}#rdy b i{font-style:normal}
 #seats b{display:flex;align-items:center;gap:8px}#seats b>span:last-child{overflow:hidden;text-overflow:ellipsis}#seats.duo{--a:34px}#seats.many,#seats.full{--a:20px}.goal #seats.duo{--a:46px}.sb b{gap:8px;--a:26px}.lobby li{display:flex;align-items:center;gap:10px}#goal .av{--a:min(26vw,24vh);margin-bottom:12px;position:relative;z-index:1;box-shadow:0 0 0 5px #fff6e2;animation:slam .45s .6s backwards}
 .goal #score{order:-1;justify-content:center}.sb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);width:100%;border-radius:12px;overflow:hidden;font-size:clamp(16px,4.4vw,22px);line-height:1.15;box-shadow:0 3px 10px #0005}
 .sb>*{padding:9px 12px;display:flex;align-items:center}.sb b{background:var(--card);color:var(--dark)}.sb b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb b:first-child{justify-content:flex-end}.sb .on{box-shadow:inset 0 -5px 0 var(--gold)}
@@ -177,10 +178,11 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 #pick,#over{position:fixed;z-index:6}
 #pick{inset:0;background:#3d080ef5;display:grid;overflow:auto;place-content:safe center;gap:12px;padding:16px;text-align:center}
 #pick .os{display:grid;gap:14px;justify-content:center}#pick .o{background:var(--deep);display:flex;gap:8px;justify-content:center;align-items:center;padding:12px;border:2px solid #fff3;border-radius:16px}#pick .o:hover{border-color:var(--gold)}#pick .o .c{width:var(--w)}#pick>button{justify-self:center;padding:12px 28px}
-#over{position:fixed;inset:0;background:#3d080ef5;display:grid;overflow:auto;place-content:safe center;justify-items:center;gap:14px;text-align:center;padding:20px}
+#over{position:fixed;inset:0;background:#3d080ef5;display:grid;grid-template-columns:minmax(0,1fr);overflow:auto;align-content:safe center;justify-items:center;gap:14px;text-align:center;padding:20px}
 #over h2{font-size:clamp(32px,9vw,48px)}#over p{margin:0;font-size:18px;white-space:pre-line}
 #ok.riv{font:400 clamp(24px,6vw,34px)/1 "Alfa Slab One",serif;padding:18px 34px;animation:riv 1.4s ease-in-out infinite}@keyframes riv{50%{box-shadow:0 0 0 8px #f7c53f55}}
 #over .big{font:400 56px/1 "Alfa Slab One",serif;color:var(--gold)}
+@media(max-width:679px) and (min-height:521px){#over:has(#sums tr){padding:12px;gap:clamp(6px,1.2vh,12px)}#over:has(#sums tr) h2{font-size:28px;margin:0}#sums{font-size:15px}#sums th,#sums td{padding:clamp(1px,.45vh,5px) 6px}#sums .lg .tx{font-size:.82em;letter-spacing:-.02em}#tots .lg .tx{font-size:.88em}#sums .tt{font-size:17px}#over:has(#sums tr) p{font-size:14px}#tots .sd{padding:5px 8px;gap:2px 4px}#tots .sd .n{grid-column:1/-1}#tots .sd>b{grid-column:1/-1}#rdy{gap:6px;--a:22px}#rdy b i{display:none}#tots .n{white-space:normal;font-size:14px;line-height:1.15}#over:has(#sums tr) #ok{position:sticky;bottom:0;z-index:1}#rdy>span{font-size:13px;padding:3px 10px 3px 4px;gap:5px}#over:has(#sums tr) #ok.riv{font-size:22px;padding:12px 30px}#over:has(#sums tr) #ox{padding:9px 18px}}
 /* PC e tablet larghi: giocatori a sinistra, tavolo e mano a destra */
 @media(min-width:900px) and (min-height:521px){
  #game{max-width:none;padding:16px clamp(16px,1.6vw,32px);gap:12px 18px;grid-template:'bar felt' auto 'who felt' minmax(0,1fr) 'say hand' 30dvh/clamp(260px,20vw,360px) minmax(0,1fr)!important}
@@ -193,7 +195,8 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
  #game{max-width:none;padding:8px 10px;gap:6px 10px;grid-template:'bar felt hand' auto 'who felt hand' minmax(0,1fr) 'say felt hand' auto/170px minmax(0,1.15fr) minmax(0,1fr)!important}
  #game.wait{grid-template-columns:170px minmax(0,1fr) 0!important}
  .bar{flex-wrap:wrap;gap:2px 8px;font-size:14px}.bar b{white-space:normal}.who{align-content:start;overflow:auto}#seats{flex-direction:column;gap:3px}#game{--s:24px}#game.goal{--s:44px}#seats>div{flex:none!important;padding:2px 8px;font-size:14px}#seats.duo>div{flex-wrap:wrap}#seats.many,#seats.full{--s:13px}#seats.many b,#seats.full b{flex:1}#seats.many>div{flex-wrap:nowrap}#seats.many .bk .c+.c{margin-left:-10px}#score{flex-direction:column;gap:3px}.sd{flex:none;padding:2px 8px}.sd .n{font-size:13px}.sd>b{font-size:18px}.sd>b small{font-size:12px}.br,.u{display:none}#sums{font-size:14px}#sums th,#sums td{padding:1px 8px}#deck{--s:11px}#pile{--s:18px}.pl.sm{--s:9px}#seats.full{gap:2px;--s:10px}#seats.full>div{padding:0 8px;font-size:13px}.sb{font-size:14px}.sb>*{padding:5px 6px}
- #say{font-size:15px;min-height:0}#saybox button{font-size:14px;padding:6px}#felt{padding:8px}.lobby .k{font-size:34px}#over{gap:6px;padding:10px}#over .big{font-size:36px}#over p{font-size:15px}}
+ #say{font-size:15px;min-height:0}#saybox button{font-size:14px;padding:6px}#felt{padding:8px}.lobby .k{font-size:34px}#over{gap:6px;padding:10px}#over .big{font-size:36px}#over p{font-size:15px}
+ #over:has(#sums tr){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);place-content:safe center stretch;gap:6px 20px}#rdy{gap:6px;--a:22px}#rdy>span{font-size:13px;padding:3px 10px 3px 4px;gap:5px}#rdy b i{display:none}#over:has(#sums tr)>*{grid-column:2}#over:has(#sums tr)>#sums{grid-column:1;grid-row:1/span 12;width:100%;align-self:center}#over:has(#sums tr) h2{font-size:26px}#over #ok.riv{padding:12px 28px;font-size:22px}#tots{width:100%}#tots .br{display:block}}
 /* Foldable piegato a meta': tavolo sopra la cerniera, carte sotto */
 @media(device-posture:folded) and (max-width:899px) and (min-height:521px){#game,#game.goal{grid-template-rows:auto auto minmax(0,1fr) auto calc(50dvh - 80px)}}
 </style>
@@ -210,7 +213,7 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 <div id="avd" hidden><h2>Scegli il tuo avatar</h2><div id="avg"></div><div id="crop" hidden><canvas width="256" height="256" aria-label="Trascina la foto per centrarla"></canvas><label>Ingrandisci<input id="zoom" type="range" min="1" max="4" step=".01" value="1"></label></div>
  <label class="up">Carica una foto<input id="file" type="file" accept="image/*"></label><p class="msg" id="avm" role="status" hidden></p><div class="row"><button id="avok">Usa questo</button><button class="alt" id="avno">Annulla</button></div></div>
 <div id="pick" hidden></div>
-<div id="over" hidden><h2 id="ot"></h2><div class="big" id="ob"></div><table id="sums"></table><p id="op"></p><div id="rdy"></div><button id="ok"></button><button class="alt" id="ox">Torna all'inizio</button></div>
+<div id="over" hidden><h2 id="ot"></h2><div class="big" id="ob"></div><table id="sums"></table><div id="tots"></div><p id="op"></p><div id="rdy"></div><button id="ok"></button><button class="alt" id="ox">Torna all'inizio</button></div>
 
 <script id="sound">
 // ---- Musica (swing.mp3 e tarantella.mp3, brani originali fatti per questo gioco) ed effetti
@@ -544,9 +547,9 @@ function draw(){const old=snap(),was=drawn;const s=S;if(!s)return;$('over').hidd
  $('seats').innerHTML=order(s,view).slice(1).map(p=>{const k=side(s,p),n=(s.hands||s.decks)[p].length,see=!showing&&G.peek?.(s,view,p)&&glance(s)||!!G.shown?.(s,p)&&!(s.dn===s.n&&(showing||talking)),d=s.np===2&&s.drew&&!showing&&!s.table.length?s.drew[p]:null,first=!G.open&&s.np===2&&!seenSide.has(k);seenSide.add(k);
   return`<div data-p="${p}" class="${!showing&&s.phase==='play'&&s.turn===p?'on ':''}${team()&&k===near?'mate':''}${see?' see':''}"><b>${pic(p)}<span>${nm(s.names[p])}</span></b><span class="bk" role="img" aria-label="${n} carte">${G.open?(n?back+`<i>${n}</i>`:'')+(who===p&&hc!=null?card(hc):''):see?s.hands[p].map(card).join(''):back.repeat(Math.max(0,n-(d!=null)))+(d!=null?card(d):'')}</span>${first?`<span class="pl" data-pile="${k}" title="Carte prese">${pile(k)}</span>`:''}</div>`}).join('');
  $('pile').hidden=G.open;$('pile').dataset.pile=near;$('pile').innerHTML=G.open?'':pile(near);$('pile').title='Carte prese';
- // Totale in grande: punti gia' segnati piu' scope o accusi della mano in corso
- const tile=k=>{const add=s.sc?s.sc[k]:s.acc?s.acc[k]:0,T=s.to||G.target,over=s.phase!=='play',v=s.tot?s.tot[k]+(over?0:add):s.took[k],
-  u=!s.tot?'carte prese':G.games?`vittorie, ${s.took[k]} carte prese`:over?'punti':s.sc?`${s.tot[k]} punti + ${add} scope`:`${s.tot[k]} punti${add?` + ${add} di accusi`:''}`;
+ // Totale in grande: solo i punti delle mani finite. Scope e accusi della mano in corso stanno a parte, si sommano a fine mano
+ const tile=k=>{const add=s.sc?s.sc[k]:s.acc?s.acc[k]:0,T=s.to||G.target,over=s.phase!=='play',v=s.tot?s.tot[k]:s.took[k],
+  u=!s.tot?'carte prese':G.games?`vittorie, ${s.took[k]} carte prese`:over?'punti':s.sc?`Mano: ${add} ${add===1?'scopa':'scope'}`:add?`Mano: ${add} di accusi`:'Punti totali';
   return`<span class="sd${s.phase==='play'&&side(s,s.turn)===k?' tn':''}"><span class="n">${nm(sideName(k))}</span>${s.np>2&&k!==near?`<span class="pl sm" data-pile="${k}" title="Carte prese">${pile(k)}</span>`:'<span></span>'}<b>${v}${s.tot?`<small>/${+T}</small>`:''}</b>${s.tot?`<i class="br"><i style="width:${Math.max(0,Math.min(100,v/T*100))}%"></i></i>`:''}<small class="u">${u}</small></span>`};
  $('score').innerHTML=G.open?`<div class="sb"><b class="${who===view?'on':''}"><span>${nm(s.names[view])}</span>${pic(view)}</b><i><span>${s.goals[view]}</span><span>-</span><span>${s.goals[1-view]}</span></i><b class="${who===view?'':'on'}">${pic(1-view)}<span>${nm(s.names[1-view])}</span></b></div>`
   :ks.map(tile).join('')+(s.sc?`<span class="pl" id="deck" title="Mazzo">${s.deck.length?back:'<u></u>'}<i>${s.deck.length}</i></span>`:'');
@@ -628,15 +631,22 @@ function drawGoal(s,G,mine,F,H){const l=showing?s.last:null,hc=l?l.h:s.h,path=l?
  say(l?(l.goal?`GOAL di ${s.names[l.p]}!`:l.skip?`${s.names[l.p]} salta il turno`:l.bad!=null?`Non corrisponde, ${s.names[l.p]} perde il turno`:l.none?`Nessuna carta utile nella prima fila, ${s.names[l.p]} perde il turno`:`Nessuna strada per ${s.names[l.p]}`)
   :mine?(flip?`Scopri una carta dal tuo mazzo (${s.decks[view].length})`:s.miss!=null?'Tocca a te':s.path.length?'Corrisponde! Scegli la prossima carta':'Scegli una carta tra quelle segnate')
   :turnMsg(s,mine))}
-function cover(t,b,p,k,f){$('ot').textContent=t;$('ob').textContent=b;$('ob').hidden=!b;$('op').textContent=p;$('sums').innerHTML=$('rdy').innerHTML='';$('ok').classList.remove('riv');$('ok').hidden=!k;$('ok').textContent=k||'';$('ok').onclick=f;$('over').hidden=false}
+// Resoconto: prima le voci della mano, una alla volta, poi il totale sale (o scende) al valore nuovo. Si anima solo la prima volta
+let tally=0,counted='';
+function count(s,ks,T,was,wait){const el=[...$('tots').querySelectorAll('.sd')],put=x=>ks.forEach((k,i)=>{const v=Math.round(was[i]+(s.tot[k]-was[i])*x);el[i].querySelector('b>span').textContent=v;el[i].querySelector('.br i').style.width=Math.max(0,Math.min(100,v/T*100))+'%'});
+ if(!wait)return put(1);put(0);let x=0;const step=()=>{x=Math.min(1,x+.06);put(x);if(x<1)tally=setTimeout(step,55);else{Sound.chime(3);el.forEach(e=>e.classList.add('su'))}};tally=setTimeout(step,wait)}
+function cover(t,b,p,k,f){$('ot').textContent=t;$('ob').textContent=b;$('ob').hidden=!b;$('op').textContent=p;$('sums').innerHTML=$('tots').innerHTML=$('rdy').innerHTML='';clearTimeout(tally);$('ok').classList.remove('riv');$('ok').hidden=!k;$('ok').textContent=k||'';$('ok').onclick=f;$('over').hidden=false}
 function finish(){if(mode==='net'&&S.phase==='end')record(S);const s=S,G=cur(),r=s.tot||s.goals||s.pts,hand=s.phase==='hand',ks=mySides(),w=best(r),
  net=mode==='net',mineYes=!!s.again?.[seat],yes=net?s.names.filter((_,i)=>s.again?.[i]&&i!==seat&&!s.bots[i]):[],miss=net?s.names.filter((_,i)=>!s.again?.[i]&&i!==seat&&!s.bots[i]):[],rd=!!s.ready?.[seat],can=!net||!s.bots[seat]&&!(hand?rd:mineYes),row=a=>ks.map(k=>a[k]).join(' – '), // una sola persona avvia la mano dopo
  who=k=>team()?members(k).join(', '):s.names[k];
- cover(hand?G.games?(p=>p<0?'Partita pari':team()?'Partita a '+who(p):'Partita a '+s.names[p])(best(s.pts)):'Fine mano':w<0?'Pareggio':team()?(w===side(s,view)&&mode!=='same'?'Avete vinto!':'Vincono '+who(w)):'Vince '+s.names[w],row(r),(s.rest?`Ultima presa: ${s.rest.c.map(label).join(', ')} ${s.rest.c.length>1?'vanno':'va'} a ${who(s.rest.k)}\n`:'')+(s.sum?'':ks.map(who).join(' – ')+'\n')+(hand?G.games?`Vince la sfida chi arriva a ${s.to} vittorie.`:'':`${G.games?'Sfide':'Partite'} vinte: ${row(s.wins)}`)+(hand||!net?'':(yes.length?`\n${yes.join(', ')} ${yes.length>1?'vogliono':'vuole'} la rivincita!`:'')+(mineYes?`\nIn attesa di ${miss.join(', ')}…`:'')),can?(hand?'PRONTO':'RIVINCITA?'):'',()=>hand?net?update(x=>x.phase==='hand'&&!x.ready?.[seat]?setReady(x,seat):null):move(nextHand(S)):net?update(x=>x.phase==='end'&&!x.again?.[seat]?askAgain(x,seat):null):move(rematch(S)));$('ok').classList.add('riv');
+ cover(hand?G.games?(p=>p<0?'Partita pari':team()?'Partita a '+who(p):'Partita a '+s.names[p])(best(s.pts)):'Fine mano':w<0?'Pareggio':team()?(w===side(s,view)&&mode!=='same'?'Avete vinto!':'Vincono '+who(w)):'Vince '+s.names[w],row(r),(s.rest?`Ultima presa: ${s.rest.c.map(label).join(', ')} ${s.rest.c.length>1?'vanno':'va'} a ${team()&&mode!=='same'?sideName(s.rest.k).toLowerCase():who(s.rest.k)}\n`:'')+(s.sum?'':ks.map(who).join(' – ')+'\n')+(hand?G.games?`Vince la sfida chi arriva a ${s.to} vittorie.`:'':`${G.games?'Sfide':'Partite'} vinte: ${row(s.wins)}`)+(hand||!net?'':(yes.length?`\n${yes.join(', ')} ${yes.length>1?'vogliono':'vuole'} la rivincita!`:'')+(mineYes?`\nIn attesa di ${miss.join(', ')}…`:'')),can?(hand?'PRONTO':'RIVINCITA?'):'',()=>hand?net?update(x=>x.phase==='hand'&&!x.ready?.[seat]?setReady(x,seat):null):move(nextHand(S)):net?update(x=>x.phase==='end'&&!x.again?.[seat]?askAgain(x,seat):null):move(rematch(S)));$('ok').classList.add('riv');
  $('ob').hidden=!!s.sum;if(s.sum){const tr=(t,a,c='')=>`<tr class="${c}"><th>${t}</th>${ks.map(k=>`<td>${a(k)}</td>`).join('')}</tr>`,got=k=>sum(s.sum.map(x=>x[1][k])),sg=v=>v>0&&!G.games?'+'+v:v;
-  $('sums').innerHTML=`<tr><th></th>${ks.map(k=>`<td>${team()?esc(members(k).join(', ')):nm(s.names[k])}</td>`).join('')}</tr>`+s.sum.map(x=>tr(x[0],k=>sg(x[1][k]))).join('')
-   +(G.games?'':tr('Punti di questa mano',k=>sg(got(k)),'sub')+tr('Punti di prima',k=>s.tot[k]-got(k)))+tr(G.games?`Vittorie su ${+s.to}`:`TOTALE su ${+(s.to||G.target)}`,k=>s.tot[k],'tt')}
- if(hand&&net)$('rdy').innerHTML=s.names.map((n,i)=>s.bots[i]?'':`<span class="${s.ready?.[i]?'si':''}">${pic(i)}${nm(n)} <b>${s.ready?.[i]?'è pronto':'non ancora'}</b></span>`).join('')}
+  const T=s.to||G.target,key=code+JSON.stringify([s.sum,s.tot]),news=key!==counted&&!calm.matches;counted=key;
+  $('sums').className=news?'nuovo':'';$('sums').innerHTML=`<caption>${G.games?'Questa partita':'Punti di questa mano'}</caption><tr><th></th>${ks.map(k=>`<td>${team()?mode==='same'?'Squadra '+(k+1):sideName(k):nm(s.names[k])}</td>`).join('')}</tr>`+s.sum.map(x=>tr(x[0],k=>sg(x[1][k]))).join('')+(G.games?'':tr('Totale mano',k=>sg(got(k)),'tt'));
+  $('sums').querySelectorAll('tr+tr').forEach((e,i)=>e.style.animationDelay=i*.28+'s');
+  $('tots').innerHTML=`<h3>${G.games?'Vittorie':'Totale'}</h3><div>${ks.map(k=>`<span class="sd"><span class="n">${team()?esc(members(k).join(', ')):nm(s.names[k])}</span><b><span></span><small>/${+T}</small></b><i class="br"><i></i></i></span>`).join('')}</div>`;
+  count(s,ks,T,ks.map(k=>s.tot[k]-(G.games?+(best(s.pts)===k):got(k))),news?(s.sum.length+2)*280+500:0)}
+ if(hand&&net)$('rdy').innerHTML=s.names.map((n,i)=>s.bots[i]?'':`<span class="${s.ready?.[i]?'si':''}">${pic(i)}${nm(n)} <b>${s.ready?.[i]?'✓<i> pronto</i>':'…<i> non ancora</i>'}</b></span>`).join('')}
 async function move(n){if(!n||busy)return;if(mode!=='net')return take(n);
  const old=S,room=code;busy=true;take(n);
  try{const v=await FB.change(room,x=>x&&x.n===old.n?pack(n):null);busy=false;if(!S||code!==room)return;const s=JSON.parse(v.j);
@@ -709,7 +719,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-25-9';let newest='';
+const VERSION='2026-12-25-10';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -755,5 +765,5 @@ $('logout').onclick=()=>FB.logout();
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-25-9"></script>
+<script type="module" src="online.js?v=2026-12-25-10"></script>
 </body></html>
