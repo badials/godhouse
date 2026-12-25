@@ -4,6 +4,21 @@ service cloud.firestore {
     function iscritto() {
       return request.auth != null && exists(/databases/$(db)/documents/members/$(request.auth.uid));
     }
+    // Il nome si puo' scegliere solo all'iscrizione, e non deve essere di un altro
+    function nomeDi() {
+      return get(/databases/$(db)/documents/users/$(request.auth.uid)).data.name;
+    }
+    function nomeMio(n) {
+      return request.auth.token.email == n + '@godhouse.example'
+        && (!exists(/databases/$(db)/documents/names/$(n)) || get(/databases/$(db)/documents/names/$(n)).data.uid == request.auth.uid);
+    }
+    function avatarOk() {
+      return request.resource.data.avatar is string && request.resource.data.avatar.size() < 40000;
+    }
+    function emailOk() {
+      return request.resource.data.keys().hasOnly(['uid', 'email']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email is string && request.resource.data.email.size() < 200;
+    }
     // Contiene il codice invito: si legge e si cambia solo dalla console Firebase
     match /config/{x} { allow read, write: if false; }
 
@@ -14,9 +29,14 @@ service cloud.firestore {
     }
     match /users/{u} {
       allow read: if iscritto();
-      allow create, update: if iscritto() && request.auth.uid == u
-        && request.resource.data.name == request.auth.token.email.split('@')[0]
-        && request.resource.data.avatar is string && request.resource.data.avatar.size() < 40000;
+      allow create: if iscritto() && request.auth.uid == u && nomeMio(request.resource.data.name) && avatarOk();
+      allow update: if iscritto() && request.auth.uid == u && request.resource.data.name == resource.data.name && avatarOk();
+    }
+    // Nome utente -> email, per entrare e per recuperare la password. Si legge solo conoscendo il nome esatto, l'elenco no
+    match /names/{n} {
+      allow get: if true;
+      allow create: if iscritto() && nomeDi() == n && emailOk();
+      allow update: if iscritto() && resource.data.uid == request.auth.uid && emailOk();
     }
     match /rooms/{r} {
       allow read: if iscritto();

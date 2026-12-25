@@ -38,7 +38,8 @@ Dal PC. Serve un account Google e uno GitHub. I nomi dei pulsanti possono cambia
    - Sul telefono: menu del browser > Aggiungi a schermata Home.
 
 SE QUALCUNO DIMENTICA LA PASSWORD
-   Non c'e' il recupero via email. In Authentication > Utenti elimina il suo account:
+   Se ha collegato e confermato un'email: "Password dimenticata?" nella pagina di accesso, e gli arriva il link.
+   Se non l'ha fatto, in Authentication > Utenti elimina il suo account:
    si registra di nuovo con lo stesso nome, ma le sue statistiche ripartono da zero.
    Cancella anche il vecchio profilo in Firestore > users, cosi' non compare due volte.
 
