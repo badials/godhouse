@@ -63,6 +63,9 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 #home>*{min-width:0}#top{grid-column:1/-1}.wel{font-size:clamp(18px,2.2vw,26px);line-height:1.2}.wel b{overflow-wrap:anywhere}
 #news{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--blue);border-radius:12px;padding:10px 14px}
 .me{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:18px}.me span{overflow:hidden;text-overflow:ellipsis}
+#tocca{position:fixed;z-index:10;left:50%;translate:-50% 0;bottom:max(14px,env(safe-area-inset-bottom));background:var(--gold);color:#26130c;font-weight:800;font-size:15px;text-align:center;border-radius:99px;padding:10px 18px;box-shadow:0 6px 20px #0008;pointer-events:none;width:max-content;max-width:92vw}
+#invito{position:fixed;z-index:11;top:max(12px,env(safe-area-inset-top));left:50%;translate:-50% 0;width:min(94vw,520px);background:var(--blue);color:#fff6e2;border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px #0009,0 0 0 3px var(--gold);display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;--a:52px;animation:invito .35s ease-out}#invito p{margin:0;font-weight:700;line-height:1.35}#invito p small{display:block;font-weight:400;font-size:15px}#invito>div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}@keyframes invito{from{transform:translateY(-130%)}}@media(prefers-reduced-motion:reduce){#invito{animation:none}}
+.lobby .folk{display:grid;gap:6px;text-align:left;max-height:34vh;overflow:auto;border-radius:10px}.lobby .folk>div{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:10px;padding:6px 6px 6px 12px;font-weight:700}.folk>div>span:nth-child(2){flex:1;min-width:0}.folk button{padding:8px 14px;font-size:15px;flex:none}.folk small{display:block;font-weight:400;font-size:13px}
 #tables{display:grid;gap:8px}#tables button{text-align:left;background:var(--bg);color:var(--ink)}#tables small{display:block;font-weight:400;font-size:14px}
 #rank{width:100%;border-collapse:collapse}#rank td,#rank th{padding:7px 4px;text-align:right;border-top:1px solid #2a0c1040}#rank{margin-top:14px}#rank td:nth-child(2),#rank th:nth-child(2){text-align:left;overflow-wrap:anywhere}#rank td:first-child{width:2.5em;text-align:left}#rank .io{font-weight:800;background:#fbf1d9}
 #king{background:var(--gold);color:var(--dark);border-radius:16px;padding:18px;text-align:center;grid-column:1/-1;width:100%;max-width:620px;justify-self:center}
@@ -90,6 +93,7 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
  <div><div class="fan" id="fan"></div><h1>Godhouse Cards Arena</h1><p>Cinque giochi con le carte piacentine, da 2 a 6 giocatori.</p>
  <h2>Scegli il gioco</h2><div class="games" id="games"></div><h2 class="sub">Quanti giocatori?</h2><div class="games" id="nums"></div><h2 class="sub" id="toh">A quanti punti si vince?</h2><div class="games" id="tos"></div><p id="info"></p></div>
  <div class="panel">
+  <button class="alt" id="avvisi" hidden>Avvisami quando mi invitano</button>
   <button id="resume" hidden>Riprendi la partita</button>
   
   <h2>Online</h2>
@@ -193,6 +197,8 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
  <div id="saybox"><div id="say" role="status"></div><button id="acc" hidden>Accuso</button><button id="skip" class="alt" hidden>Salta turno</button><span class="pl" id="pile" hidden></span><button id="takeover" class="alt" hidden></button></div>
  <div id="hand"></div>
 </main>
+<div id="tocca" hidden>Tocca un punto qualsiasi per far partire la musica</div>
+<div id="invito" role="alertdialog" aria-labelledby="invt" hidden><span class="av"></span><p id="invt"></p><div><button id="invsi">Accetta</button><button class="alt" id="invno">Rifiuta</button></div></div>
 <div id="fly" aria-hidden="true"></div><div id="bubs" aria-live="polite"></div><div id="goal" role="status" hidden></div>
 <div id="avd" hidden><h2>Scegli il tuo avatar</h2><div id="avg"></div><div id="crop" hidden><canvas width="256" height="256" aria-label="Trascina la foto per centrarla"></canvas><label>Ingrandisci<input id="zoom" type="range" min="1" max="4" step=".01" value="1"></label></div>
  <label class="up">Carica una foto<input id="file" type="file" accept="image/*"></label><p class="msg" id="avm" role="status" hidden></p><div class="row"><button id="avok">Usa questo</button><button class="alt" id="avno">Annulla</button></div></div>
@@ -207,12 +213,14 @@ const Sound=(()=>{
  try{on=localStorage.getItem('tp-audio')!=='0'}catch{}
  // La musica usa un lettore audio semplice; AudioContext serve solo per gli effetti, cosi' un suo blocco non la ferma
  function start(){if(!on)return;try{if(!ac&&AC)ac=new AC();if(ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})}catch(e){console.warn('effetti',e)}
-  if(!el){el=new Audio();el.volume=VOL;el.preload='auto';el.src=SONGS[k];el.onended=()=>{k=(k+1)%SONGS.length;el.src=SONGS[k];setTimeout(()=>on&&!document.hidden&&play(),1200)};el.onerror=()=>console.warn('musica',el.error?.message)}
+  if(!el){el=new Audio();el.volume=VOL;el.preload='auto';el.src=SONGS[k];el.onended=()=>{k=(k+1)%SONGS.length;el.src=SONGS[k];setTimeout(()=>on&&!document.hidden&&play(),1200)};el.onerror=()=>{console.warn('musica',el.error?.message);el=null;if(fails++<5)setTimeout(start,3000)}}
   if(el.paused&&!el.ended&&!document.hidden)play()}
- const play=()=>el.play().catch(e=>console.warn('musica',e.name,e.message));
+ // Il browser puo' bloccare la musica fino al primo tocco: in quel caso compare l'avviso #tocca
+ let blocked=false,fails=0;const hint=b=>{blocked=b;document.getElementById('tocca').hidden=!b};
+ const play=()=>el.play().then(()=>{fails=0;hint(false)}).catch(e=>{if(e.name==='NotAllowedError')hint(on);else console.warn('musica',e.name,e.message)});
  function duck(){if(!el)return;el.volume=VOL*.18;setTimeout(()=>{let i=0;const t=setInterval(()=>{el.volume=VOL*(.18+.82*++i/10);if(i>9)clearInterval(t)},110)},2900)}
  function show(){for(const b of document.querySelectorAll('.aud')){b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Spegni musica e suoni':'Accendi musica e suoni');b.querySelector('path').setAttribute('d',on?'M3 9v6h4l5 4V5L7 9zM15 9q3 3 0 6M17.500 6.500q5.500 5.500 0 11':'M3 9v6h4l5 4V5L7 9zM16 9l6 6M22 9l-6 6')}}
- function toggle(){on=!on;try{localStorage.setItem('tp-audio',on?'1':'0')}catch{}show();if(on)start();else el?.pause()}
+ function toggle(){if(on&&blocked)return start();on=!on;try{localStorage.setItem('tp-audio',on?'1':'0')}catch{}show();if(on)start();else el?.pause()}
  // Fischio a pallina: due colpi brevi e uno lungo, piu' il boato del pubblico
  function goal(){duck();if(!on||!ac||ac.state!=='running')return;const t=ac.currentTime+.03;
   for(const[a,d]of[[0,.16],[.24,.16],[.48,.95]]){const v=ac.createGain(),am=ac.createGain(),lfo=ac.createOscillator(),dep=ac.createGain();v.gain.setValueAtTime(0,t+a);v.gain.linearRampToValueAtTime(.13,t+a+.02);v.gain.setValueAtTime(.13,t+a+d-.04);v.gain.linearRampToValueAtTime(0,t+a+d);
@@ -223,13 +231,14 @@ const Sound=(()=>{
   for(const[f,k]of[[520,1],[1050,.6]]){const p=ac.createBiquadFilter(),q=ac.createGain();p.type='bandpass';p.frequency.value=f;p.Q.value=1.1;q.gain.value=k;s.connect(p).connect(q).connect(v)}v.connect(ac.destination);s.start(t+.3)}
  for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,x=>{if(!x.target.closest?.('.aud'))start()}); // i browser permettono l'audio solo dopo un tocco
  document.addEventListener('visibilitychange',()=>{if(document.hidden){el?.pause();ac?.suspend()}else if(on&&el)start()});
- for(const b of document.querySelectorAll('.aud'))b.onclick=toggle;show();
+ for(const b of document.querySelectorAll('.aud'))b.onclick=toggle;show();start();
  // Fruscio di carta
  function swish(){if(!on||!ac||ac.state!=='running')return;const t=ac.currentTime,n=ac.sampleRate*.11|0,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.min(1,i/n*6)*(1-i/n)**2;
   const s=ac.createBufferSource(),p=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;p.type='bandpass';p.frequency.value=2600+Math.random()*900;p.Q.value=.8;g.gain.value=.22;s.connect(p).connect(g).connect(ac.destination);s.start(t)}
  // Una nota che sale per ogni carta del goal
  function chime(i){if(!on||!ac||ac.state!=='running')return;const t=ac.currentTime,f=[523.25,659.25,783.99,1046.5][i]||1046.5;for(const[m,g]of[[1,.2],[2,.07],[3.01,.03]]){const s=ac.createOscillator(),v=ac.createGain();s.frequency.value=f*m;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.008);v.gain.exponentialRampToValueAtTime(.001,t+(i===3?1.3:.7));s.connect(v).connect(ac.destination);s.start(t);s.stop(t+1.4)}}
- return{goal,swish,chime}})();
+ const ding=()=>{chime(1);setTimeout(()=>chime(3),170)};
+ return{goal,swish,chime,ding}})();
 </script>
 <script id="engine">
 // ---- Regole. Carta = seme*10 + (valore-1). Ogni gioco: start(nomi, primo) e play(stato, giocatore, carta, scelta) -> nuovo stato
@@ -470,7 +479,7 @@ const me=()=>myName,msg=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
 const save=()=>store.set('sess-'+myId,S&&{mode,seat,code,S:mode==='net'?null:S});
 const say=t=>$('say').textContent=t;
 
-function leave(){hush();clearTimeout(peekT);peekKey='';grounded();clearTimeout(timer);clearTimeout(cput);unsub?.();unsub=null;S=null;showing=busy=false;$('game').hidden=$('over').hidden=$('pick').hidden=true;$('home').hidden=false;$('resume').hidden=!store.get('sess-'+myId);$('takeover').hidden=true;clearTimeout(idle);if(FB)ranking()}
+function leave(){hush();clearTimeout(peekT);peekKey='';grounded();clearTimeout(timer);clearTimeout(cput);unsub?.();unsub=null;S=null;showing=busy=false;$('game').hidden=$('over').hidden=$('pick').hidden=true;$('home').hidden=false;$('resume').hidden=!store.get('sess-'+myId);$('takeover').hidden=true;clearTimeout(idle);if(FB){ranking();showInvites()}}
 function enter(){$('home').hidden=true;$('game').hidden=false;msg('')}
 // Nuovo stato: se c'e' una presa appena fatta la mostra per un attimo
 let talking=false,bubs={},cheer=0,lit=-1;
@@ -493,10 +502,14 @@ const cur=()=>GAMES[S.game];
 const team=()=>S.np>=4,members=k=>S.names.filter((_,p)=>side(S,p)===k),
  mySides=()=>{const m=side(S,mode==='same'?(team()?view:0):view),n=sides(S);return fill(n,(_,i)=>(m+i)%n)},
  sideName=k=>team()?(k===side(S,view)?'Voi':'Loro'):k===view&&mode!=='same'?'Tu':S.names[k];
-function lobby(s,F){const full=s.names.every(Boolean),t=s.np>=4;F.className='lobby';$('hand').className='none';
- F.innerHTML=`<p>Codice della stanza${t?'. Un colore per squadra':''}</p><div class="k">${code}</div><ol class="${t?'two':''}">${s.names.map((n,p)=>`<li class="${t&&p%2?'b':''}">${n?pic(p)+'<span>'+nm(n)+'</span>':'Posto libero'}</li>`).join('')}</ol>${s.to?`<p>Si gioca ${toText(s)}</p>`:''}`
+// Inviti: s.inv = {nome utente: chi lo ha invitato, oppure 0 se ha rifiutato}. Stanno dentro la stanza, che tutti gli iscritti vedono finche' e' in attesa
+let folk=null;const invited=(s,n)=>s.inv&&Object.hasOwn(s.inv,n)?s.inv[n]:undefined;
+async function loadFolk(){try{folk=(await FB.ranking()).filter(u=>u.name!==myName).sort((a,b)=>a.name.localeCompare(b.name));if(S?.phase==='wait')draw()}catch{}}
+const folkList=s=>{const l=(folk||[]).filter(u=>!s.names.includes(u.name));return s.names.every(Boolean)||!l.length?'':`<p>Invita un amico</p><div class="folk">${l.map(u=>{const v=invited(s,u.name);return`<div>${avatar(u.avatar||'a0')}<span>${nm(u.name)}${v?'<small>In attesa della risposta</small>':v===0?'<small>Ha rifiutato</small>':''}</span><button data-a="inv:${esc(u.name)}" ${v?'disabled':''}>${v?'Invitato':v===0?'Reinvita':'Invita'}</button></div>`}).join('')}</div>`};
+function lobby(s,F){const old=F.querySelector('.folk')?.scrollTop||0;const full=s.names.every(Boolean),t=s.np>=4;F.className='lobby';$('hand').className='none';
+ F.innerHTML=`<p>Codice della stanza${t?'. Un colore per squadra':''}</p><div class="k">${code}</div><ol class="${t?'two':''}">${s.names.map((n,p)=>`<li class="${t&&p%2?'b':''}">${n?pic(p)+'<span>'+nm(n)+'</span>':'Posto libero'}</li>`).join('')}</ol>${s.to?`<p>Si gioca ${toText(s)}</p>`:''}${folkList(s)}`
   +(s.np>2?`${t?'<button class="alt" data-a="swap">Cambia squadre</button>':''}<button data-a="go">${full?'Inizia':'Inizia, il computer completa il tavolo'}</button>`:'');
- say(full?'Tavolo completo':'In attesa degli altri giocatori')}
+ const fl=F.querySelector('.folk');if(fl)fl.scrollTop=old;say(full?'Tavolo completo':'In attesa degli altri giocatori')}
 function draw(){const old=snap(),was=drawn;const s=S;if(!s)return;$('over').hidden=$('pick').hidden=true;const G=cur(),F=$('felt'),H=$('hand');$('room').textContent=G.name+(s.to&&!G.games?' a '+s.to:'')+(mode==='net'?', stanza '+code:'');
  F.className=H.className='';$('game').className=s.phase==='wait'?'wait':G.kind;
  $('acc').hidden=$('skip').hidden=$('pile').hidden=true;if(s.phase==='wait'){$('wins').textContent=$('score').textContent='';$('seats').innerHTML=H.innerHTML='';return lobby(s,F)}
@@ -615,16 +628,16 @@ $('felt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retur
 // ---- Online: una stanza = un documento, scrive solo chi e' di turno
 function follow(){unsub?.();const room=code;unsub=FB.watch(room,x=>{if(code!==room||!S||busy&&x.n===S.n)return;const s=JSON.parse(x.j);if(s.n>S.n)take(s)},()=>say('Connessione persa. Esci e tocca Riprendi la partita.'))}
 const begin=s=>{let c=0;return GAMES[s.game].start({...s,names:s.names.map(n=>n||'CPU '+ ++c),bots:s.names.map(n=>!n),first:Math.random()*s.np|0})};
-const change=a=>update(s=>{if(s.phase!=='wait')return null;if(a==='go')return begin(s);const r=x=>[x[0],...x.slice(2),x[1]];return{...s,n:s.n+1,names:r(s.names),ids:r(s.ids)}});
+const change=a=>update(s=>{if(s.phase!=='wait')return null;if(a==='go')return begin(s);if(a.startsWith('inv:')){const u=a.slice(4);return s.names.includes(u)||invited(s,u)?null:{...s,n:s.n+1,inv:{...s.inv,[u]:myName}}}const r=x=>[x[0],...x.slice(2),x[1]];return{...s,n:s.n+1,names:r(s.names),ids:r(s.ids)}});
 async function online(f){for(const b of['create','join','resume'])$(b).disabled=true;msg('Collegamento…');
  try{msg('');await f()}catch(e){msg(why(e).replace('Mossa non inviata','Collegamento non riuscito'))}
  finally{for(const b of['create','join','resume'])$(b).disabled=false}}
-function sit(k,s){people.clear();mode='net';code=k;seen=s.n;S=null;busy=false;enter();take(s);follow()}
+function sit(k,s){if(s.phase==='wait')loadFolk();people.clear();mode='net';code=k;seen=s.n;S=null;busy=false;enter();take(s);follow()}
 $('create').onclick=()=>online(async()=>{const s={game,np,to,phase:'wait',n:1,names:fill(np,(_,i)=>i?'':me()),ids:fill(np,(_,i)=>i?'':myId)};
  for(;;){const k=fill(4,()=>'ABCDEFGHLMNPRSTUVZ'[Math.random()*18|0]).join('');let mine=false;await FB.change(k,x=>(mine=!x)?pack(s):null);if(mine)return sit(k,s)}});
 $('join').onclick=()=>online(()=>join($('code').value.trim().toUpperCase()));
 async function join(k){if(!/^[A-Z]{4}$/.test(k))return msg('Il codice è di quattro lettere.');
- const v=await FB.change(k,x=>{if(!x)return null;const s=JSON.parse(x.j),p=s.ids.indexOf('');if(s.phase!=='wait'||p<0||s.ids.includes(myId))return null;s.names[p]=me();s.ids[p]=myId;s.n++;return pack(s.np===2?begin(s):s)});
+ const v=await FB.change(k,x=>{if(!x)return null;const s=JSON.parse(x.j),p=s.ids.indexOf('');if(s.phase!=='wait'||p<0||s.ids.includes(myId))return null;s.names[p]=me();s.ids[p]=myId;s.n++;if(s.inv)delete s.inv[myName];return pack(s.np===2?begin(s):s)});
  if(!v)return msg('Nessuna stanza con questo codice.');const s=JSON.parse(v.j);if(!s.ids.includes(myId))return msg('La stanza è già piena.');sit(k,s)}
 
 function local(m,s){mode=m;seat=0;view=0;code='';seen=s.n;enter();take(s)}
@@ -633,7 +646,8 @@ $('cpu').onclick=()=>local('cpu',table(fill(np,(_,i)=>i?(np>2?'CPU '+i:'Computer
 $('same').onclick=()=>local('same',table(fill(np,(_,i)=>i?'Giocatore '+(i+1):me()),false));
 const resume=()=>{const o=store.get('sess-'+myId);if(!o)return;if(o.mode==='net')online(()=>join(o.code));else if(o.S){local(o.mode,o.S);if(o.mode==='same'){view=-1;draw()}}};
 $('resume').onclick=resume;$('ox').onclick=leave;
-$('exit').onclick=()=>{if(mode==='net'&&S.phase==='wait'){FB.change(code,x=>{const s=x&&JSON.parse(x.j),p=s?s.ids.indexOf(myId):-1;if(p<0||s.phase!=='wait')return null;s.ids[p]=s.names[p]='';s.n++;return pack(s)}).catch(()=>{});S=null;save()}leave()};
+const quit=()=>{if(mode==='net'&&S.phase==='wait'){FB.change(code,x=>{const s=x&&JSON.parse(x.j),p=s?s.ids.indexOf(myId):-1;if(p<0||s.phase!=='wait')return null;s.ids[p]=s.names[p]='';s.n++;return pack(s)}).catch(()=>{});S=null;save()}leave()};
+$('exit').onclick=quit;
 
 // ---- Re della Godhouse: contano le partite online finite con almeno una persona vera nella squadra avversaria.
 // Se un avversario si scollega e il computer finisce per lui, la partita conta lo stesso
@@ -645,12 +659,29 @@ async function ranking(){try{const r=(await FB.ranking()).sort((a,b)=>b.won-a.wo
  $('throne').innerHTML=`<svg viewBox="0 0 100 62" aria-hidden="true"><path d="M8 54L2 14l24 16L50 3l24 27 24-16-6 40z" fill="#c5281f" stroke="#2a0c10" stroke-width="3" stroke-linejoin="round"/><path d="M8 48h84v11H8z" fill="#23528f" stroke="#2a0c10" stroke-width="3"/><g fill="#fbf0d6" stroke="#2a0c10" stroke-width="2"><circle cx="50" cy="35" r="6"/><circle cx="27" cy="39" r="4"/><circle cx="73" cy="39" r="4"/></g></svg>`
   +(kings.length?kings.map(u=>avatar(u.avatar||'a0')).join('')+`<b>${kings.map(u=>nm(u.name)).join(' e ')}</b><span>${top===1?'1 vittoria':+top+' vittorie'}</span>`:'<b>Trono vuoto</b><span>Il primo che vince se lo prende</span>');
  $('rank').innerHTML='<tr><th></th><th>Giocatore</th><th>Vinte</th><th>Giocate</th></tr>'+r.map((u,i)=>{if(!i||u.won!==r[i-1].won)pos=i+1;return`<tr class="${u.name===myName?'io':''}"><td>${pos}</td><td>${avatar(u.avatar||'a0')}${nm(u.name)}</td><td>${+u.won}</td><td>${+u.played}</td></tr>`}).join('')}catch{}}
-function showTables(l){l=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code:x.code,s:JSON.parse(x.j)})).filter(x=>GAMES[x.s.game]&&!x.s.ids.includes(myId)&&x.s.ids.includes(''));$('th').hidden=!l.length;
+// ---- Inviti ricevuti. Durante una partita online non si interrompe: l'invito compare appena si esce
+let rooms=[],inviteNow=null;const told=new Set(),playing=()=>mode==='net'&&S&&S.phase!=='wait';
+function showInvites(){const l=rooms.filter(x=>x.s.phase==='wait'&&typeof invited(x.s,myName)==='string'&&!x.s.ids.includes(myId)&&x.s.ids.includes('')).sort((a,b)=>b.at-a.at),keys=l.map(x=>x.code+x.s.inv[myName]);
+ for(const k of told)if(!keys.includes(k))told.delete(k);
+ const x=playing()?null:l[0];inviteNow=x||null;$('invito').hidden=!x;document.title=(x?'(1) ':'')+'Godhouse Cards Arena';if(!x)return;
+ const by=x.s.inv[myName],p=x.s.names.indexOf(by),t=`${GAMES[x.s.game].name}${x.s.np>2?' in '+(+x.s.np):''}${x.s.to?', '+toText({game:x.s.game,to:+x.s.to}):''}`;
+ $('invt').innerHTML=`${nm(by)} ti invita a giocare<small>${t}</small>`;$('invito').querySelector('.av').outerHTML=avatar(folkAv[x.s.ids[p]]||'a0');
+ if(p>=0&&!folkAv[x.s.ids[p]]){const id=x.s.ids[p];folkAv[id]='a0';FB.person(id).then(u=>{if(u?.avatar){folkAv[id]=u.avatar;if(inviteNow)showInvites()}}).catch(()=>{})}
+ if(!told.has(x.code+by)){told.add(x.code+by);Sound.ding();navigator.vibrate?.([120,80,120]);if(document.hidden)notify(by+' ti invita a giocare',t)}}
+const folkAv={};
+async function notify(title,body){if(!('Notification'in window)||Notification.permission!=='granted')return;const o={body,icon:'icona.png',tag:'invito'};
+ try{const r=await navigator.serviceWorker?.getRegistration();if(r)return await r.showNotification(title,o);const n=new Notification(title,o);n.onclick=()=>{window.focus();n.close()}}catch(e){console.warn('avviso',e)}}
+const canAsk=()=>$('avvisi').hidden=!('Notification'in window)||Notification.permission!=='default';
+$('avvisi').onclick=async()=>{const p=await Notification.requestPermission();canAsk();msg(p==='granted'?'Fatto: ti avviso anche se stai guardando un\'altra scheda o app, finché il sito resta aperto.':'Avvisi non attivati. Gli inviti li vedi comunque qui sul sito.')};canAsk();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('invsi').onclick=()=>{const x=inviteNow;if(!x)return;if(!$('game').hidden)quit();$('invito').hidden=true;online(()=>join(x.code))};
+$('invno').onclick=async()=>{const x=inviteNow;if(!x)return;$('invito').hidden=true;try{await FB.change(x.code,r=>{const s=r&&JSON.parse(r.j);if(!s||s.phase!=='wait'||!invited(s,myName))return null;s.inv[myName]=0;s.n++;return pack(s)})}catch{showInvites()}};
+function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code:x.code,at:x.at,s:JSON.parse(x.j)})).filter(x=>GAMES[x.s.game]);showInvites();l=l.filter(x=>!x.s.ids.includes(myId)&&x.s.ids.includes(''));$('th').hidden=!l.length;
  $('tables').innerHTML=l.map(({code,s})=>`<button data-r="${esc(code)}">${GAMES[s.game].name}, ${s.ids.filter(Boolean).length} su ${+s.np}${s.to&&!GAMES[s.game].games?', '+toText({game:s.game,to:+s.to}):''}<small>${s.names.filter(Boolean).map(nm).join(', ')}</small></button>`).join('')}
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-25-7';let newest='';
+const VERSION='2026-12-25-8';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -688,7 +719,7 @@ $('aform').onsubmit=async e=>{e.preventDefault();if(working)return;const u=$('au
  working=false;$('ago').disabled=false;user(current)};
 let current=null;
 async function user(u){current=u;if(working)return;offTables?.();offTables=null;
- if(!u){if(S)leave();myId=myName='';form(step==='up'?'up':'in');if($('amsg').textContent==='Collegamento…')amsg('');return}
+ if(!u){rooms=[];if(S)leave();$('invito').hidden=true;myId=myName='';form(step==='up'?'up':'in');if($('amsg').textContent==='Collegamento…')amsg('');return}
  let p;try{p=await FB.profile()}catch(e){if(e?.code!=='permission-denied'){amsg('Non riesco a collegarmi. Ricarica la pagina.');return}}
  if(current!==u)return;if(!p)return form('code');
  myId=u.id;myName=p.name;myAv=p.avatar||'a0';showMine();amsg('');$('auth').hidden=true;$('hello').innerHTML=nm(myName);leave();msg('');offTables=FB.tables(showTables,()=>{});FB.clean().catch(()=>{})}
@@ -696,5 +727,5 @@ $('logout').onclick=()=>FB.logout();
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-25-7"></script>
+<script type="module" src="online.js?v=2026-12-25-8"></script>
 </body></html>
