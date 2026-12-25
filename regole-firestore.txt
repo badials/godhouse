@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function iscritto() {
+      return request.auth != null && exists(/databases/$(db)/documents/members/$(request.auth.uid));
+    }
+    // Contiene il codice invito: si legge e si cambia solo dalla console Firebase
+    match /config/{x} { allow read, write: if false; }
+
+    match /members/{u} {
+      allow create, update: if request.auth != null && request.auth.uid == u
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code == get(/databases/$(db)/documents/config/invito).data.codice;
+    }
+    match /users/{u} {
+      allow read: if iscritto();
+      allow create, update: if iscritto() && request.auth.uid == u
+        && request.resource.data.name == request.auth.token.email.split('@')[0]
+        && request.resource.data.avatar is string && request.resource.data.avatar.size() < 40000;
+    }
+    match /rooms/{r} {
+      allow read: if iscritto();
+      allow create: if iscritto() && request.resource.data.n is int;
+      allow update: if iscritto() && request.resource.data.n > resource.data.n;
+      allow delete: if iscritto() && resource.data.at < request.time.toMillis() - 172800000;
+    }
+  }
+}

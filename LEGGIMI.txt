@@ -1,0 +1,47 @@
+GODHOUSE CARDS ARENA: COME METTERLO ONLINE
+
+Dal PC. Serve un account Google e uno GitHub. I nomi dei pulsanti possono cambiare un po'.
+
+1. FIREBASE: CREA IL PROGETTO
+   - Vai su console.firebase.google.com e crea un progetto, per esempio "godhouse-cards".
+   - Google Analytics non serve. Resta sul piano gratuito Spark: non chiede la carta.
+
+2. ACCOUNT
+   - Apri Authentication e premi Inizia.
+   - In "Metodo di accesso" attiva "Email/password". Il link via email lascialo spento.
+     (Il gioco trasforma il nome utente in un'email finta: gli amici non la vedono.)
+
+3. DATABASE
+   - Apri Firestore Database e crea un database: edizione Standard, modalita' produzione,
+     posizione in Europa.
+   - Nella scheda Regole cancella tutto, incolla il contenuto di regole-firestore.txt e pubblica.
+
+4. CODICE INVITO
+   - Nella scheda Dati crea la raccolta:  config
+   - ID documento:  invito
+   - Campo:  codice   Tipo: string   Valore: il codice che darai agli amici
+   Per cambiarlo in futuro modifica quel valore. Chi e' gia' iscritto non se ne accorge.
+
+5. COLLEGA IL GIOCO
+   - Impostazioni progetto > Le tue app > icona Web </>. Dai un nome e registra l'app.
+   - Copia i valori di firebaseConfig dentro config.js, tra le virgolette, e salva.
+     Non sono segreti. Il codice invito invece NON va scritto in nessun file.
+
+6. METTI ONLINE CON GITHUB PAGES
+   - Crea un repository pubblico, per esempio "godhouse".
+   - Add file > Upload files: trascina tutti i file di questa cartella e conferma.
+   - Settings > Pages > Deploy from a branch > main, cartella / (root) > Save.
+   - Dopo qualche minuto il gioco e' su  https://TUONOME.github.io/godhouse/
+
+7. PROVA
+   - Registrati tu, poi fai registrare un amico e giocate una partita.
+   - Sul telefono: menu del browser > Aggiungi a schermata Home.
+
+SE QUALCUNO DIMENTICA LA PASSWORD
+   Non c'e' il recupero via email. In Authentication > Utenti elimina il suo account:
+   si registra di nuovo con lo stesso nome, ma le sue statistiche ripartono da zero.
+   Cancella anche il vecchio profilo in Firestore > users, cosi' non compare due volte.
+
+SE AGGIORNI UN SITO GIA' ONLINE
+   Carica su GitHub tutti i file al posto dei vecchi, tranne config.js (quello compilato e' il tuo).
+   Reincolla anche regole-firestore.txt in Firestore > Regole, se e' cambiato.
