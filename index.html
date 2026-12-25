@@ -167,6 +167,7 @@ h2.sub{font-size:20px;margin-top:18px}#nums button{min-width:56px}
 #pick .o{background:var(--deep);display:flex;gap:6px;justify-content:center;padding:10px}#pick .o .c{width:58px}
 #over{position:fixed;inset:0;background:#3d080ef5;display:grid;overflow:auto;place-content:safe center;justify-items:center;gap:14px;text-align:center;padding:20px}
 #over h2{font-size:clamp(32px,9vw,48px)}#over p{margin:0;font-size:18px;white-space:pre-line}
+#ok.riv{font:400 clamp(24px,6vw,34px)/1 "Alfa Slab One",serif;padding:18px 34px;animation:riv 1.4s ease-in-out infinite}@keyframes riv{50%{box-shadow:0 0 0 8px #f7c53f55}}
 #over .big{font:400 56px/1 "Alfa Slab One",serif;color:var(--gold)}
 /* PC e tablet larghi: giocatori a sinistra, tavolo e mano a destra */
 @media(min-width:900px) and (min-height:521px){
@@ -200,25 +201,27 @@ h2.sub{font-size:20px;margin-top:18px}#nums button{min-width:56px}
 <script id="sound">
 // ---- Musica (swing.mp3 e tarantella.mp3, brani originali fatti per questo gioco) ed effetti
 const Sound=(()=>{
- const AC=window.AudioContext||window.webkitAudioContext,SONGS=['swing.mp3','tarantella.mp3'],VOL=.17;
- let ac=null,out=null,el=null,k=Math.random()*2|0,on=true,busy=false;
+ const AC=window.AudioContext||window.webkitAudioContext,SONGS=['swing.mp3','tarantella.mp3'],VOL=.34;
+ let ac=null,el=null,k=Math.random()*2|0,on=true;
  try{on=localStorage.getItem('tp-audio')!=='0'}catch{}
- function setup(){if(!ac){ac=new AC();out=ac.createGain();out.gain.value=VOL;out.connect(ac.destination)}}
- async function load(){const b=await(await fetch(SONGS[k])).blob();if(el.src)URL.revokeObjectURL(el.src);el.src=URL.createObjectURL(b);if(on&&!document.hidden)await el.play()}
- async function start(){if(!on||!AC||busy)return;busy=true;try{setup();if(ac.state==='suspended'&&!document.hidden)await ac.resume();
-   if(!el){el=new Audio();ac.createMediaElementSource(el).connect(out);el.onended=()=>{k=(k+1)%SONGS.length;setTimeout(()=>load().catch(()=>{}),1200)};await load()}else if(el.paused&&!el.ended)await el.play()}catch(e){}busy=false}
+ // La musica usa un lettore audio semplice; AudioContext serve solo per gli effetti, cosi' un suo blocco non la ferma
+ function start(){if(!on)return;try{if(!ac&&AC)ac=new AC();if(ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})}catch(e){console.warn('effetti',e)}
+  if(!el){el=new Audio();el.volume=VOL;el.preload='auto';el.src=SONGS[k];el.onended=()=>{k=(k+1)%SONGS.length;el.src=SONGS[k];setTimeout(()=>on&&!document.hidden&&play(),1200)};el.onerror=()=>console.warn('musica',el.error?.message)}
+  if(el.paused&&!el.ended&&!document.hidden)play()}
+ const play=()=>el.play().catch(e=>console.warn('musica',e.name,e.message));
+ function duck(){if(!el)return;el.volume=VOL*.18;setTimeout(()=>{let i=0;const t=setInterval(()=>{el.volume=VOL*(.18+.82*++i/10);if(i>9)clearInterval(t)},110)},2900)}
  function show(){for(const b of document.querySelectorAll('.aud')){b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Spegni musica e suoni':'Accendi musica e suoni');b.querySelector('path').setAttribute('d',on?'M3 9v6h4l5 4V5L7 9zM15 9q3 3 0 6M17.500 6.500q5.500 5.500 0 11':'M3 9v6h4l5 4V5L7 9zM16 9l6 6M22 9l-6 6')}}
  function toggle(){on=!on;try{localStorage.setItem('tp-audio',on?'1':'0')}catch{}show();if(on)start();else el?.pause()}
  // Fischio a pallina: due colpi brevi e uno lungo, piu' il boato del pubblico
- function goal(){if(!on||!ac||ac.state!=='running')return;const t=ac.currentTime+.03,g=out.gain;g.cancelScheduledValues(t);g.setValueAtTime(VOL,t);g.linearRampToValueAtTime(.03,t+.1);g.setValueAtTime(.03,t+2.9);g.linearRampToValueAtTime(VOL,t+4);
+ function goal(){duck();if(!on||!ac||ac.state!=='running')return;const t=ac.currentTime+.03;
   for(const[a,d]of[[0,.16],[.24,.16],[.48,.95]]){const v=ac.createGain(),am=ac.createGain(),lfo=ac.createOscillator(),dep=ac.createGain();v.gain.setValueAtTime(0,t+a);v.gain.linearRampToValueAtTime(.13,t+a+.02);v.gain.setValueAtTime(.13,t+a+d-.04);v.gain.linearRampToValueAtTime(0,t+a+d);
    am.gain.value=.6;lfo.frequency.value=38;dep.gain.value=.4;lfo.connect(dep).connect(am.gain);am.connect(v).connect(ac.destination);lfo.start(t+a);lfo.stop(t+a+d);
    for(const[f,k]of[[2750,1],[3080,.6],[5600,.15]]){const s=ac.createOscillator(),q=ac.createGain(),w=ac.createGain();s.frequency.value=f;q.gain.value=k*.6;w.gain.value=45;lfo.connect(w).connect(s.frequency);s.connect(q).connect(am);s.start(t+a);s.stop(t+a+d)}}
   const n=ac.sampleRate*3|0,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
   const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;v.gain.setValueAtTime(0,t+.3);v.gain.linearRampToValueAtTime(.3,t+.9);v.gain.setValueAtTime(.3,t+1.6);v.gain.linearRampToValueAtTime(0,t+3);
   for(const[f,k]of[[520,1],[1050,.6]]){const p=ac.createBiquadFilter(),q=ac.createGain();p.type='bandpass';p.frequency.value=f;p.Q.value=1.1;q.gain.value=k;s.connect(p).connect(q).connect(v)}v.connect(ac.destination);s.start(t+.3)}
- for(const e of['pointerup','keydown'])addEventListener(e,x=>{if(!x.target.closest?.('.aud'))start()}); // i browser permettono l'audio solo dopo un tocco
- document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden){el?.pause();ac.suspend()}else if(on)start()}});
+ for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,x=>{if(!x.target.closest?.('.aud'))start()}); // i browser permettono l'audio solo dopo un tocco
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){el?.pause();ac?.suspend()}else if(on&&el)start()});
  for(const b of document.querySelectorAll('.aud'))b.onclick=toggle;show();
  // Fruscio di carta
  function swish(){if(!on||!ac||ac.state!=='running')return;const t=ac.currentTime,n=ac.sampleRate*.11|0,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.min(1,i/n*6)*(1-i/n)**2;
@@ -244,8 +247,11 @@ const THREES=d=>d.filter(c=>c%10===9).length>2;
 // o: {np,names,bots,ids,first,wins,n,tot}
 const base=(game,o)=>{const first=(o.first||0)%o.np,z=()=>fill(sides(o),()=>0);
  return{game,np:o.np,names:o.names,bots:o.bots,ids:o.ids||null,first,turn:first,wins:o.wins||z(),n:(o.n||0)+1,phase:'play',last:null,z}};
+// Voto per la rivincita: restituisce la partita nuova se hanno accettato tutte le persone, altrimenti lo stato col voto
+const agree=s=>s.bots.every((b,i)=>b||s.again?.[i]);
+function askAgain(s,p){const t={...s,n:s.n+1,last:null,again:s.names.map((_,i)=>i===p||!!s.again?.[i])};return agree(t)?rematch(t):t}
 const rematch=s=>GAMES[s.game].start({...s,first:s.first+1,tot:null}),nextHand=s=>GAMES[s.game].start({...s,first:s.first+1});
-function winOne(s,a){s.phase='end';const w=best(a);if(w>=0)s.wins[w]++}
+function winOne(s,a){s.phase='end';s.endn=s.n;const w=best(a);if(w>=0)s.wins[w]++}
 // Accusi del tressette: cricca (asso, due e tre dello stesso seme) e tre o quattro assi, due o tre. m: la carta mancante
 function accusi(h){const r=[];for(let i=0;i<4;i++)if([0,1,2].every(v=>h.includes(i*10+v)))r.push({k:'c'+i,t:'cricca di '+SUITS[i],v:3});
  ['assi','due','tre'].forEach((t,v)=>{const a=[0,1,2,3].map(i=>i*10+v),n=a.filter(c=>h.includes(c)).length;if(n>2)r.push({k:t,t:(n===4?'quattro ':'tre ')+t,v:n,...(n===3&&{m:a.find(c=>!h.includes(c))})})});return r}
@@ -363,13 +369,13 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'12 carte a testa e 4 
   const miss=s.miss!=null,ok=i=>s.up[i]?this.match(s.grid[i],s.h):!miss; // dopo un errore valgono solo le carte gia' scoperte
   if(s.path.length)return this.near(p,s.path.at(-1)).filter(ok);
   return this.cells(p,0).filter(ok)}, // si parte sempre dalla propria prima fila, anche se e' tutta scoperta
- road(s,p,h){const go=q=>{const i=q.at(-1);if(!this.match(s.grid[i],h))return null;if(this.depth(p,i)===3)return q;for(const j of this.near(p,i)){const r=go([...q,j]);if(r)return r}return null};
+ // Strada gia' tutta scoperta: serve solo al computer per scegliere
+ road(s,p,h){const go=q=>{const i=q.at(-1);if(!s.up[i]||!this.match(s.grid[i],h))return null;if(this.depth(p,i)===3)return q;for(const j of this.near(p,i)){const r=go([...q,j]);if(r)return r}return null};
   for(const i of this.cells(p,0)){const r=go([i]);if(r)return r}return null},
  pass(s,goal,bad=null){const p=s.turn;if(goal)s.goals[p]++;s.last={p,h:s.h,path:s.path,bad,goal,n:s.n};s.h=null;s.path=[];s.miss=null;s.turn=1-p;
   if(!s.decks[s.turn].length)winOne(s,s.goals);return s},
  play(s0,p,i){if(s0.phase!=='play'||s0.turn!==p)return null;const s=clone(s0);s.n++;
   if(i===-1){if(s.h!=null)return null;s.h=s.decks[p].shift();
-   if(s.up.every(Boolean)){const r=this.road(s,p,s.h);s.path=r||[];return this.pass(s,!!r)}
    if(!this.moves(s).length){const t=this.pass(s,false);t.last.none=true;return t}return s}
   if(!this.moves(s0).includes(i))return null;s.up[i]=true;
   if(!this.match(s.grid[i],s.h)){s.miss=i;return this.moves(s).length?s:this.pass(s,false,i)}
@@ -377,7 +383,7 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'12 carte a testa e 4 
   return this.moves(s).length?s:this.pass(s,false)},
  // Dopo aver scoperto la propria carta si puo' rinunciare, per non girare altre carte all'avversario
  skip(s0,p){if(s0.phase!=='play'||s0.turn!==p||s0.h==null)return null;const s=clone(s0);s.n++;const t=this.pass(s,false);t.last.skip=true;return t},
- cpu(s){if(s.h==null)return[-1];const m=this.moves(s),k=m.filter(i=>s.up[i]);const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
+ cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
 <script>
@@ -406,9 +412,14 @@ function half(s,v){const[a,b,c]=COL[s];
  if(v===10)top=`<path d="M39 37c-2 12 4 21 11 23 7-2 13-11 11-23-3 5-7 5-11 3-4 2-8 2-11-3z" fill="#e9e2d0" ${ln}/><path d="M43 46q1 6 4 9M57 46q-1 6-4 9M50 46v11" stroke="${K}" stroke-width=".6" fill="none"/><path d="M47 43q3 1.600 6 0" stroke="${R}" stroke-width="1.600" fill="none"/>`
   +`<path d="M36 25L31 9l9 6 4-9 6 7 6-7 4 9 9-6-5 16q-14-5-28 0z" fill="${Y}" ${ln}/><path d="M36 25q14-5 28 0v-4q-14-5-28 0z" fill="${R}" ${ln}/>${dots([[31,8],[44,5.500],[56,5.500],[69,8]],R,2)}${dots([[43,20.500],[50,19.500],[57,20.500]],P,1.200)}`
   +`<path d="M28 54q22 14 44 0l5 7q-27 17-54 0z" fill="${P}" ${ln}/><path d="M32 60v4M40 63v4M50 64.500v4M60 63v4M68 60v4" stroke="${K}" stroke-width="2"/><path d="M82 82V42" stroke="${K}" stroke-width="4"/><path d="M82 82V42" stroke="${Y}" stroke-width="2.200"/><path d="M82 32l3 5 5 1-4 4 1 5-5-2-5 2 1-5-4-4 5-1z" fill="${Y}" ${ln}/><path d="M77 62h10v7H77z" fill="${SK}" ${ln}/>`;
- if(v===9)top=`<path d="M36 26c-2-11 4-18 14-18s16 7 14 18q-14-5-28 0z" fill="#aebccb" ${ln}/><path d="M50 8v14M35 26q15-6 30 0v-4q-15-6-30 0z" fill="${Y}" ${ln}/><path d="M50 8c-3-6 4-9 13-5-3 0-3 2-5 3 3 0 2 3-1 3z" fill="${R}" ${ln}/>`
-  +`<path d="M52 85c1-12 6-22 15-29l1-9 6 6 5-6 1 9c8 5 12 13 14 22-1 4-6 6-9 4l-8-6c-2 3-2 6-1 9z" fill="${s===2?'#d9d2c2':'#a65f2a'}" ${ln}/><path d="M67 56c-8 5-14 15-16 29h7c1-10 5-18 11-23z" fill="${s===2?'#8b8376':K}" ${ln}/><path d="M57 72l7 3M61 65l6 4" stroke="${P}" stroke-width=".7"/>`
-  +`<path d="M80 60q2.500-2 5 .5-2.500 1.500-5-.5z" fill="#fff" stroke="${K}" stroke-width=".7"/><circle cx="82.700" cy="60.300" r=".9" fill="${K}"/><circle cx="91" cy="76" r="1" fill="${K}"/><path d="M71 60l12 11 7-3M83 71l-1 7M72 60q-1 9 4 18" stroke="${R}" stroke-width="2" fill="none"/>${dots([[83,71],[72,61]],Y,2)}`;
+ // Cavallo: l'animale grande in primo piano, il cavaliere con l'elmo dietro a sinistra
+ if(v===9){const H=[['#f4efe2','#8b8376'],['#b06a2e',K],['#f4efe2','#5c6670'],['#8a4a1c',K]][s];
+  top=`<path d="M36 26c-2-11 4-18 14-18s16 7 14 18q-14-5-28 0z" fill="#aebccb" ${ln}/><path d="M50 8v14M35 26q15-6 30 0v-4q-15-6-30 0z" fill="${Y}" ${ln}/><path d="M50 8c-3-6 4-9 13-5-3 0-3 2-5 3 3 0 2 3-1 3z" fill="${R}" ${ln}/>`;
+  return`<g transform="translate(-3 1) scale(.86)">${robe+hair+face+top+hold}</g>`
+   +`<path d="M36 85C36 62 43 45 57 34l1-15 9 10 8-10 2 14c9 8 16 20 20 34 1 7-6 12-12 9l-13-8c-5 4-7 9-7 17z" fill="${H[0]}" ${ln} stroke-width="1.500"/>`
+   +`<path d="M58 21C44 30 33 52 30 85h13c1-20 8-38 20-49z" fill="${H[1]}" ${ln}/><path d="M37 66l9 3M42 52l9 5M50 40l7 5" stroke="${H[0]}" stroke-width="1"/>`
+   +`<path d="M74 44q5-4 10 1-5 3-10-1z" fill="#fff" stroke="${K}"/><circle cx="79.500" cy="44.500" r="1.900" fill="${K}"/><ellipse cx="90.500" cy="66" rx="1.500" ry="2.300" fill="${K}"/><path d="M84 74q5-1 9-3" stroke="${K}" fill="none"/>`
+   +`<path d="M63 41l17 21 15-5M80 62l-3 10M62 42q-3 18 8 33" stroke="${R}" stroke-width="3" fill="none"/>${dots([[80,62],[63,42]],Y,3)}`}
  return robe+hair+face+top+hold}
 // Assi
 const leaf=(x,y,r,f)=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0C5-3 7-9 4-16-3-12-5-5 0 0z" fill="${f}" ${ln}/>`;
@@ -498,10 +509,10 @@ function draw(){const old=snap(),was=drawn;const s=S;if(!s)return;$('over').hidd
  clearTimeout(cput);if(!showing&&!talking&&!busy&&s.phase==='play'&&s.bots[s.turn])bot(s,G);watchIdle(s)}
 // Se un giocatore non risponde da un minuto gli altri possono farlo sostituire dal computer; lui poi riprende il posto
 function watchIdle(s){clearTimeout(idle);const T=$('takeover');T.hidden=true;if(mode!=='net'||s.phase==='wait')return;
- const set=(p,v,t)=>{$(s.phase==='play'?'saybox':'over').append(T);T.textContent=t;T.hidden=false;T.onclick=()=>{T.hidden=true;update(x=>x.phase!=='wait'&&x.bots[p]!==v&&(!v||x.turn===p&&x.n===s.n||x.phase!=='play')?{...x,n:x.n+1,last:null,bots:x.bots.map((b,i)=>i===p?v:b)}:null)}};
+ const set=(p,v,t)=>{$(s.phase==='play'?'saybox':'over').append(T);T.textContent=t;T.hidden=false;T.onclick=()=>{T.hidden=true;update(x=>x.phase!=='wait'&&x.bots[p]!==v&&(!v||x.turn===p&&x.n===s.n||x.phase!=='play')?{...x,n:x.n+1,last:null,bots:x.bots.map((b,i)=>i===p?v:b)}:null,true)}};
  if(s.bots[seat])return set(seat,false,'Riprendi il tuo posto');
- const p=s.phase==='play'?s.turn:order(s,s.first+1).find(p=>!s.bots[p]);if(p===seat||s.bots[p])return;
- idle=setTimeout(()=>{set(p,true,'Fai giocare il computer al posto di '+s.names[p])},60000)}
+ if(s.phase==='hand'||s.phase==='end'&&!s.again?.[seat])return;const p=s.phase==='play'?s.turn:s.bots.findIndex((b,i)=>!b&&!s.again?.[i]);if(p<0||p===seat||s.bots[p])return;
+ idle=setTimeout(()=>{set(p,true,(s.phase==='end'?'Continua con il computer al posto di ':'Fai giocare il computer al posto di ')+s.names[p])},60000)}
 // Il computer online lo muove il primo giocatore umano; gli altri subentrano se non risponde. La mossa e' sempre la stessa a parita' di stato
 function bot(s,G){const rank=mode==='net'?s.bots.slice(0,seat).filter(b=>!b).length:0;
  cput=setTimeout(()=>{if(S===s)move(G.claims?.(s,s.turn).length?G.accuse(s,s.turn):G.play(s,s.turn,...[].concat(G.cpu(s,s.turn))))},(G.kind==='goal'?1000:800)+rank*4000)}
@@ -573,17 +584,17 @@ function drawGoal(s,G,mine,F,H){const l=showing?s.last:null,hc=l?l.h:s.h,path=l?
   :turnMsg(s,mine))}
 function cover(t,b,p,k,f){$('ot').textContent=t;$('ob').textContent=b;$('op').textContent=p;$('ok').hidden=!k;$('ok').textContent=k||'';$('ok').onclick=f;$('over').hidden=false}
 function finish(){if(mode==='net'&&S.phase==='end')record(S);const s=S,G=cur(),r=s.tot||s.goals||s.pts,hand=s.phase==='hand',ks=mySides(),w=best(r),
- boss=order(s,s.first+1).find(p=>!s.bots[p]),can=mode!=='net'||seat===boss,row=a=>ks.map(k=>a[k]).join(' – '), // una sola persona avvia la mano dopo
+ net=mode==='net',mineYes=!!s.again?.[seat],yes=net?s.names.filter((_,i)=>s.again?.[i]&&i!==seat&&!s.bots[i]):[],miss=net?s.names.filter((_,i)=>!s.again?.[i]&&i!==seat&&!s.bots[i]):[],can=!net||!s.bots[seat]&&(hand||!mineYes),row=a=>ks.map(k=>a[k]).join(' – '), // una sola persona avvia la mano dopo
  who=k=>team()?members(k).join(', '):s.names[k];
  cover(hand?'Fine mano':w<0?'Pareggio':team()?(w===side(s,view)&&mode!=='same'?'Avete vinto!':'Vincono '+who(w)):'Vince '+s.names[w],row(r),ks.map(who).join(' – ')+'\n'+(s.sum||[]).map(x=>`${x[0]}: ${row(x[1])}\n`).join('')
-  +(hand?`Si arriva a ${G.target}.`:`Partite vinte: ${row(s.wins)}`)+(can?'':`\nContinua ${s.names[boss]}: aspetta un attimo.`),can?(hand?'Prossima mano':'Rivincita'):'',()=>move(hand?nextHand(S):rematch(S)))}
+  +(hand?`Si arriva a ${G.target}.`:`Partite vinte: ${row(s.wins)}`)+(hand||!net?'':(yes.length?`\n${yes.join(', ')} ${yes.length>1?'vogliono':'vuole'} la rivincita!`:'')+(mineYes?`\nIn attesa di ${miss.join(', ')}…`:'')),can?(hand?'Prossima mano':'RIVINCITA?'):'',()=>hand?move(nextHand(S)):net?update(x=>x.phase==='end'&&!x.again?.[seat]?askAgain(x,seat):null):move(rematch(S)));$('ok').classList.toggle('riv',!hand)}
 async function move(n){if(!n||busy)return;if(mode!=='net')return take(n);
  const old=S,room=code;busy=true;take(n);
  try{const v=await FB.change(room,x=>x&&x.n===old.n?pack(n):null);busy=false;if(!S||code!==room)return;const s=JSON.parse(v.j);
   if(s.n>=n.n&&v.j!==JSON.stringify(n)){seen=n.n;take(s)}else draw()}
  catch(e){busy=false;if(!S||code!==room)return;if(S.n===n.n){showing=false;clearTimeout(timer);S=old;seen=old.n;draw()}say(why(e))}}
 // Cambio che non e' una mossa: parte sempre dallo stato salvato
-async function update(f){if(busy)return;busy=true;const room=code;try{const v=await FB.change(room,x=>{const t=x&&f(JSON.parse(x.j));return t?pack(t):null});busy=false;if(S&&code===room){const s=JSON.parse(v.j);if(s.n>S.n)take(s);else draw()}}catch(e){busy=false;say(why(e).replace('Mossa non inviata','Non riuscito'))}}
+async function update(g,seats){const f=x=>{const t=g(x);return t&&seats&&t.phase==='end'&&t.again&&agree(t)?rematch(t):t};if(busy)return;busy=true;const room=code;try{const v=await FB.change(room,x=>{const t=x&&f(JSON.parse(x.j));return t?pack(t):null});busy=false;if(S&&code===room){const s=JSON.parse(v.j);if(s.n>S.n)take(s);else draw()}}catch(e){busy=false;say(why(e).replace('Mossa non inviata','Non riuscito'))}}
 const pack=s=>({n:s.n,j:JSON.stringify(s),at:Date.now(),open:s.phase==='wait'&&s.ids.some(Boolean)}),why=e=>/permission-denied/.test(e?.code||'')?'Accesso negato: esci e rientra con il tuo account.':'Mossa non inviata. Controlla la connessione e riprova.';
 $('hand').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=+b.dataset.c,G=cur(),op=G.opts?G.opts(S.table,c):[];
  if(op.length<2)return move(G.play(S,view,c));
@@ -617,7 +628,7 @@ $('exit').onclick=()=>{if(mode==='net'&&S.phase==='wait'){FB.change(code,x=>{con
 // ---- Re della Godhouse: contano le partite online finite con almeno una persona vera nella squadra avversaria.
 // Se un avversario si scollega e il computer finisce per lui, la partita conta lo stesso
 const done=new Set();
-function record(s){const key=code+'-'+s.n;if(s.bots[seat]||!s.ids.some((id,p)=>id&&side(s,p)!==side(s,seat))||done.has(key))return;done.add(key);
+function record(s){const key=code+'-'+(s.endn||s.n);if(s.bots[seat]||!s.ids.some((id,p)=>id&&side(s,p)!==side(s,seat))||done.has(key))return;done.add(key);
  FB.result(key,s.game,+(best(s.tot||s.goals||s.pts)===side(s,seat))).then(ranking).catch(()=>done.delete(key))}
 async function ranking(){try{const r=(await FB.ranking()).sort((a,b)=>b.won-a.won||a.played-b.played||a.name.localeCompare(b.name));
  const top=r[0]?.won||0,kings=r.filter(u=>top&&u.won===top);let pos=0;
@@ -629,7 +640,7 @@ function showTables(l){l=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code:x.cod
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-25-1';let newest='';
+const VERSION='2026-12-25-2';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -675,5 +686,5 @@ $('logout').onclick=()=>FB.logout();
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-25-1"></script>
+<script type="module" src="online.js?v=2026-12-25-2"></script>
 </body></html>
