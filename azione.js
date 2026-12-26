@@ -24,7 +24,7 @@ const BW=100,BH=200,BR=3.1,BUCHE=[[0,0,5.9],[BW,0,5.9],[-1.4,BH/2,5.7],[BW+1.4,B
  bil=(b0,[dx,dy,f],film)=>{const D=1/300,P=b0.map(q=>q&&[...q]),V=P.map(()=>[0,0]),in_=[],ur=[];let prima=null,sp=0,t=0;V[0]=[dx*f*VB,dy*f*VB];const foto=film?[P.map(q=>q&&[...q])]:null;
   for(let k=1;k<4200;k++){let moto=false;for(let i=0;i<16;i++){const q=P[i],v=V[i];if(!q||!v[0]&&!v[1])continue;moto=true;const l=radq(v[0]*v[0]+v[1]*v[1]),n=l-AB*D;if(n<=.4){v[0]=v[1]=0;continue}v[0]*=n/l;v[1]*=n/l;q[0]+=v[0]*D;q[1]+=v[1]*D;
      let giu=false;for(const[x,y,r]of BUCHE){const a=q[0]-x,c=q[1]-y;if(a*a+c*c<r*r){giu=true;break}}
-     if(giu){in_.push(i);ur.push([t,'b']);P[i]=null;v[0]=v[1]=0;continue}
+     if(giu){in_.push(i);ur.push([t,'b',i]);P[i]=null;v[0]=v[1]=0;continue}
      if(q[0]<BR){q[0]=2*BR-q[0];v[0]=Math.abs(v[0])*.8;v[1]*=.97;sp++}else if(q[0]>BW-BR){q[0]=2*(BW-BR)-q[0];v[0]=-Math.abs(v[0])*.8;v[1]*=.97;sp++}
      if(q[1]<BR){q[1]=2*BR-q[1];v[1]=Math.abs(v[1])*.8;v[0]*=.97;sp++}else if(q[1]>BH-BR){q[1]=2*(BH-BR)-q[1];v[1]=-Math.abs(v[1])*.8;v[0]*=.97;sp++}}
    for(let i=0;i<16;i++){const a=P[i];if(!a)continue;for(let j=i+1;j<16;j++){const c=P[j];if(!c)continue;const x=c[0]-a[0],y=c[1]-a[1],q=x*x+y*y;if(q>=4*BR*BR||q===0)continue;const d=radq(q),nx=x/d,ny=y/d,e=(2*BR-d)/2;a[0]-=nx*e;a[1]-=ny*e;c[0]+=nx*e;c[1]+=ny*e;const u=(V[i][0]-V[j][0])*nx+(V[i][1]-V[j][1])*ny;if(u<=0)continue;const w=u*.975;V[i][0]-=nx*w;V[i][1]-=ny*w;V[j][0]+=nx*w;V[j][1]+=ny*w;if(!i&&prima===null)prima=j;ur.push([t,'u',u])}}
