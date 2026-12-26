@@ -5,7 +5,7 @@ const T3=x=>Math.round(x*1000)/1000,radq=Math.sqrt,
  colpo=t=>{if(!Array.isArray(t)||t.length!==3||!t.every(Number.isFinite))return null;const l=radq(t[0]*t[0]+t[1]*t[1]);if(l<.5||l>2||t[2]<=0||t[2]>1)return null;return[t[0]/l,t[1]/l,t[2]]};
 
 // ---- Rigori. Porta divisa in 6: 0-2 in alto, 3-5 in basso, da sinistra a destra di chi guarda
-GAMES.rigori=board({name:'Rigori',cat:'azione',np:[2],games:true,to:()=>[1,3],TIRI:5,info:'Cinque rigori a testa, uno tira e l\'altro para. Scegliete insieme, in segreto. In alto è più difficile da parare, ma puoi mandarla fuori.',
+GAMES.rigori=board({name:'Rigori',cat:'azione',np:[2],games:true,to:()=>[1,3],TIRI:5,info:'Cinque rigori a testa, uno tira e l\'altro para. Scegliete insieme, in segreto. Il portiere para solo se indovina il punto esatto. In alto puoi anche mandarla fuori.',
  start(o){const{z,...s}=base('rigori',o);return Object.assign(s,{mg:maglie(o),tot:o.tot||z(),pts:[0,0],tiri:[[],[]],giro:1,passo:'scelta',tira:s.first,ris:[null,null],es:null,turn:-1,ev:null,fs:null})},
  who:s=>s.phase==='play'&&s.passo==='scelta'?[0,1].filter(p=>s.ris[p]===null):[],
  // Finita? Dopo 5 a testa a oltranza; prima si chiude se l'altro non puo' piu' arrivare
@@ -14,7 +14,7 @@ GAMES.rigori=board({name:'Rigori',cat:'azione',np:[2],games:true,to:()=>[1,3],TI
   if(s.passo==='esito'){if(a.via!==s.giro)return null;const w=this.vince(s);if(w!==null){closeGame(s,w);s.last=null;s.fs={n:s.n,k:'rigvinti',p:w,v:s.pts[w]+' a '+s.pts[1-w],fin:1};return s}s.giro++;s.tira=1-s.tira;s.passo='scelta';s.ris=[null,null];s.es=null;return s}
   if(!(p===0||p===1)||s.ris[p]!==null||a.g!==s.giro||!(a.r>=0&&a.r<6)||a.r%1)return null;s.ris[p]=a.r;s.ev={p,t:'scelto'};if(s.ris[1-p]===null)return s;
   const z=s.ris[s.tira],k=s.ris[1-s.tira],alto=z<3,caso=rnd(100);
-  s.es=alto&&caso<(z===1?8:14)?(caso%2?'traversa':'fuori'):z===k?'parata':z%3===k%3&&rnd(100)<35?'parata':'gol';
+  s.es=alto&&caso<(z===1?8:14)?(caso%2?'traversa':'fuori'):z===k?'parata':'gol';
   s.passo='esito';s.tiri[s.tira].push(+(s.es==='gol'));if(s.es==='gol')s.pts[s.tira]++;s.ev={t:'tiro',p:s.tira};s.fs={n:s.n,k:'rig'+s.es,p:s.es==='parata'?1-s.tira:s.tira};return s},
  ritardo:s=>s.passo==='esito'?1500:200,pausa:s=>s.passo==='scelta'?1100:900,cpu:s=>({g:s.giro,r:rnd(100)<40?3+2*rnd(2):rnd(6)})});
 
