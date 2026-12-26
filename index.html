@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-32"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-33"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -462,8 +462,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-26-32"></script>
-<script src="viste.js?v=2026-12-26-32"></script><script src="scala.js?v=2026-12-26-32"></script><script src="scala-viste.js?v=2026-12-26-32"></script><script src="tavolo.js?v=2026-12-26-32"></script><script src="parole.js?v=2026-12-26-32"></script><script src="tavolo-viste.js?v=2026-12-26-32"></script><script src="sium.js?v=2026-12-26-32"></script>
+<script src="giochi.js?v=2026-12-26-33"></script>
+<script src="viste.js?v=2026-12-26-33"></script><script src="scala.js?v=2026-12-26-33"></script><script src="scala-viste.js?v=2026-12-26-33"></script><script src="tavolo.js?v=2026-12-26-33"></script><script src="parole.js?v=2026-12-26-33"></script><script src="tavolo-viste.js?v=2026-12-26-33"></script><script src="sium.js?v=2026-12-26-33"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -514,11 +514,12 @@ function card(c){const s=suit(c),v=val(c);let g;
  return`<svg class="c" data-id="${c}" viewBox="0 0 100 170" role="img" aria-label="${label(c)}"><rect width="100" height="170" rx="7" fill="${P}"/>${g}<rect x="3.500" y="3.500" width="93" height="163" rx="4.500" fill="none" stroke="${K}" stroke-width="1.100"/></svg>`}
 const back=`<svg class="c" viewBox="0 0 100 170" aria-hidden="true"><rect width="100" height="170" rx="7" fill="#fbf1d9"/><rect x="6" y="6" width="88" height="158" rx="4" fill="url(#bk)"/></svg>`;
 
-// ---- Avatar: 16 personaggi e simboli delle carte ("a0".."a15") oppure una foto ridotta a 160x160
-const AVN=16;
+// ---- Avatar: 16 personaggi e simboli delle carte ("a0".."a15"), quelli buffi di VIEWS.avatari (da "a16") oppure una foto ridotta a 160x160
+const AVC=16,AVN=AVC+VIEWS.avatari.length;
 function avatar(a){if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a))return`<span class="av"><img alt="" src="${a}"></span>`;
  const n=/^a\d+$/.test(a)?+a.slice(1)%AVN:-1,bg=['#f7c53f','#8fb8e0','#e8998f','#a9d3a0'];
  if(n<0)return`<span class="av"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#23528f" d="M0 0h40v40H0z"/><path d="M20 5v6" stroke="#fbf0d6" stroke-width="2"/><circle cx="20" cy="5" r="2.500" fill="#f7c53f"/><rect x="8" y="11" width="24" height="19" rx="5" fill="#fbf0d6"/><circle cx="15" cy="19" r="3" fill="#c5281f"/><circle cx="25" cy="19" r="3" fill="#c5281f"/><path d="M14 25.500h12" stroke="#26130c" stroke-width="2"/></svg></span>`;
+ if(n>=AVC){const[,f,d]=VIEWS.avatari[n-AVC];return`<span class="av"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M0 0h64v64H0z" fill="${f}"/>${d}</svg></span>`}
  const s=n%4,v=[10,9,8,1][n>>2];return`<span class="av"><svg viewBox="${v===1?['14 14 72 72','12 14 76 76','14 88 72 72','12 8 76 76'][s]:v===10?'20 1 60 60':'18 2 64 64'}" aria-hidden="true"><path d="M0-40h100v240H0z" fill="${bg[v===1?(s+1)%4:s]}"/>${v===1?ACE[s]:half(s,v)}</svg></span>`}
 const TITLES={badials:['Master','<svg viewBox="0 0 100 70" role="img" aria-label="Master"><path d="M10 60L3 18l24 17L50 5l23 30 24-17-7 42z" fill="#f7c53f" stroke="#26130c" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="42" r="7" fill="#c5281f"/></svg>'],
  tarantolax9562:['Primo iscritto','<svg viewBox="0 0 70 84" role="img" aria-label="Primo iscritto"><g stroke="#26130c" stroke-width="5" stroke-linejoin="round"><path d="M20 44L10 80l14-6 8 7 6-30zM50 44l10 36-14-6-8 7-6-30z" fill="#c5281f"/><circle cx="35" cy="30" r="26" fill="#23528f"/></g><circle cx="35" cy="30" r="19" fill="none" stroke="#fbf0d6" stroke-width="3"/><path d="M29 23l8-6v26" fill="none" stroke="#fbf0d6" stroke-width="7"/></svg>']},
@@ -545,7 +546,7 @@ const CATS={carte:'Carte',scala:'Scala',tavolo:'Tavolo',dadi:'Dadi',gruppo:'Grup
 $('luns').onclick=e=>{const b=e.target.closest('button');if(b){store.set('lun-'+game,+b.dataset.k);pickGame(game)}};
 $('casa').onclick=e=>{if(!e.target.closest('button'))return;store.set('casa-'+game,!casa);pickGame(game)};
 function pickGame(g,k=np){game=g;cat=catOf(g);const G=GAMES[g];np=G.np.includes(k)?k:G.np[0];store.set('game',g);store.set('np',np);
- $('nums').innerHTML=G.np.map(k=>`<button data-k="${k}" aria-pressed="${k===np}">${k>3&&!G.solo?k+' a squadre':k}</button>`).join('');$('info').textContent=G.info;$('casa').hidden=!G.casa;casa=!!G.casa&&(store.get('casa-'+g)??!!G.casaSi)===true;$('casa').firstChild.textContent=G.casaN||'Regole nostre';$('casa').firstChild.setAttribute('aria-pressed',casa);$('casa').lastChild.textContent=G.casa||'';{const v=store.get('lun-'+g);lun=G.lun?G.lun.includes(v)?v:G.lun[0]:undefined;$('luh').hidden=$('luns').hidden=!G.lun;$('luns').innerHTML=(G.lun||[]).map(k=>`<button data-k="${k}" aria-pressed="${k===lun}">${k||'Libera'}</button>`).join('')}pickTo(+store.get('to-'+g+np));showCat()}
+ $('nums').innerHTML=G.np.map(k=>`<button data-k="${k}" aria-pressed="${k===np}">${k>3&&!G.solo?k+' a squadre':k}</button>`).join('');$('info').textContent=G.info;$('casa').hidden=!G.casa;casa=!!G.casa&&(store.get('casa-'+g)??!!G.casaSi)===true;$('casa').firstChild.textContent=G.casaN||'Regole nostre';$('casa').firstChild.setAttribute('aria-pressed',casa);$('casa').lastChild.textContent=G.casa||'';{const v=store.get('lun-'+g);lun=G.lun?G.lun.includes(v)?v:G.lunDef||G.lun[0]:undefined;$('luh').hidden=$('luns').hidden=!G.lun;$('luns').innerHTML=(G.lun||[]).map(k=>`<button data-k="${k}" aria-pressed="${k===lun}">${G.lunBtn?.(k)||k||'Libera'}</button>`).join('');$('luh').textContent=G.lunTitle||'Quante lettere ha la parola?'}pickTo(+store.get('to-'+g+np));showCat()}
 // Icone dei giochi, fatte con i pezzi veri
 const F_=c=>VIEWS.pezzi.fcard(c,false),ICO={scala40:()=>F_(12),ramino:()=>F_(18),burraco:()=>F_(40),pinnacola:()=>F_(104),machiavelli:()=>VIEWS.pezzi.ventaglio,poker:()=>F_(39),blackjack:()=>F_(49),nero:()=>card(30),sette:()=>card(9),ruba:()=>card(29),scopone:()=>card(16),chiamata:()=>card(30),corsa:()=>card(8),briscola:()=>card(20),tressette:()=>card(12),scopa:()=>card(6),bazziga:()=>card(10),goal:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff6e2" stroke="#26130c" stroke-width="3"/><path d="M30 19l10.500 7.600-4 12.300h-13l-4-12.300z" fill="#26130c"/><path d="M30 19V5M40.500 26.600 54 22M36.500 38.900 45 50M23.500 38.900 15 50M19.500 26.600 6 22" stroke="#26130c" stroke-width="3" fill="none"/></svg>',salta:()=>card(28),scalda:()=>VIEWS.pezzi.manoSvg(45),ultima:()=>VIEWS.pezzi.ucard(104),
  ...VIEWS.icone,tris:()=>VIEWS.pezzi.tris,quattro:()=>VIEWS.pezzi.token(0),navale:()=>VIEWS.pezzi.disegno(1),dadi:()=>VIEWS.pezzi.die(5),
@@ -719,7 +720,7 @@ function drawBoard(s,G,F,H){const okB=bDone&&bDone.key===code+mode&&bDone.s!==s;
  watchIdle(s)}
 const soloTitle=(s,G,hand)=>{if(s.np===1)return VIEWS.solo.titolo(s);const W=VIEWS[s.game],w=s.tot?s.w:best(s.pts);return W.title?W.title(nowV):w<0?'Pareggio':hand?'Partita a '+s.names[w]:w===view&&mode!=='same'?'Hai vinto!':'Vince '+s.names[w]};
 function soloTots(s,G){if(s.np===1){$('tots').innerHTML=VIEWS.solo.fine(s);$('op').textContent=s.fs?.v&&s.tot?'La soluzione era '+s.fs.v:'';$('ok').textContent='Un altro';return}const r=VIEWS[s.game].recap?.(nowV),v=s.tot||s.pts,l=s.names.map((_,i)=>i).sort((a,b)=>v[b]-v[a]);
- $('tots').innerHTML=r?`<div class="ruoli">${r.map(([i,t])=>`<span class="${s.win?.[i]?'si':''}">${pic(i)}<em>${nm(s.names[i])}</em><b>${t}</b></span>`).join('')}</div>`:s.tot&&s.to<2?'':`<h3>${s.tot?'Vittorie':'Punti'}</h3><div class="wrap">${l.map(i=>`<span class="sd"><span class="n">${nm(s.names[i])}</span><b>${v[i]}${s.tot?`<small>/${+s.to}</small>`:''}</b></span>`).join('')}</div>`}
+ $('tots').innerHTML=r?`<div class="ruoli">${r.map(([i,t])=>`<span class="${s.win?.[i]?'si':''}">${pic(i)}<em>${nm(s.names[i])}</em><b>${t}</b></span>`).join('')}</div>`:s.tot&&s.to<2?'':`<h3>${s.tot?'Vittorie':'Punti'}</h3><div class="wrap">${l.map(i=>`<span class="sd"><span class="n">${nm(s.names[i])}</span><b>${v[i]}${s.tot?`<small>/${+s.to}</small>`:''}</b></span>`).join('')}</div>`;if(VIEWS[s.game].vedi)$('tots').insertAdjacentHTML('beforeend',VIEWS[s.game].vedi())}
 // Se un giocatore non risponde da un minuto gli altri possono farlo sostituire dal computer; lui poi riprende il posto
 function watchIdle(s){clearTimeout(idle);const T=$('takeover');T.hidden=true;if(mode!=='net'||s.phase==='wait')return;
  const set=(p,v,t)=>{$(s.phase==='play'?'saybox':'over').append(T);T.textContent=t;T.hidden=false;T.onclick=()=>{T.hidden=true;update(x=>x.phase!=='wait'&&x.bots[p]!==v&&(!v||(GAMES[x.game].who?GAMES[x.game].who(x).includes(p):x.turn===p&&x.n===s.n)||x.phase!=='play')?{...x,n:x.n+1,last:null,bots:x.bots.map((b,i)=>i===p?v:b)}:null,true)}};
@@ -948,15 +949,16 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-26-32';let newest='';
+const VERSION='2026-12-26-33';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
-let step='in',offTables=null,working=false,regAv='a'+(Math.random()*12|0);
+let step='in',offTables=null,working=false,regAv='a'+(AVC+Math.random()*(AVN-AVC)|0);
 // Scelta dell'avatar: personaggi pronti o foto da centrare e ingrandire. La foto viene ridotta qui, sul telefono
 let avDone=null,avSel='',photo=null,off={x:0,y:0};const cv=$('crop').querySelector('canvas'),cx=cv.getContext('2d');
 const avm=t=>{$('avm').hidden=!t;$('avm').textContent=t||''};
-function avGrid(){$('avg').innerHTML=fill(AVN,(_,i)=>`<button type="button" data-a="a${i}" aria-label="${i<12?['Re','Cavallo','Fante'][i>>2]:'Asso'} di ${SUITS[i%4]}" aria-pressed="${!photo&&avSel==='a'+i}">${avatar('a'+i)}</button>`).join('')}
+function avGrid(){const b=(i,t)=>`<button type="button" data-a="a${i}" title="${t}" aria-label="${t}" aria-pressed="${!photo&&avSel==='a'+i}">${avatar('a'+i)}</button>`,l=(t,a,z)=>`<h3>${t}</h3>`+VIEWS.avatari.slice(a,z).map((x,i)=>b(AVC+a+i,x[0])).join('');
+ $('avg').innerHTML=l('Dadi e tavolo',0,16)+l('Carte',16,25)+l('Gruppo e misteri',25,36)+l('Parole, numeri e fortuna',36)+'<h3>Le carte piacentine</h3>'+fill(AVC,(_,i)=>b(i,`${i<12?['Re','Cavallo','Fante'][i>>2]:'Asso'} di ${SUITS[i%4]}`)).join('')}
 function openAv(now,done){avDone=done;avSel=now;photo=null;$('crop').hidden=true;avm('');avGrid();$('avd').hidden=false}
 function paint(c=cx,n=256){if(!photo)return;const z=+$('zoom').value,k=Math.max(256/photo.width,256/photo.height)*z,w=photo.width*k,h=photo.height*k;off.x=Math.max(256-w,Math.min(0,off.x));off.y=Math.max(256-h,Math.min(0,off.y));const q=n/256;c.fillStyle='#fbf0d6';c.fillRect(0,0,n,n);c.imageSmoothingQuality='high';c.drawImage(photo,off.x*q,off.y*q,w*q,h*q)}
 $('avg').onclick=e=>{const b=e.target.closest('button');if(b){avSel=b.dataset.a;photo=null;$('crop').hidden=true;avm('');avGrid()}};
@@ -1019,5 +1021,5 @@ $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-26-32"></script>
+<script type="module" src="online.js?v=2026-12-26-33"></script>
 </body></html>
