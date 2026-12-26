@@ -1,5 +1,0 @@
-# Servizio delle notifiche (Cloudflare Workers, piano gratuito). Il sito resta su GitHub Pages
-name = "godhouse-notifiche"
-main = "notifiche/worker.js"
-compatibility_date = "2026-12-01"
-workers_dev = true

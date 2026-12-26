@@ -42,13 +42,13 @@ try{
   async enroll(code,avatar){const id=auth.currentUser.uid,n=await nome(name());if(n&&n.uid!==id)throw{code:'auth/email-already-in-use'};await F.setDoc(F.doc(db,'members',id),{code});await F.setDoc(F.doc(db,'users',id),{name:name(),avatar,played:0,won:0,games:{},last:''})},
   // Notifiche anche a sito chiuso: ogni telefono salva il suo recapito in push/{uid}, massimo 4
   notifiche:!!NOTI&&'PushManager'in window&&'serviceWorker'in navigator,
-  async attivaPush(){if(!api.notifiche||Notification.permission!=='granted')return false;const g=await navigator.serviceWorker.ready,{chiave}=await(await fetch(NOTI+'/chiave')).json(),ch=Uint8Array.from(atob(chiave.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  async attivaPush(){if(!api.notifiche||Notification.permission!=='granted')return false;const g=await navigator.serviceWorker.ready,{chiave}=await(await fetch(NOTI)).json(),ch=Uint8Array.from(atob(chiave.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
    let s=await g.pushManager.getSubscription();const k=s?.options?.applicationServerKey&&new Uint8Array(s.options.applicationServerKey);if(s&&!(k&&k.length===ch.length&&k.every((x,i)=>x===ch[i]))){await s.unsubscribe();s=null}
    s=s||await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ch});const r=F.doc(db,'push',auth.currentUser.uid),l=wrap(await F.getDoc(r))?.s||[],n=JSON.stringify(s);
    if(!l.includes(n))await F.setDoc(r,{s:[...l.filter(x=>!x.includes(s.endpoint)),n].slice(-4)});return true},
   // Chi esce dall'account su questo telefono non riceve piu' gli inviti qui
   async togliPush(){if(!api.notifiche)return;const s=await(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();if(!s)return;const r=F.doc(db,'push',auth.currentUser.uid),l=wrap(await F.getDoc(r))?.s||[];await F.setDoc(r,{s:l.filter(x=>!x.includes(s.endpoint))})},
-  async avvisa(codice,a){if(!NOTI)return;await fetch(NOTI+'/invito',{method:'POST',headers:{Authorization:'Bearer '+await auth.currentUser.getIdToken(),'Content-Type':'application/json'},body:JSON.stringify({codice,a})})},
+  async avvisa(codice,a){if(!NOTI)return;await fetch(NOTI,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({gettone:await auth.currentUser.getIdToken(),codice,a})})},
   setAvatar:avatar=>F.updateDoc(F.doc(db,'users',auth.currentUser.uid),{avatar}),
   person:async id=>wrap(await F.getDoc(F.doc(db,'users',id))),
   getRoom:async k=>wrap(await F.getDoc(room(k))),
