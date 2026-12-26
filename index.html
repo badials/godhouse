@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-9"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-10"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -461,8 +461,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-26-9"></script>
-<script src="viste.js?v=2026-12-26-9"></script><script src="scala.js?v=2026-12-26-9"></script><script src="scala-viste.js?v=2026-12-26-9"></script><script src="sium.js?v=2026-12-26-9"></script>
+<script src="giochi.js?v=2026-12-26-10"></script>
+<script src="viste.js?v=2026-12-26-10"></script><script src="scala.js?v=2026-12-26-10"></script><script src="scala-viste.js?v=2026-12-26-10"></script><script src="sium.js?v=2026-12-26-10"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -851,7 +851,7 @@ $('rul').onclick=()=>S&&rules(S.game);
 // ---- Online: una stanza = un documento, scrive solo chi e' di turno
 function follow(){unsub?.();const room=code,stop=listen(room);const off=FB.watch(room,x=>{if(code!==room||!S||busy&&x.n===S.n)return;const s=JSON.parse(x.j);if(s.n>S.n)take(s)},()=>say('Connessione persa. Esci e tocca Riprendi la partita.'));unsub=()=>{off();stop()}}
 const begin=s=>{let c=0;if(GAMES[s.game].min){const l=s.names.map((n,i)=>n?i:-1).filter(i=>i>=0);if(l.length<GAMES[s.game].min)return null;s={...s,np:l.length,names:l.map(i=>s.names[i]),ids:l.map(i=>s.ids[i])}}return GAMES[s.game].start({...s,names:s.names.map(n=>n||'CPU '+ ++c),bots:s.names.map(n=>!n),first:Math.random()*s.np|0})};
-const change=a=>update(s=>{if(s.phase!=='wait')return null;if(a==='go')return begin(s);if(a.startsWith('inv:')){const u=a.slice(4);return s.names.includes(u)||invited(s,u)?null:{...s,n:s.n+1,inv:{...s.inv,[u]:myName}}}const r=x=>[x[0],...x.slice(2),x[1]];return{...s,n:s.n+1,names:r(s.names),ids:r(s.ids)}});
+const change=async a=>{await cambia(a);if(a.startsWith('inv:')&&S&&invited(S,a.slice(4))===myName)FB.avvisa?.(code,a.slice(4)).catch(()=>{})},cambia=a=>update(s=>{if(s.phase!=='wait')return null;if(a==='go')return begin(s);if(a.startsWith('inv:')){const u=a.slice(4);return s.names.includes(u)||invited(s,u)?null:{...s,n:s.n+1,inv:{...s.inv,[u]:myName}}}const r=x=>[x[0],...x.slice(2),x[1]];return{...s,n:s.n+1,names:r(s.names),ids:r(s.ids)}});
 async function online(f){for(const b of['create','join','resume'])$(b).disabled=true;msg('Collegamento…');
  try{msg('');await f()}catch(e){msg(why(e).replace('Mossa non inviata','Collegamento non riuscito'))}
  finally{for(const b of['create','join','resume'])$(b).disabled=false}}
@@ -905,7 +905,7 @@ const folkAv={};
 async function notify(title,body){if(!('Notification'in window)||Notification.permission!=='granted')return;const o={body,icon:'icona.png',tag:'invito'};
  try{const r=await navigator.serviceWorker?.getRegistration();if(r)return await r.showNotification(title,o);const n=new Notification(title,o);n.onclick=()=>{window.focus();n.close()}}catch(e){console.warn('avviso',e)}}
 const canAsk=()=>$('avvisi').hidden=!('Notification'in window)||Notification.permission!=='default';
-$('avvisi').onclick=async()=>{const p=await Notification.requestPermission();canAsk();conto();msg(p==='granted'?'Fatto: ti avviso anche se stai guardando un\'altra scheda o app, finché il sito resta aperto.':'Avvisi non attivati. Gli inviti li vedi comunque qui sul sito.')};canAsk();
+$('avvisi').onclick=async()=>{const p=await Notification.requestPermission();canAsk();conto();let ok=false;if(p==='granted')ok=await Promise.resolve(FB.attivaPush?.()).catch(()=>false);msg(p==='granted'?ok?'Fatto: gli inviti ti arrivano anche con il sito chiuso.':'Fatto: ti avviso anche se stai guardando un\'altra scheda o app, finché il sito resta aperto.':'Avvisi non attivati. Gli inviti li vedi comunque qui sul sito.')};canAsk();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('invsi').onclick=()=>{const x=inviteNow;if(!x)return;if(!$('game').hidden)quit();$('invito').hidden=true;online(()=>join(x.code))};
 $('invno').onclick=async()=>{const x=inviteNow;if(!x)return;$('invito').hidden=true;try{await FB.change(x.code,r=>{const s=r&&JSON.parse(r.j);if(!s||s.phase!=='wait'||!invited(s,myName))return null;s.inv[myName]=0;s.n++;return pack(s)})}catch{showInvites()}};
@@ -914,7 +914,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-26-9';let newest='';
+const VERSION='2026-12-26-10';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -973,10 +973,10 @@ async function user(u){current=u;if(working)return;offTables?.();offTables=null;
  if(!u){rooms=[];if(S)leave();$('invito').hidden=true;myId=myName='';form(step==='up'?'up':'in');if($('amsg').textContent==='Collegamento…')amsg('');return}
  let p;try{p=await FB.profile()}catch(e){if(e?.code!=='permission-denied'){amsg('Non riesco a collegarmi. Ricarica la pagina.');return}}
  if(current!==u)return;if(!p)return form('code');
- myId=u.id;myName=p.name;myAv=p.avatar||'a0';showMine();amsg('');FB.sync?.(p.name).catch(()=>{});$('auth').hidden=true;$('hello').innerHTML=nm(myName);showMail();leave();msg('');offTables=FB.tables(showTables,()=>{});FB.clean().catch(()=>{})}
+ myId=u.id;myName=p.name;myAv=p.avatar||'a0';showMine();amsg('');FB.sync?.(p.name).catch(()=>{});FB.attivaPush?.().catch(()=>{});$('auth').hidden=true;$('hello').innerHTML=nm(myName);showMail();leave();msg('');offTables=FB.tables(showTables,()=>{});FB.clean().catch(()=>{})}
 $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-26-9"></script>
+<script type="module" src="online.js?v=2026-12-26-10"></script>
 </body></html>

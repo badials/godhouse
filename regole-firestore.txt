@@ -48,6 +48,13 @@ service cloud.firestore {
         && getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.name == n;
       allow update: if iscritto() && resource.data.uid == request.auth.uid && emailOk();
     }
+    // Recapiti dei telefoni per le notifiche degli inviti. Da soli non bastano a spedire: serve la chiave del servizio
+    match /push/{u} {
+      allow read: if iscritto();
+      allow create, update: if iscritto() && request.auth.uid == u && request.resource.data.keys().hasOnly(['s'])
+        && request.resource.data.s is list && request.resource.data.s.size() <= 4;
+      allow delete: if iscritto() && request.auth.uid == u;
+    }
     match /rooms/{r} {
       allow read: if iscritto();
       allow create: if iscritto() && request.resource.data.n is int;
