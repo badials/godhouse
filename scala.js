@@ -217,12 +217,12 @@ GAMES.blackjack=board({name:'Blackjack',cat:'scala',np:[2,3,4,5,6],open:true,to:
   this.gira(s);return s},
  cpu(s,p){if(s.passo==='punta')return{punta:Math.min(s.pts[p],[50,50,100,100,150][rnd(5)])};const{t,m}=val21(s.carte[p]),b=Math.min(10,fv(s.banco[0])),d=b===1?11:b;if(s.carte[p].length===2&&s.pts[p]>=s.punt[p]&&!m&&(t===11||t===10&&d<10))return{doppia:1};return(m?t<18||t===18&&d>8:t<12||t<17&&d>6||t===12&&d<4)?{carta:1}:{sto:1}}});
 
-// ---- Uomo nero, con le piacentine: tolti tre fanti resta quello di spade, che non fa coppia con nessuno
-const NERO=27;
-GAMES.nero=board({name:'Uomo nero',cat:'carte',hand:true,np:[2,3,4,5,6,7,8],to:()=>[3,1,5],toTitle:'Quante volte si può restare con l\'Uomo nero?',toLabel:k=>k===1?'una volta sola':k+' volte',won:(s,p)=>!!s.win?.[p],info:'Peschi una carta dal vicino e scarti le coppie. Chi resta in mano con il fante di spade è l\'Uomo nero.',
+// ---- Uomo nero, con le piacentine: tolti tre assi resta quello di bastoni, che non fa coppia con nessuno
+const NERO=30;
+GAMES.nero=board({name:'Uomo nero',cat:'carte',hand:true,np:[2,3,4,5,6,7,8],to:()=>[3,1,5],toTitle:'Quante volte si può restare con l\'Uomo nero?',toLabel:k=>k===1?'una volta sola':k+' volte',won:(s,p)=>!!s.win?.[p],info:'Peschi una carta dal vicino e scarti le coppie. Chi resta in mano con l\'asso di bastoni è l\'Uomo nero.',
  who:s=>s.phase==='play'&&s.passo==='gira'?[s.turn]:[],
  start(o){const{z,...s}=base('nero',o);Object.assign(s,{pts:z(),giro:0,win:null});this.dai(s);return s},
- dai(s){const d=mix([...Array(40).keys()].filter(c=>val(c)!==8||c===NERO));s.giro++;s.hands=fill(s.np,()=>[]);let p=s.first;while(d.length){s.hands[p].push(d.pop());p=(p+1)%s.np}s.via=[];s.coppie=s.hands.map((h,i)=>{const n=h.length;s.hands[i]=this.scarta(s,h);return(n-s.hands[i].length)/2});s.passo='gira';s.turn=s.first;s.ev={t:'dai'};s.nuova=null;if(!s.hands[s.turn].length)s.turn=this.avanti(s,s.turn);s.da=this.avanti(s,s.turn)},
+ dai(s){const d=mix([...Array(40).keys()].filter(c=>val(c)!==val(NERO)||c===NERO));s.giro++;s.hands=fill(s.np,()=>[]);let p=s.first;while(d.length){s.hands[p].push(d.pop());p=(p+1)%s.np}s.via=[];s.coppie=s.hands.map((h,i)=>{const n=h.length;s.hands[i]=this.scarta(s,h);return(n-s.hands[i].length)/2});s.passo='gira';s.turn=s.first;s.ev={t:'dai'};s.nuova=null;if(!s.hands[s.turn].length)s.turn=this.avanti(s,s.turn);s.da=this.avanti(s,s.turn)},
  scarta(s,h){const r=[];for(const c of h){const i=r.findIndex(x=>val(x)===val(c));if(i>=0){s.via.push(r[i],c);r.splice(i,1)}else r.push(c)}return mix(r)},
  avanti:(s,p)=>{for(let i=1;i<=s.np;i++){const q=(p+i)%s.np;if(s.hands[q].length)return q}return p},
  play(s0,p,a){if(s0.phase!=='play'||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
