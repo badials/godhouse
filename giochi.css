@@ -201,3 +201,4 @@
 @container (min-aspect-ratio:1/1) and (max-height:520px){.tac13{grid-template-columns:1.25fr 1fr}.cel13{padding:0 3px;gap:3px;font-size:12px}.cel13 svg{width:16px}}
 .dia13{grid-template-columns:minmax(0,1fr)}.rg13>span{min-width:0}
 @media(orientation:portrait) and (max-width:600px){.g-indizi #seats.tanti>div:not(:has(.nl13)) .av{grid-column:1/-1}}
+.leg8{flex-wrap:wrap;gap:6px 14px}.leg8 button{flex-basis:100%;padding:9px;font-size:15px;min-height:0;background:var(--bg)}

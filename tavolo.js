@@ -538,7 +538,7 @@ const COL6=6,LUN=4,TUTTI6=Array.from({length:COL6**LUN},(_,i)=>[i%6,(i/6|0)%6,(i
 GAMES.codice=board({name:'Indovina il codice',cat:'tavolo',np:[2],games:true,to:()=>[1,3],MAX:9,giudica,segni,casaN:'Modo facile',casaSi:true,casa:'Vedi quali colori sono giusti, non solo quanti.',info:'Ognuno nasconde una fila di 4 colori. A turno provate a indovinare quella dell\'altro, con gli indizi.',
  start(o){const{z,...s}=base('codice',o);return Object.assign(s,{tot:o.tot||z(),nostre:!!o.nostre,cod:[null,null],ten:[[],[]],passo:'scegli',ev:null,fs:null})},
  who:s=>s.phase!=='play'?[]:s.passo==='scegli'?[0,1].filter(p=>!s.cod[p]):[s.turn],vale:g=>Array.isArray(g)&&g.length===LUN&&g.every(x=>x>=0&&x<COL6&&x%1===0),
- play(s0,p,a){if(s0.phase!=='play'||!a||!this.vale(a.g)||!this.who(s0).includes(p))return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+ play(s0,p,a){if(a?.facile){if(s0.phase!=='play'||s0.nostre||!s0.bots[1-p]||!this.who(s0).includes(p))return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;s.ev=null;s.nostre=true;return s}if(s0.phase!=='play'||!a||!this.vale(a.g)||!this.who(s0).includes(p))return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
   if(s.passo==='scegli'){s.cod[p]=a.g;if(s.cod.every(Boolean)){s.passo='gioca';s.turn=s.first}return s}
   const[n,b]=giudica(s.cod[1-p],a.g);s.ten[p].push([a.g,n,b]);s.ev={p,n,b};s.turn=1-p;
   // Chi comincia ha un tentativo in piu': l'altro puo' sempre pareggiare i turni
