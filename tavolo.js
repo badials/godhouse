@@ -413,3 +413,64 @@ GAMES.tabu=board({name:'Tabù',cat:'gruppo',np:[10],min:4,online:true,talk:true,
  // Senza voce il computer non puo' giocare: se prende il posto di qualcuno chiude il suo turno
  cpu:s=>s.step==='pronti'?{via:1}:{giro:s.giro,k:s.k,tempo:1}});
 }
+
+// ---- Altri giochi con le piacentine: dubito, sette e mezzo, rubamazzo
+{
+const senza=(h,l)=>h.filter(c=>!l.includes(c));
+// ---- Dubito: si cala coperto dichiarando un numero. ult: l'ultima calata {p,c,v}. tolti: i numeri usciti di gioco (quattro uguali)
+GAMES.dubito=board({name:'Dubito',cat:'carte',hand:true,np:[3,4,5,6,7,8],games:true,to:()=>[1,3],info:'Cali le carte coperte e dici che numero sono. Puoi mentire, ma se qualcuno grida DUBITO! e ti becca, ti prendi tutto il mucchio.',
+ start(o){const{z,...s}=base('dubito',o),d=mix([...Array(40).keys()]);s.hands=fill(o.np,()=>[]);d.forEach((c,i)=>s.hands[(s.first+i)%s.np].push(c));Object.assign(s,{tot:o.tot||z(),pila:[],ult:null,num:null,tolti:[],svela:null,via4:[],k:0,ev:null,fs:null});s.hands.forEach((_,p)=>this.quattro(s,p));return s},
+ // Quattro carte dello stesso numero in mano escono dal gioco
+ quattro(s,p){for(let v=1;v<11;v++){const l=s.hands[p].filter(c=>val(c)===v);if(l.length===4){s.hands[p]=senza(s.hands[p],l);s.tolti.push(v);s.via4.push([p,v])}}},
+ liberi:s=>[1,2,3,4,5,6,7,8,9,10].filter(v=>!s.tolti.includes(v)),
+ vince(s,p){closeGame(s,p);s.last=null;s.fs={n:s.n,k:'dubfine',p,fin:1}},
+ play(s0,p,a){if(s0.phase!=='play'||!a||a.k!==s0.k)return null;const s=clone(s0),u=s.ult;s.n++;s.k++;s.last=null;s.fs=null;s.via4=[];
+  if(a.dubito){if(!u||u.p===p)return null;const vero=u.c.every(c=>val(c)===u.v),chi=vero?p:u.p,n=s.pila.length;s.svela={p:u.p,c:u.c,v:u.v,vero,d:p,n};s.hands[chi].push(...s.pila);s.pila=[];s.ult=null;s.num=null;s.ev={p,t:'dubito',chi,n};s.fs={n:s.n,k:vero?'eravero':'bugiardo',p:chi,v:n};
+   if(vero&&!s.hands[u.p].length){this.vince(s,u.p);return s}this.quattro(s,chi);s.turn=vero?u.p:p;if(!s.hands[chi].length){this.vince(s,chi);return s}return s}
+  if(s.turn!==p)return null;
+  if(u&&!s.hands[u.p].length){if(!a.credo)return null;s.ev={p,t:'credo'};this.vince(s,u.p);return s}
+  const c=a.cala;if(!Array.isArray(c)||c.length<1||c.length>4||new Set(c).size!==c.length||c.some(x=>!s.hands[p].includes(x)))return null;const v=s.num??a.num;if(!this.liberi(s).includes(v))return null;
+  s.hands[p]=senza(s.hands[p],c);s.pila.push(...c);s.num=v;s.ult={p,c,v};s.svela=null;s.ev={p,t:'cala',n:c.length,v};s.turn=(p+1)%s.np;return s},
+ ritardo:s=>s.fs?.k==='dubfine'?300:250,pausa:s=>s.ev?.t==='dubito'?3200:s.ult?2100:1500,
+ cpu(s,p){const h=s.hands[p],u=s.ult,k=s.k;if(u){const mie=h.filter(c=>val(c)===u.v).length,fine=!s.hands[u.p].length;if(mie+u.c.length>4||Math.random()<(fine?.72:.05+.09*u.c.length+.1*mie+(s.hands[u.p].length<3?.15:0)-(s.pila.length>14?.05:0)))return{k,dubito:1};if(fine)return{k,credo:1}}
+  const lib=this.liberi(s);let v=s.num;if(v===null)v=lib.reduce((b,x)=>{const n=h.filter(c=>val(c)===x).length+Math.random()*.6;return n>b[1]?[x,n]:b},[lib[0],-1])[0];
+  const buone=h.filter(c=>val(c)===v),resto=mix(senza(h,buone));let c=buone;if(!c.length)c=resto.slice(0,rnd(4)?1:2);else if(c.length<3&&resto.length&&!rnd(5))c=[...c,resto[0]];return{k,cala:c.slice(0,4),...(s.num===null&&{num:v})}}});
+
+// ---- Sette e mezzo. Mazziere a turno. Figure mezzo punto, re di denari matta. Una carta coperta a testa, le altre scoperte
+const MATTA=9,mez=c=>val(c)>7?.5:val(c),punti7=h=>{const t=h.filter(c=>c!==MATTA).reduce((a,c)=>a+mez(c),0);if(!h.includes(MATTA))return t;const r=7.5-t;return t+(r>=1?Math.min(7,Math.floor(r)):.5)},
+ dico=t=>t===.5?'mezzo':t%1?Math.floor(t)+' e mezzo':String(t);
+GAMES.sette=board({name:'Sette e mezzo',cat:'carte',np:[2,3,4,5,6,7,8],PUNTATE:[10,50,100,200],punti:punti7,dico,to:()=>[2,1,3],toTitle:'Quante volte fa il mazziere ognuno?',toLabel:k=>k===1?'1 volta a testa':k+' volte a testa',info:'Il classico di Natale: avvicinati a sette e mezzo senza sballare. Il mazziere gira, il re di denari è la matta, le fiches sono finte.',
+ start(o){const{z,...s}=base('sette',o);return this.dai(Object.assign(s,{pts:z().map(()=>1000),giro:0,fs:null}),s.first)},
+ dai(s,m){s.giro++;s.maz=m;s.deck=mix([...Array(40).keys()]);s.hands=fill(s.np,()=>[s.deck.pop()]);s.bet=Array(s.np).fill(0);s.stato=Array(s.np).fill('');s.esito=null;s.passo='gioca';s.turn=(m+1)%s.np;s.ev={t:'dai'};return s},
+ who:s=>s.phase==='play'&&s.passo==='gioca'?[s.turn]:[],
+ mostra:(s,p,q)=>q===p||s.passo==='scoperte'||s.phase!=='play'||s.stato[q]==='sballa'||s.stato[q]==='reale'||s.stato[q]==='sette',
+ avanti(s,p){if(p!==s.maz){s.turn=(p+1)%s.np;if(s.turn!==s.maz)return;if(s.stato.every((x,q)=>q===s.maz||x==='sballa')){s.stato[s.maz]='sta';return this.conta(s)}return}this.conta(s)},
+ // In parita' vince il mazziere. Sette e mezzo con due carte vale doppio
+ conta(s){const m=s.maz,b=punti7(s.hands[m]),sb=b>7.5;s.esito=s.names.map((_,p)=>{if(p===m)return 0;const t=punti7(s.hands[p]);return s.stato[p]==='sballa'||!sb&&t<=b?-s.bet[p]*(s.stato[m]==='reale'?2:1):s.bet[p]*(s.stato[p]==='reale'?2:1)});s.esito[m]=-sum(s.esito);
+  // Chi ha sballato paga la puntata semplice
+  s.esito=s.esito.map((x,p)=>p!==m&&s.stato[p]==='sballa'?-s.bet[p]:x);s.esito[m]=0;s.esito[m]=-sum(s.esito);s.pts=s.pts.map((x,p)=>x+s.esito[p]);s.passo='scoperte'},
+ play(s0,p,a){if(s0.phase!=='play'||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+  if(s.passo==='scoperte'){if(a.via!==s.giro)return null;if(s.giro>=s.np*s.to){winOne(s,s.pts);return s}return this.dai(s,(s.maz+1)%s.np)}
+  if(s.turn!==p)return null;const m=p===s.maz;
+  if(a.punta){if(m||s.bet[p]||!this.PUNTATE.includes(a.punta))return null;s.bet[p]=a.punta;s.ev={p,t:'punta'};return s}
+  if(!m&&!s.bet[p])return null;if(a.sto){s.stato[p]='sta';s.ev={p,t:'sto'};this.avanti(s,p);return s}
+  if(!a.carta||!s.deck.length)return null;const c=s.deck.pop();s.hands[p].push(c);s.ev={p,t:'carta',c};const t=punti7(s.hands[p]);
+  if(t>7.5){s.stato[p]='sballa';this.avanti(s,p)}else if(t===7.5){s.stato[p]=s.hands[p].length===2?'reale':'sette';s.fs={n:s.n,k:'settem',p,v:s.stato[p]};this.avanti(s,p)}return s},
+ ritardo:()=>800,pausa:s=>s.ev?.t==='punta'?900:1500,
+ cpu(s,p){const h=s.hands[p],t=punti7(h),m=p===s.maz;if(!m&&!s.bet[p])return{punta:h[0]===MATTA||t>=6||t===.5?pickOne([100,200]):t>=4?10:pickOne([50,50,100])};
+  if(!s.deck.length)return{sto:1};if(m){const v=s.names.map((_,q)=>q).filter(q=>q!==p&&s.stato[q]!=='sballa'),max=Math.max(...v.map(q=>s.stato[q]==='sette'||s.stato[q]==='reale'?7.5:0));return t<(max===7.5?7.5:4.5+rnd(3)*.5)?{carta:1}:{sto:1}}
+  return t<5||h.includes(MATTA)&&t<7||t===5&&!rnd(3)?{carta:1}:{sto:1}}});
+
+// ---- Rubamazzo: si prende come a scopa, oppure si ruba il mazzetto di chi ha in cima lo stesso numero
+GAMES.ruba=board({name:'Rubamazzo',cat:'carte',hand:true,np:[2,3,4],games:true,to:()=>[1,3],info:'Prendi le carte uguali o la somma, ma soprattutto ruba il mazzetto agli altri: basta avere lo stesso numero della carta in cima.',
+ start(o){const{z,...s}=base('ruba',o),d=mix([...Array(40).keys()]);return Object.assign(s,{tot:o.tot||z(),table:d.splice(0,4),hands:fill(o.np,()=>d.splice(0,3)),deck:d,mazzi:fill(o.np,()=>[]),ultimo:null,resto:null,ev:null,fs:null})},
+ // Cosa si puo' fare con una carta: r = rubare a, t = prendere dal tavolo
+ scelte(s,p,c){const v=val(c),l=[];s.mazzi.forEach((m,q)=>{if(q!==p&&m.length&&val(m.at(-1))===v)l.push({r:q})});const u=s.table.filter(x=>val(x)===v);if(u.length)for(const x of u)l.push({t:[x]});else{const T=s.table;(function va(i,n,g){if(n===v&&g.length>1)l.push({t:g});for(let j=i;j<T.length;j++)if(n+val(T[j])<=v)va(j+1,n+val(T[j]),[...g,T[j]])})(0,0,[])}return l},
+ play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a||!s0.hands[p].includes(a.c))return null;const l=this.scelte(s0,p,a.c),x=l.length?l[a.i??-1]:null;if(l.length&&!x)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;s.resto=null;s.hands[p]=senza(s.hands[p],[a.c]);
+  if(!x){s.table.push(a.c);s.ev={p,t:'lascia',c:a.c}}
+  else if(x.r!=null){const m=s.mazzi[x.r];s.mazzi[p].push(...m,a.c);s.mazzi[x.r]=[];s.ultimo=p;s.ev={p,t:'ruba',c:a.c,q:x.r,n:m.length};s.fs={n:s.n,k:'rubato',p,q:x.r,v:m.length}}
+  else{s.table=senza(s.table,x.t);s.mazzi[p].push(...x.t,a.c);s.ultimo=p;s.ev={p,t:'prende',c:a.c,g:x.t}}
+  s.turn=(p+1)%s.np;if(s.hands.every(h=>!h.length)){if(s.deck.length)s.hands=s.hands.map(()=>s.deck.splice(0,3));else{if(s.ultimo!==null&&s.table.length){s.resto={p:s.ultimo,n:s.table.length};s.mazzi[s.ultimo].push(...s.table);s.table=[]}const n=s.mazzi.map(m=>m.length);s.conto=n;closeGame(s,best(n));s.last=null;s.fs={n:s.n,k:'rubafine',p:s.w<0?null:s.w,v:Math.max(...n),fin:1}}}return s},
+ ritardo:s=>s.fs?.fin?1300:750,pausa:()=>1400,
+ cpu(s,p){let b=null;for(const c of s.hands[p]){const l=this.scelte(s,p,c);if(!l.length){const v=s.table.length&&s.table.some(x=>val(x)+val(c)<11)?-1:0;const m=-3+v-(s.hands[p].filter(x=>val(x)===val(c)).length>1?-1:0)+Math.random();if(!b||m>b[0])b=[m,{c}];continue}l.forEach((x,i)=>{const v=(x.r!=null?s.mazzi[x.r].length*1.6+2:x.t.length+1)+Math.random()*.8;if(!b||v>b[0])b=[v,{c,i}]})}return b[1]}});
+}
