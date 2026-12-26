@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-33"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-34"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -410,7 +410,7 @@ function scopa(id,o){return{kind:'scopa',...o,
   const op=this.opts(s0.table,c),got=op.length?op[k]:null;if(op.length&&!got)return null;
   const s=clone(s0);s.n++;s.hands[p]=s.hands[p].filter(x=>x!==c);const empty=s.hands.every(x=>!x.length),lastCard=!s.deck.length&&empty,k2=side(s,p);s.last=null;
   if(got){s.caps[k2].push(c,...got);s.table=s.table.filter(x=>!got.includes(x));s.took=k2;
-   const sc=this.ace&&val(c)===1?!got.some(x=>val(x)===1):!s.table.length&&!lastCard;
+   const sc=!lastCard&&(this.ace&&val(c)===1?!got.some(x=>val(x)===1):!s.table.length); // l'ultima carta della mano non fa mai scopa, nemmeno con l'asso
    if(sc)s.sc[k2]++;s.last={p,c,got,sc,before:s0.table,n:s.n}}
   else s.table.push(c);
   s.turn=(p+1)%s.np;
@@ -426,7 +426,7 @@ function scopa(id,o){return{kind:'scopa',...o,
  cpu(s,p){let best=null;const w=c=>1+(suit(c)===0?2:0)+(c===6?8:0)+(val(c)===7?2:val(c)===6?1:0)+(this.combo?(c===9?6:c===31?-40:0):s.np===4&&c===9?6:0);
   for(const c of s.hands[p]){const op=this.opts(s.table,c);
    (op.length?op:[null]).forEach((g,k)=>{const rest=g?s.table.filter(x=>!g.includes(x)):[...s.table,c],t=sum(rest.map(val));
-    let v=g?w(c)+sum(g.map(w)):-w(c)/2-(val(c)===1&&this.ace?9:0);if(g&&(this.ace&&val(c)===1?!g.some(x=>val(x)===1):!rest.length))v+=10;
+    let v=g?w(c)+sum(g.map(w)):-w(c)/2-(val(c)===1&&this.ace?9:0);if(g&&(s.deck.length||s.hands.flat().length>1)&&(this.ace&&val(c)===1?!g.some(x=>val(x)===1):!rest.length))v+=10;
     if(rest.length&&t<=10)v-=7;if(!best||v>best[0])best=[v,c,k]})}
   return best.slice(1)}
 }}
@@ -462,8 +462,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-26-33"></script>
-<script src="viste.js?v=2026-12-26-33"></script><script src="scala.js?v=2026-12-26-33"></script><script src="scala-viste.js?v=2026-12-26-33"></script><script src="tavolo.js?v=2026-12-26-33"></script><script src="parole.js?v=2026-12-26-33"></script><script src="tavolo-viste.js?v=2026-12-26-33"></script><script src="sium.js?v=2026-12-26-33"></script>
+<script src="giochi.js?v=2026-12-26-34"></script>
+<script src="viste.js?v=2026-12-26-34"></script><script src="scala.js?v=2026-12-26-34"></script><script src="scala-viste.js?v=2026-12-26-34"></script><script src="tavolo.js?v=2026-12-26-34"></script><script src="parole.js?v=2026-12-26-34"></script><script src="tavolo-viste.js?v=2026-12-26-34"></script><script src="sium.js?v=2026-12-26-34"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -584,8 +584,8 @@ scopa:`<h3>Scopo</h3><p>In 2 si arriva a <b>11, 16 o 21 punti</b>, in 4 a <b>31 
 <h3>Primiera</h3><p>Si conta la carta migliore di ogni seme e si sommano. Serve almeno una carta per seme.</p>${tab(['7','21'],['6','18'],['Asso','16'],['5','15'],['4','14'],['3','13'],['2','12'],['Figure','10'])}
 <h3>In 4</h3><p>Si gioca a coppie e <b>ogni carta di denari vale 1 punto</b>. Settebello e re bello (il re di denari) ne danno uno in più.</p>`,
 bazziga:`<h3>Scopo</h3><p>Arrivare per primi a <b>21 o 31 punti</b>, a scelta. La mano si finisce sempre. In 4 e in 6 si gioca in due squadre, a turno uno per squadra, e i punti vanno alla squadra.</p>
-<h3>Come si gioca</h3>${ul('3 carte a testa e 4 in tavola, si prende come a scopa: carta uguale oppure somma.','Se prendi tutto quello che c\'è in tavola fai <b>scopa</b>: 1 punto. Con l\'ultima carta della mano vale solo se la fai con l\'asso.','A fine mano le carte rimaste vanno a chi ha preso per ultimo.')}
-<h3>L'asso</h3>${ul('Prende tutto quello che c\'è in tavola e fa sempre scopa.','Se in tavola c\'è un altro asso prende solo quello, e non è scopa.','A tavola vuota non prende niente e resta lì.')}
+<h3>Come si gioca</h3>${ul('3 carte a testa e 4 in tavola, si prende come a scopa: carta uguale oppure somma.','Se prendi tutto quello che c\'è in tavola fai <b>scopa</b>: 1 punto. L\'ultima presa, con l\'ultima carta della mano, <b>non vale mai scopa</b>, nemmeno con l\'asso.','A fine mano le carte rimaste vanno a chi ha preso per ultimo.')}
+<h3>L'asso</h3>${ul('Prende tutto quello che c\'è in tavola e fa scopa, tranne con l\'ultima carta della mano.','Se in tavola c\'è un altro asso prende solo quello, e non è scopa.','A tavola vuota non prende niente e resta lì.')}
 <h3>Con le 3 carte in mano</h3><p>Appena ricevi le carte contano queste combinazioni. Vale solo la migliore, e le carte restano scoperte per tutti finché non le giochi.</p>${tab(['Somma fino a 9','3 scope'],['Scala dello stesso seme','3 scope'],['Tris','7 scope'],['Tre assi','10 scope'])}
 <h3>Punti a fine mano</h3>${tab(['Ogni scopa','1'],['Più carte','1'],['Più denari','1'],['Settebello (7 di denari)','1'],['Primiera','1'],['Re bello (re di denari)','1'],['Due di bastoni','−7'])}<p>In parità, carte, denari e primiera non li prende nessuno. Il totale può andare sotto zero. La primiera si conta come a scopa.</p>`,
 goal:`<h3>Scopo</h3><p>Fare più goal dell'avversario prima che finiscano i mazzi.</p>
@@ -949,7 +949,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-26-33';let newest='';
+const VERSION='2026-12-26-34';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -1021,5 +1021,5 @@ $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-26-33"></script>
+<script type="module" src="online.js?v=2026-12-26-34"></script>
 </body></html>
