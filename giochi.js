@@ -56,11 +56,11 @@ GAMES.navale=board({name:'Battaglia navale',cat:'tavolo',np:[2],games:true,to:()
   return{x:pickOne(w.map((v,i)=>v>=m-1&&v>=0?i:-1).filter(i=>i>=0))}}});
 
 // ---- Cinque dadi (15 caselle). Coppia e doppia coppia sono in fondo alla lista: le partite iniziate prima ne hanno 13 e continuano cosi'
-const YC=[['Uno','la somma degli uno'],['Due','la somma dei due'],['Tre','la somma dei tre'],['Quattro','la somma dei quattro'],['Cinque','la somma dei cinque'],['Sei','la somma dei sei'],['Tris','tre uguali: somma di tutti'],['Poker','quattro uguali: somma di tutti'],['Full','tre e due uguali: 25'],['Scala piccola','quattro in fila: 30'],['Scala grande','cinque in fila: 40'],['Yatzee','cinque uguali: 50'],['Chance','somma di tutti'],['Coppia','due uguali: somma di quei due'],['Doppia coppia','due coppie diverse: somma dei quattro dadi']],
+const YC=[['Uno','la somma degli uno'],['Due','la somma dei due'],['Tre','la somma dei tre'],['Quattro','la somma dei quattro'],['Cinque','la somma dei cinque'],['Sei','la somma dei sei'],['Tris','tre uguali: somma di tutti'],['Poker','quattro uguali: somma di tutti'],['Full','tre e due uguali: 25'],['Scala piccola','quattro in fila: 30'],['Scala grande','cinque in fila: 40'],['Yatzee','cinque uguali: 50'],['Chance','somma di tutti'],['Coppia','due uguali: 10'],['Doppia coppia','due coppie diverse: 20']],
  YORD=[0,1,2,3,4,5,13,14,6,7,8,9,10,11,12],ycas=s=>YORD.filter(c=>c<s.sheet[0].length),
  yscore=(d,c)=>{const n=[0,0,0,0,0,0,0];d.forEach(x=>n[x]++);const t=sum(d),m=Math.max(...n),run=k=>[1,2,3].some(a=>a+k<=7&&fill(k,()=>0).every((_,i)=>n[a+i]));
-  return c<6?n[c+1]*(c+1):c===6?m>2?t:0:c===7?m>3?t:0:c===8?n.includes(3)&&n.includes(2)?25:0:c===9?run(4)?30:0:c===10?run(5)?40:0:c===11?m===5?50:0:c===12?t:(l=>c===13?(l[0]||0)*2:l.length>1?(l[0]+l[1])*2:0)([6,5,4,3,2,1].filter(x=>n[x]>1))},
- ytop=r=>sum(r.slice(0,6).map(x=>x||0)),ytot=r=>sum(r.map(x=>x||0))+(ytop(r)>62?35:0),YPAR=[2,5,8,11,14,17,20,12,17,18,18,12,22,10,16];
+  return c<6?n[c+1]*(c+1):c===6?m>2?t:0:c===7?m>3?t:0:c===8?n.includes(3)&&n.includes(2)?25:0:c===9?run(4)?30:0:c===10?run(5)?40:0:c===11?m===5?50:0:c===12?t:(k=>c===13?k?10:0:k>1?20:0)(n.filter(x=>x>1).length)},
+ ytop=r=>sum(r.slice(0,6).map(x=>x||0)),ybon=r=>r.length>13?50:35,ytot=r=>sum(r.map(x=>x||0))+(ytop(r)>62?ybon(r):0),YPAR=[2,5,8,11,14,17,20,12,17,18,18,12,22,10,15];
 GAMES.dadi=board({name:'Yatzee',cat:'dadi',np:[2,3,4,5,6],open:true,info:'Tre lanci per turno, tieni i dadi che ti servono e riempi le 15 caselle. Vince chi fa più punti.',
  start(o){const{z,...s}=base('dadi',o);return Object.assign(s,{pts:z(),sheet:fill(o.np,()=>Array(YC.length).fill(null)),d:null,left:3,keep:null,ev:null})},
  play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a)return null;const s=clone(s0);s.n++;s.last=null;
