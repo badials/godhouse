@@ -55,6 +55,8 @@ try{
   // f riceve lo stato salvato (o null) e restituisce il nuovo, oppure null per non scrivere. E' atomico.
   change:(k,f)=>F.runTransaction(db,async t=>{const old=wrap(await t.get(room(k))),v=f(old);if(v)t.set(room(k),v);return v||old}),
   watch:(k,f,e)=>F.onSnapshot(room(k),s=>s.exists()&&f(s.data()),e),
+  // Rifa' il collegamento da zero: dopo una pausa quello vecchio puo' restare muto
+  async sveglia(){await F.disableNetwork(db);await F.enableNetwork(db)},
   tables:(f,e)=>F.onSnapshot(F.query(F.collection(db,'rooms'),F.where('open','==',true)),s=>f(s.docs.map(d=>({code:d.id,...d.data()}))),e),
   result:(key,game,won,x={})=>F.runTransaction(db,async t=>{const r=F.doc(db,'users',auth.currentUser.uid),u=wrap(await t.get(r));if(!u||u.last===key)return;
    const g=u.games?.[game]||{p:0,w:0},s=u.st||{},cur=won?(s.cur||0)+1:0,vs={...s.vs};for(const n of x.vs||[]){const v=vs['c_'+n]||{p:0,w:0};vs['c_'+n]={p:v.p+1,w:v.w+won}}
