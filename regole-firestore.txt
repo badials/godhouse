@@ -12,6 +12,11 @@ service cloud.firestore {
       return request.auth.token.email == n + '@godhouse.example'
         && (!exists(/databases/$(db)/documents/names/$(n)) || get(/databases/$(db)/documents/names/$(n)).data.uid == request.auth.uid);
     }
+    // Iscrizione con l'email: il nome si scrive nello stesso momento in names/, che ne permette uno solo
+    function nomeNuovo(n) {
+      return n.matches('^[a-z0-9_]{3,14}$')
+        && getAfter(/databases/$(db)/documents/names/$(n)).data.uid == request.auth.uid;
+    }
     function avatarOk() {
       return request.resource.data.avatar is string && request.resource.data.avatar.size() < 40000;
     }
@@ -22,6 +27,9 @@ service cloud.firestore {
     // Contiene il codice invito: si legge e si cambia solo dalla console Firebase
     match /config/{x} { allow read, write: if false; }
 
+    // Vuoto: se si puo' leggere, il sito sa che queste regole sono attive
+    match /stato/{x} { allow get: if true; allow write: if false; }
+
     match /members/{u} {
       allow create, update: if request.auth != null && request.auth.uid == u
         && request.resource.data.keys().hasOnly(['code'])
@@ -29,13 +37,15 @@ service cloud.firestore {
     }
     match /users/{u} {
       allow read: if iscritto();
-      allow create: if iscritto() && request.auth.uid == u && nomeMio(request.resource.data.name) && avatarOk();
+      allow create: if iscritto() && request.auth.uid == u 
+        && (nomeNuovo(request.resource.data.name) || nomeMio(request.resource.data.name)) && avatarOk();
       allow update: if iscritto() && request.auth.uid == u && request.resource.data.name == resource.data.name && avatarOk();
     }
     // Nome utente -> email, per entrare e per recuperare la password. Si legge solo conoscendo il nome esatto, l'elenco no
     match /names/{n} {
       allow get: if true;
-      allow create: if iscritto() && nomeDi() == n && emailOk();
+      allow create: if iscritto() && emailOk()
+        && getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.name == n;
       allow update: if iscritto() && resource.data.uid == request.auth.uid && emailOk();
     }
     match /rooms/{r} {

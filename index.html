@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-8"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-9"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -461,8 +461,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-26-8"></script>
-<script src="viste.js?v=2026-12-26-8"></script><script src="sium.js?v=2026-12-26-8"></script>
+<script src="giochi.js?v=2026-12-26-9"></script>
+<script src="viste.js?v=2026-12-26-9"></script><script src="scala.js?v=2026-12-26-9"></script><script src="scala-viste.js?v=2026-12-26-9"></script><script src="sium.js?v=2026-12-26-9"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -540,12 +540,12 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let game=GAMES[store.get('game')]?store.get('game'):'briscola',np=store.get('np')||2,to;
 const toText=s=>!s.to?'':GAMES[s.game].toLabel?GAMES[s.game].toLabel(+s.to).replace('Solo','solo'):GAMES[s.game].games&&+s.to===1?'partita secca':GAMES[s.game].games?`a chi arriva primo a ${+s.to} vittorie`:`a ${+s.to} punti`;
 // Categorie: un gioco nuovo si mette nella sua con cat:'tavolo' o cat:'dadi'
-const CATS={carte:'Carte',tavolo:'Tavolo',dadi:'Dadi',gruppo:'Gruppo'},catOf=g=>GAMES[g].cat||'carte';let cat=catOf(game),casa=false;
+const CATS={carte:'Carte',scala:'Scala',tavolo:'Tavolo',dadi:'Dadi',gruppo:'Gruppo'},catOf=g=>GAMES[g].cat||'carte';let cat=catOf(game),casa=false;
 $('casa').onclick=e=>{if(!e.target.closest('button'))return;store.set('casa-'+game,!casa);pickGame(game)};
 function pickGame(g,k=np){game=g;cat=catOf(g);const G=GAMES[g];np=G.np.includes(k)?k:G.np[0];store.set('game',g);store.set('np',np);
  $('nums').innerHTML=G.np.map(k=>`<button data-k="${k}" aria-pressed="${k===np}">${k>3&&!G.solo?k+' a squadre':k}</button>`).join('');$('info').textContent=G.info;$('casa').hidden=!G.casa;casa=!!G.casa&&(store.get('casa-'+g)??!!G.casaSi)===true;$('casa').firstChild.textContent=G.casaN||'Regole nostre';$('casa').firstChild.setAttribute('aria-pressed',casa);$('casa').lastChild.textContent=G.casa||'';pickTo(+store.get('to-'+g+np));showCat()}
 // Icone dei giochi, fatte con i pezzi veri
-const ICO={briscola:()=>card(20),tressette:()=>card(12),scopa:()=>card(6),bazziga:()=>card(10),goal:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff6e2" stroke="#26130c" stroke-width="3"/><path d="M30 19l10.500 7.600-4 12.300h-13l-4-12.300z" fill="#26130c"/><path d="M30 19V5M40.500 26.600 54 22M36.500 38.900 45 50M23.500 38.900 15 50M19.500 26.600 6 22" stroke="#26130c" stroke-width="3" fill="none"/></svg>',salta:()=>card(28),scalda:()=>VIEWS.pezzi.manoSvg(45),ultima:()=>VIEWS.pezzi.ucard(104),
+const F_=c=>VIEWS.pezzi.fcard(c,false),ICO={scala40:()=>F_(12),ramino:()=>F_(18),burraco:()=>F_(40),pinnacola:()=>F_(104),machiavelli:()=>VIEWS.pezzi.ventaglio,poker:()=>F_(39),blackjack:()=>F_(49),nero:()=>card(27),briscola:()=>card(20),tressette:()=>card(12),scopa:()=>card(6),bazziga:()=>card(10),goal:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff6e2" stroke="#26130c" stroke-width="3"/><path d="M30 19l10.500 7.600-4 12.300h-13l-4-12.300z" fill="#26130c"/><path d="M30 19V5M40.500 26.600 54 22M36.500 38.900 45 50M23.500 38.900 15 50M19.500 26.600 6 22" stroke="#26130c" stroke-width="3" fill="none"/></svg>',salta:()=>card(28),scalda:()=>VIEWS.pezzi.manoSvg(45),ultima:()=>VIEWS.pezzi.ucard(104),
  tris:()=>VIEWS.pezzi.tris,quattro:()=>VIEWS.pezzi.token(0),navale:()=>VIEWS.pezzi.disegno(1),dadi:()=>VIEWS.pezzi.die(5),
  lupi:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#14203f" stroke="#26130c" stroke-width="3"/><circle cx="40" cy="20" r="11" fill="#f7e6a8"/><path d="M12 52c2-12 6-17 8-22l-3-12 10 7 7-1 9 5 8 1-2 5-10 3c1 6 4 10 5 14z" fill="#8d97a3" stroke="#26130c" stroke-width="2.500" stroke-linejoin="round"/><circle cx="33" cy="29" r="1.800" fill="#c5281f"/></svg>',
  white:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#23528f" stroke="#26130c" stroke-width="3"/><path d="M19 13h22v18H19z" fill="#fff6e2" stroke="#26130c" stroke-width="2.500"/><path d="M19 25h22v5H19z" fill="#c5281f"/><path d="M11 31h38v5H11z" fill="#fff6e2" stroke="#26130c" stroke-width="2.500"/><text x="30" y="53" font-size="17" font-weight="800" text-anchor="middle" fill="#f7c53f">?</text></svg>',
@@ -640,7 +640,7 @@ function accusa(s,i){const a=s.call.acc[i],p=s.call.talk[0][0];if(!a)return spea
 function speak(l){const[x,...rest]=l;if(!x){hush();return draw()}bubs[x[0]]=x[1];$('bubs').innerHTML=Object.entries(bubs).map(([p,t])=>`<div class="bub" data-p="${p}">${esc(t)}</div>`).join('');place();
  timer=setTimeout(()=>speak(rest),x[1].startsWith('Mi manca')?3000:rest.length?1700:2200)}
 function take(s){const chat=s.call&&s.call.n===s.n&&s.n>seen;hush();talking=!!chat;if(mode==='net')seat=s.ids.indexOf(myId);const fresh=s.last&&s.last.n===s.n&&s.n>seen||mode==='same'&&S&&GAMES[s.game].kind==='board'&&!GAMES[s.game].open&&s.phase==='play'&&view>=0&&GAMES[s.game].who(s)[0]!==view&&s.step===S.step;seen=s.n;S=s;save();clearTimeout(timer);showing=!!fresh;
- const key=code+s.n,fest=s.dn===s.n&&s.phase==='play'&&dealt!==key?s.decl.filter(d=>d.c):[];if(fest.length){dealt=key;if(!fresh)talking=true}const fig=s.fx&&s.fx.n===s.n&&s.fx.l.length&&dealt!==key;const fst=!fig&&!fresh&&s.phase==='play'&&s.fs?.n===s.n&&FESTE[s.fs.k]&&dealt!==key;if(fig||fst){dealt=key;talking=true}
+ const key=code+s.n,fest=s.dn===s.n&&s.phase==='play'&&dealt!==key?s.decl.filter(d=>d.c):[];if(fest.length){dealt=key;if(!fresh)talking=true}const fig=s.fx&&s.fx.n===s.n&&s.fx.l.length&&dealt!==key;const fst=!fig&&!fresh&&(s.phase==='play'||s.fs?.fin&&s.phase!=='wait')&&s.fs?.n===s.n&&FESTE[s.fs.k]&&dealt!==key;if(fig||fst){dealt=key;talking=true}
  if(fresh)timer=setTimeout(()=>{showing=false;hush();talking=fest.length>0;draw();if(talking)combo(s,fest)},s.last?.goal?9300:s.game==='navale'?3200:1900);draw();if(!fresh&&fest.length)timer=setTimeout(()=>combo(s,fest),500);if(fresh&&s.last?.goal)cheer=setTimeout(()=>{party(s);cheer=setTimeout(()=>{sium(s);cheer=setTimeout(()=>replay(s),3500)},2250)},700);if(chat){if(s.np===4&&s.call.acc)accusa(s,0);else speak(s.call.talk)}
  if(fig)figura(s,s.fx.l);if(fst){if(s.game==='navale')timer=setTimeout(()=>festa(s),2100);else festa(s)}
  if(s.ask&&s.ask.n===s.n&&mode!=='same'&&s.ask.p!==view){bubble(s.ids?s.ids[s.ask.p]||s.ask.p:s.ask.p,'La migliore!');Sound.chime(2)}}
@@ -656,7 +656,7 @@ function lobby(s,F){const old=F.querySelector('.folk')?.scrollTop||0;const G=GAM
  F.innerHTML=`<p>Codice della stanza${t?'. Un colore per squadra':''}</p><div class="k">${code}</div><ol class="${t?'two':''}">${s.names.map((n,p)=>G.min&&!n?'':`<li class="${t&&p%2?'b':''}">${n?pic(p)+'<span>'+nm(n)+'</span>':'Posto libero'}</li>`).join('')}</ol>${s.to?`<p>${s.game==='white'?'Si nasconde: ':G.toLabel?'Si gioca con ':'Si gioca '}${toText(s).replace(/^partita/,'in partita')}${s.nostre?', con le regole nostre':''}</p>`:s.nostre&&G.casaN?`<p>Con le ${G.casaN.toLowerCase()}</p>`:''}${folkList(s)}`
   +(G.min?`<p>Si gioca da ${G.min} a ${+s.np}. ${here<G.min?`Mancano almeno ${G.min-here}.`:'Potete iniziare, o aspettare gli altri.'}</p><button data-a="go" ${here<G.min?'disabled':''}>Inizia in ${here}</button>`:s.np>2?`${t?'<button class="alt" data-a="swap">Cambia squadre</button>':''}<button data-a="go">${full?'Inizia':'Inizia, il computer completa il tavolo'}</button>`:'');
  const fl=F.querySelector('.folk');if(fl)fl.scrollTop=old;say(full?'Tavolo completo':'In attesa degli altri giocatori')}
-function draw(){const old=snap(),was=drawn;const s=S;if(!s)return;$('over').hidden=$('pick').hidden=true;const G=cur(),F=$('felt'),H=$('hand');$('room').textContent=G.name+(s.nostre&&!G.casaN?', regole nostre':'')+(s.to&&!G.games&&!G.toLabel?' a '+s.to:'')+(mode==='net'&&s.phase==='wait'?', stanza '+code:'');$('chatb').hidden=$('chat2').hidden=mode!=='net'||s.phase==='wait';if($('chatb').hidden)$('phr').hidden=true;
+function draw(){const old=snap(),was=drawn;const s=S;if(!s)return;$('over').hidden=$('pick').hidden=true;const G=cur(),F=$('felt'),H=$('hand');$('room').textContent=G.name+(s.nostre&&!G.casaN?', regole nostre':'')+(s.to&&!G.games&&!G.toLabel&&G.kind!=='board'?' a '+s.to:'')+(mode==='net'&&s.phase==='wait'?', stanza '+code:'');$('chatb').hidden=$('chat2').hidden=mode!=='net'||s.phase==='wait';if($('chatb').hidden)$('phr').hidden=true;
  F.className=H.className='';$('game').className=s.phase==='wait'?'wait':G.kind;
  $('grida').hidden=$('acc').hidden=$('best').hidden=$('skip').hidden=$('pile').hidden=true;if(s.phase==='wait'){$('wins').textContent=$('score').textContent='';$('seats').innerHTML=H.innerHTML='';return lobby(s,F)}
  if(mode==='same'){if(G.open){if(!showing)view=s.mano?.on?(s.mano.p+1)%s.np:s.turn}
@@ -693,7 +693,7 @@ function volaB(l){if(calm.matches||document.hidden||!l?.length)return;let any=fa
   an.onfinish=end;setTimeout(end,delay+1000)}
  if(any)Sound.swish()}
 // Momenti speciali a tutto schermo nei giochi nuovi (s.fs)
-const FESTE={indizio:s=>[s.clue.t.toUpperCase()+' '+s.clue.n,'Indizio dei '+SQ[s.sq],'cav t'+s.sq],morra:(s,n)=>{const w=s.fs.win.map(p=>esc(s.names[p]));return w.length===1?[w[0].length>9?'COMINCIA!':w[0].toUpperCase()+'!',w[0]+' comincia per primo','re mor']:w.length?['ANCORA!','Restano '+w.join(' e '),'cav mor']:['PARI!','Si rifà','cav mor']},affondata:(s,n)=>['AFFONDATA!',n+' affonda una nave','cav fs-mare'],yatzee:(s,n)=>['YATZEE!',n+': cinque uguali!','re'],uno:(s,n)=>['UNO!','A '+n+' resta una carta','re'],morto:(s,n)=>['SBRANATO!',n+' non si è svegliato','nott'],salvo:()=>['SALVI!','Stanotte non è morto nessuno','cav'],rogo:(s,n)=>['ELIMINATO!','Il villaggio ha scelto '+n,'re'],fuori:(s,n)=>['FUORI!',n+' è stato eliminato','re'],pari:()=>['PARI!','Nessuno viene eliminato','cav']};
+const FESTE={apertura:(s,n)=>['APERTURA!',n+' apre con '+s.fs.v,'cav'],chiude:(s,n)=>['CHIUSO!',n+' finisce le carte','re'],inmano:(s,n)=>['IN MANO!',n+' chiude in un turno: punti doppi','re'],finito:()=>['FINITO!','Non ci sono più carte','cav'],burraco:(s,n)=>['BURRACO!',n+': '+s.fs.v,s.fs.v==='pulito'?'re':'cav'],pozzetto:(s,n)=>['POZZETTO!',n+(s.fs.v?' lo prende al volo':' prende il pozzetto'),'cav'],pinnacola:(s,n)=>['PINNACOLA!',n+': dall\'asso all\'asso','re'],mano:(s,n)=>[s.fs.v.toUpperCase()+'!',n+' vince il piatto','re'],tutto:(s,n)=>['TUTTO!',n+' gioca tutte le fiches','cav'],blackjack:(s,n)=>['21!',n+' fa blackjack','re'],nero:(s,n)=>['UOMO NERO!','Ci resta '+n,'nott'],indizio:s=>[s.clue.t.toUpperCase()+' '+s.clue.n,'Indizio dei '+SQ[s.sq],'cav t'+s.sq],morra:(s,n)=>{const w=s.fs.win.map(p=>esc(s.names[p]));return w.length===1?[w[0].length>9?'COMINCIA!':w[0].toUpperCase()+'!',w[0]+' comincia per primo','re mor']:w.length?['ANCORA!','Restano '+w.join(' e '),'cav mor']:['PARI!','Si rifà','cav mor']},affondata:(s,n)=>['AFFONDATA!',n+' affonda una nave','cav fs-mare'],yatzee:(s,n)=>['YATZEE!',n+': cinque uguali!','re'],uno:(s,n)=>['UNO!','A '+n+' resta una carta','re'],morto:(s,n)=>['SBRANATO!',n+' non si è svegliato','nott'],salvo:()=>['SALVI!','Stanotte non è morto nessuno','cav'],rogo:(s,n)=>['ELIMINATO!','Il villaggio ha scelto '+n,'re'],fuori:(s,n)=>['FUORI!',n+' è stato eliminato','re'],pari:()=>['PARI!','Nessuno viene eliminato','cav']};
 function festa(s){const f=s.fs,[t,x,c]=FESTE[f.k](s,f.p==null?'':esc(s.names[f.p]));$('goal').className='combo fig fst '+c;$('goal').innerHTML=(/re|cav/.test(c)?confetti():'')+(f.g?`<div class="mo">${Object.entries(f.g).map(([p,k])=>`<span class="${f.win.includes(+p)?'si':''}"><i>${VIEWS.pezzi.morra(0,'pu')}${VIEWS.pezzi.morra(k,'ve')}</i><b>${esc(s.names[p])}</b></span>`).join('')}</div>`:'')+(f.p==null?'':pic(f.p))+`<div class="w" style="font-size:min(${(112/t.length).toFixed(1)}vw,22vh,140px)" aria-label="${t}">${letters(t,f.g?1.5:.1)}</div><p>${x}</p>`;$('goal').hidden=false;c==='nott'?Sound.slap():Sound.fanfare();navigator.vibrate?.(60);timer=setTimeout(()=>{hush();draw()},f.g?3700:2100)}
 // Coriandoli sulla schermata finale, una volta sola per partita
 let cori='';function coriandoli(s){const k=code+mode+(s.endn||s.n);if(cori===k||calm.matches)return;cori=k;const e=document.createElement('div');e.className='cori';e.innerHTML=confetti();document.body.append(e);Sound.fanfare();setTimeout(()=>e.remove(),4600)}
@@ -704,18 +704,18 @@ function choose(t,b,f){const P=$('pick');P.innerHTML=`<h2>${t}</h2><div class="c
 function drawBoard(s,G,F,H){const okB=bDone&&bDone.key===code+mode&&bDone.s!==s;if(!bDone||bDone.key!==code+mode||bDone.s!==s)bPend={old:snapB(),P:okB&&bDone.view===view&&bDone.s.n<s.n?bDone.s:null,cambio:okB&&bDone.view!==view};bDone={s,view,key:code+mode};grounded();const W=VIEWS[s.game],canAct=!showing&&!busy&&!talking&&s.phase==='play'&&!s.bots[view],mine=canAct&&G.who(s).includes(view);
  $('game').className='board g-'+s.game+(G.hand?' mano':'');$('score').innerHTML='';$('wins').textContent=s.tot?toText(s).replace('a chi arriva ',''):'';
  const V=nowV={s,G,F,H,view,mine,canAct,net:mode==='net',key:code+mode,log:chatLog,nm,esc,say,act,choose,pic,card,back,redraw:()=>S&&draw(),quieto:()=>!talking&&!showing,free:()=>S===s&&!busy&&!talking&&!showing&&!s.bots[view],viva:()=>!!S},on=showing?-1:s.step==='pos'?-1:s.turn;
- $('seats').className='chips'+(s.np>2?' tanti':'');$('seats').innerHTML=W.nochips?'':s.names.map((n,p)=>`<div data-p="${p}" class="${s.phase==='play'&&p===on?'on':''}">${pic(p)}<span>${nm(n)}</span><small>${W.chip?.(V,p)??''}</small>${s.tot&&s.to>1?`<b>${s.tot[p]}</b>`:''}</div>`).join('');
+ $('seats').className='chips'+(s.np>2?' tanti':'');$('seats').innerHTML=W.nochips?'':s.names.map((n,p)=>`<div data-p="${p}" class="${s.phase==='play'&&p===on?'on':''}">${pic(p)}<span>${nm(n)}</span><small>${W.chip?.(V,p)??''}</small>${s.tot&&s.to>1?`<b>${s.tot[side(s,p)]}</b>`:''}</div>`).join('');
  // Quello che si sta scrivendo e la posizione di scorrimento restano dove sono
  const el=F.contains(document.activeElement)&&document.activeElement.name?document.activeElement:null,txt=Object.fromEntries([...F.querySelectorAll('input')].map(i=>[i.name,i.value])),foc=el&&[el.name,el.selectionStart,el.selectionEnd],top=F.scrollTop,l0=F.querySelector('.log'),stick=!l0||l0.scrollHeight-l0.scrollTop-l0.clientHeight<30,lt=l0?.scrollTop;
  H.innerHTML='';const t=W.draw(V);say(t||'');for(const i of F.querySelectorAll('input'))if(txt[i.name])i.value=txt[i.name];if(foc){const i=F.querySelector(`[name="${foc[0]}"]`);if(i){i.focus({preventScroll:true});i.setSelectionRange(foc[1],foc[2])}}
  $('grida').hidden=!W.shout?.(V)||!canAct;
  F.scrollTop=top;const l1=F.querySelector('.log');if(l1)l1.scrollTop=stick?1e6:lt;fit();place();if(bPend&&!talking&&!showing&&s.phase==='play'){const b=bPend;bPend=null;V.cambio=b.cambio;volaB(W.moves?.(V,b.old,b.P))}
- if(!showing&&(s.phase==='end'||s.phase==='hand'))finish();
+ if(!showing&&!(talking&&s.fs?.fin)&&(s.phase==='end'||s.phase==='hand'))finish();
  clearTimeout(cput);const b=!showing&&!busy&&!talking&&s.phase==='play'?pickOne(G.who(s).filter(p=>s.bots[p])):undefined;if(b!==undefined){const rank=mode==='net'?s.bots.slice(0,seat).filter(x=>!x).length:0,go=x=>G.who(x).includes(b)&&x.bots[b]?G.play(x,b,G.cpu(x,b)):null;cput=setTimeout(()=>{if(S!==s)return;if(mode==='net')update(go);else{const n=go(S);if(n)take(n)}},(s.game==='dadi'?1900:s.game==='navale'?1600:s.game==='nomi'?2200:G.talk?500:s.mano?.on?(mode==='net'?1300:420):s.game==='scalda'?1400:1000)+rank*4000)}
  watchIdle(s)}
 const soloTitle=(s,G,hand)=>{const W=VIEWS[s.game],w=s.tot?s.w:best(s.pts);return W.title?W.title(nowV):w<0?'Pareggio':hand?'Partita a '+s.names[w]:w===view&&mode!=='same'?'Hai vinto!':'Vince '+s.names[w]};
 function soloTots(s,G){const r=VIEWS[s.game].recap?.(nowV),v=s.tot||s.pts,l=s.names.map((_,i)=>i).sort((a,b)=>v[b]-v[a]);
- $('tots').innerHTML=r?`<div class="ruoli">${r.map(([i,t])=>`<span class="${s.win[i]?'si':''}">${pic(i)}<em>${nm(s.names[i])}</em><b>${t}</b></span>`).join('')}</div>`:s.tot&&s.to<2?'':`<h3>${s.tot?'Vittorie':'Punti'}</h3><div class="wrap">${l.map(i=>`<span class="sd"><span class="n">${nm(s.names[i])}</span><b>${v[i]}${s.tot?`<small>/${+s.to}</small>`:''}</b></span>`).join('')}</div>`}
+ $('tots').innerHTML=r?`<div class="ruoli">${r.map(([i,t])=>`<span class="${s.win?.[i]?'si':''}">${pic(i)}<em>${nm(s.names[i])}</em><b>${t}</b></span>`).join('')}</div>`:s.tot&&s.to<2?'':`<h3>${s.tot?'Vittorie':'Punti'}</h3><div class="wrap">${l.map(i=>`<span class="sd"><span class="n">${nm(s.names[i])}</span><b>${v[i]}${s.tot?`<small>/${+s.to}</small>`:''}</b></span>`).join('')}</div>`}
 // Se un giocatore non risponde da un minuto gli altri possono farlo sostituire dal computer; lui poi riprende il posto
 function watchIdle(s){clearTimeout(idle);const T=$('takeover');T.hidden=true;if(mode!=='net'||s.phase==='wait')return;
  const set=(p,v,t)=>{$(s.phase==='play'?'saybox':'over').append(T);T.textContent=t;T.hidden=false;T.onclick=()=>{T.hidden=true;update(x=>x.phase!=='wait'&&x.bots[p]!==v&&(!v||(GAMES[x.game].who?GAMES[x.game].who(x).includes(p):x.turn===p&&x.n===s.n)||x.phase!=='play')?{...x,n:x.n+1,last:null,bots:x.bots.map((b,i)=>i===p?v:b)}:null,true)}};
@@ -817,13 +817,13 @@ async function move(n){if(!n||busy)return;if(mode!=='net')return take(n);
 // Cambio che non e' una mossa: parte sempre dallo stato salvato
 async function update(g,seats){const f=x=>{const t=g(x);return t&&seats&&t.phase==='end'&&t.again&&agree(t)?rematch(t):t&&seats&&t.phase==='hand'&&t.ready&&allReady(t)?nextHand(t):t};if(busy)return;busy=true;const room=code;try{const v=await FB.change(room,x=>{const t=x&&f(JSON.parse(x.j));return t?pack(t):null});busy=false;if(S&&code===room){const s=JSON.parse(v.j);if(s.n>S.n)take(s);else draw()}}catch(e){busy=false;say(why(e).replace('Mossa non inviata','Non riuscito'))}}
 const pack=s=>({n:s.n,j:JSON.stringify(s),at:Date.now(),open:s.phase==='wait'&&s.ids.some(Boolean)}),why=e=>/permission-denied/.test(e?.code||'')?'Accesso negato: esci e rientra con il tuo account.':'Mossa non inviata. Controlla la connessione e riprova.';
-$('hand').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(cur().kind==='board')return VIEWS[S.game].click(b,nowV);const c=+b.dataset.c,G=cur(),op=G.opts?G.opts(S.table,c):[];
+$('hand').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(cur().kind==='board')return VIEWS[S.game].click(b,nowV,e);const c=+b.dataset.c,G=cur(),op=G.opts?G.opts(S.table,c):[];
  if(op.length<2)return move(G.play(S,view,c));
  const P=$('pick'),n=op.length,m=Math.max(...op.map(g=>g.length)),W=Math.min(innerWidth,1300)-32,Hh=innerHeight-190;let w=0,cols=1;
  for(let q=1;q<=n;q++){const r=Math.ceil(n/q),x=Math.min(((W-14*(q-1))/q-28)/m-8,((Hh-14*(r-1))/r-28)/1.7,230);if(x>w)[w,cols]=[x,q]}
  P.innerHTML=`<h2>Cosa prendi con ${label(c)}?</h2><div class="os" style="--w:${Math.max(64,w|0)}px;grid-template-columns:repeat(${cols},auto)">`+op.map((g,k)=>`<button class="o" data-k="${k}" aria-label="${g.map(label).join(' e ')}">${g.map(card).join('')}</button>`).join('')+'</div><button data-k="">Annulla</button>';P.hidden=false;
  P.onclick=e=>{const q=e.target.closest('button');if(!q)return;P.hidden=true;if(q.dataset.k!=='')move(G.play(S,view,c,+q.dataset.k))}};
-$('felt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a)return change(b.dataset.a);if(cur().kind==='board'){if(b.type!=='submit'||!b.form)VIEWS[S.game].click(b,nowV);return}move(cur().play(S,view,+b.dataset.i))};
+$('felt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a)return change(b.dataset.a);if(cur().kind==='board'){if(b.type!=='submit'||!b.form)VIEWS[S.game].click(b,nowV,e);return}move(cur().play(S,view,+b.dataset.i))};
 
 $('felt').onsubmit=e=>{e.preventDefault();const f=e.target;if(f.dataset.talk){const t=f.t.value.trim();if(!t)return;f.reset();return chat(null,t)}VIEWS[S.game].submit?.(f,nowV)};
 // ---- Messaggi veloci: solo frasi pronte. Stanno in un documento a parte (CODICE-chat), cosi' non disturbano le mosse
@@ -914,7 +914,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-26-8';let newest='';
+const VERSION='2026-12-26-9';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -944,16 +944,19 @@ $('coav').onclick=()=>openAv(myAv,async a=>{if(a!==myAv){await FB.setAvatar(a);m
 const MAILRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const amsg=t=>{$('amsg').hidden=!t;$('amsg').textContent=t||''};
 function form(k){step=k;$('auth').hidden=false;$('home').hidden=$('aform').hidden=true;$('aform').hidden=false;
- $('lu').hidden=$('lp').hidden=k==='code';$('lu').firstChild.textContent=k==='in'?'Nome utente o email':'Nome utente';$('apers').hidden=k!=='in';$('lc').hidden=$('regav').hidden=k==='in';$('atitle').textContent=$('ago').textContent=k==='in'?'Entra':k==='up'?'Registrati':'Completa l\'iscrizione';
+ const em=k==='up'&&conMail,nm1=k==='code'&&!!FB.propria?.();$('lu').hidden=k==='code'&&!nm1;$('lp').hidden=k==='code';if($('lu').dataset.k!==k+nm1){$('lu').dataset.k=k+nm1;if(nm1)$('au').value=''}$('lu').firstChild.textContent=em?'Email':k==='in'?'Nome utente o email':nm1?'Scegli il nome utente':'Nome utente';$('au').inputMode=em?'email':'text';$('au').maxLength=nm1?14:100;$('apers').hidden=k!=='in';$('lc').hidden=$('regav').hidden=k==='in'||em;$('atitle').textContent=k==='in'?'Entra':k==='up'?'Registrati':nm1?'Come ti chiami?':'Completa l\'iscrizione';$('ago').textContent=k==='in'?'Entra':k==='up'?em?'Continua':'Registrati':'Comincia a giocare';
  $('ap').autocomplete=k==='up'?'new-password':'current-password';$('asw').textContent=k==='in'?'Non hai un account? Registrati':k==='up'?'Hai già un account? Entra':'Usa un altro account'}
-$('asw').onclick=()=>{amsg('');if(step==='code')FB.logout();else form(step==='in'?'up':'in')};
-const authErr=e=>({'auth/email-already-in-use':'Questo nome utente è già preso.','senza-email':'Questo nome utente non ha un\'email collegata: chiedi aiuto a badials.','auth/requires-recent-login':'Esci, rientra e riprova.','auth/invalid-email':'Controlla l\'email: non sembra giusta.','auth/invalid-credential':'Nome utente, email o password sbagliati.','auth/user-not-found':'Nome utente o password sbagliati.','auth/wrong-password':'Nome utente o password sbagliati.','auth/too-many-requests':'Troppi tentativi: riprova tra qualche minuto.','auth/weak-password':'Password troppo semplice.','permission-denied':'Codice invito sbagliato.'})[e?.code]||'Non riuscito. Controlla la connessione e riprova.';
+let conMail=false; // iscrizione con l'email: si accende da sola quando le regole nuove sono pubblicate
+$('asw').onclick=()=>{amsg('');if(step==='code')FB.logout();else form(step==='in'?'up':'in');if(step==='up'&&!conMail)FB.nuova?.().then(v=>{if(v){conMail=true;if(step==='up'){$('au').value='';form('up')}}})};
+const authErr=e=>({'auth/email-already-in-use':conMail&&step==='up'?'Questa email è già registrata: tocca «Hai già un account?» ed entra.':'Questo nome utente è già preso.','nome-preso':'Questo nome utente è già preso: scegline un altro.','senza-email':'Questo nome utente non ha un\'email collegata: chiedi aiuto a badials.','auth/requires-recent-login':'Esci, rientra e riprova.','auth/invalid-email':'Controlla l\'email: non sembra giusta.','auth/invalid-credential':'Nome utente, email o password sbagliati.','auth/user-not-found':'Nome utente o password sbagliati.','auth/wrong-password':'Nome utente o password sbagliati.','auth/too-many-requests':'Troppi tentativi: riprova tra qualche minuto.','auth/weak-password':'Password troppo semplice.','permission-denied':'Codice invito sbagliato.'})[e?.code]||'Non riuscito. Controlla la connessione e riprova.';
 $('aform').onsubmit=async e=>{e.preventDefault();if(working)return;const u=$('au').value.trim().toLowerCase(),p=$('ap').value,c=$('ac').value.trim();
- if(step!=='code'&&!(step==='in'&&MAILRE.test(u))&&!/^[a-z0-9_]{3,14}$/.test(u))return amsg(step==='in'&&u.includes('@')?'Controlla l\'email: manca qualcosa.':'Il nome utente ha da 3 a 14 caratteri: lettere, numeri e _');
+ const em=step==='up'&&conMail,nm1=step==='code'&&!!FB.propria?.();
+ if(em&&!MAILRE.test(u))return amsg('Controlla l\'email: manca qualcosa.');
+ if((step!=='code'||nm1)&&!em&&!(step==='in'&&MAILRE.test(u))&&!/^[a-z0-9_]{3,14}$/.test(u))return amsg(step==='in'&&u.includes('@')?'Controlla l\'email: manca qualcosa.':'Il nome utente ha da 3 a 14 caratteri: lettere, numeri e _');
  if(step==='up'&&p.length<8)return amsg('La password deve avere almeno 8 caratteri.');
- if(step!=='in'&&!c)return amsg('Serve il codice invito.');
+ if(step!=='in'&&!em&&!c)return amsg('Serve il codice invito.');
  working=true;$('ago').disabled=true;amsg('Un momento…');let made=false;
- try{if(step==='in')await FB.login(u,p);else{if(step==='up'){await FB.register(u,p);made=true}await FB.enroll(c,regAv)}
+ try{if(step==='in')await FB.login(u,p);else if(em)await FB.register(u,p);else if(nm1)await FB.scegliNome(u,c,regAv);else{if(step==='up'){await FB.register(u,p);made=true}await FB.enroll(c,regAv)}
   $('ap').value='';amsg('')}
  catch(e){if(made)await FB.undo().catch(()=>{});amsg(authErr(e))}
  working=false;$('ago').disabled=false;user(current)};
@@ -970,10 +973,10 @@ async function user(u){current=u;if(working)return;offTables?.();offTables=null;
  if(!u){rooms=[];if(S)leave();$('invito').hidden=true;myId=myName='';form(step==='up'?'up':'in');if($('amsg').textContent==='Collegamento…')amsg('');return}
  let p;try{p=await FB.profile()}catch(e){if(e?.code!=='permission-denied'){amsg('Non riesco a collegarmi. Ricarica la pagina.');return}}
  if(current!==u)return;if(!p)return form('code');
- myId=u.id;myName=p.name;myAv=p.avatar||'a0';showMine();amsg('');$('auth').hidden=true;$('hello').innerHTML=nm(myName);showMail();leave();msg('');offTables=FB.tables(showTables,()=>{});FB.clean().catch(()=>{})}
+ myId=u.id;myName=p.name;myAv=p.avatar||'a0';showMine();amsg('');FB.sync?.(p.name).catch(()=>{});$('auth').hidden=true;$('hello').innerHTML=nm(myName);showMail();leave();msg('');offTables=FB.tables(showTables,()=>{});FB.clean().catch(()=>{})}
 $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-26-8"></script>
+<script type="module" src="online.js?v=2026-12-26-9"></script>
 </body></html>
