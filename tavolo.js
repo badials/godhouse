@@ -1,0 +1,415 @@
+// ---- Giochi aggiunti il 26/12/2026: dama, scacchi, oca, domino, memory, impiccato, nomi cose citta', tabu'. Il disegno sta in tavolo-viste.js
+// ritardo(s): millisecondi prima della festa a tutto schermo. pausa(s): quanto aspetta il computer prima di muovere
+{
+// Fine di una partita con festa a tutto schermo; w = vincitore o -1
+const chiudi=(s,w,f)=>{closeGame(s,w);s.last=null;s.fs={n:s.n,...f,fin:1}},
+ // Bianco (0) e' chi comincia, nero (1) l'altro
+ col=(s,p)=>p===s.first%2?0:1,dentro=(r,c)=>r>=0&&r<8&&c>=0&&c<8,
+ // Le posizioni gia' viste, per la patta
+ ripetuta=(s,k)=>{s.viste.push(k);return s.viste.filter(x=>x===k).length>2};
+
+// ---- Dama italiana. Pezzi: 1 pedina bianca, 2 dama bianca, 3 pedina nera, 4 dama nera. Caselle scure: riga+colonna pari
+const DD=[[-1,-1],[-1,1],[1,-1],[1,1]],dc=x=>x>2?1:0,dk=x=>x===2||x===4;
+function salti(b,da){const x=b[da],c=dc(x),k=dk(x),out=[];
+ (function va(i,p,g){let any=false;const r=i>>3,q=i&7;for(const[dr,d]of DD){if(!k&&dr!==(c?1:-1)||!dentro(r+2*dr,q+2*d))continue;const m=(r+dr)*8+q+d,t=(r+2*dr)*8+q+2*d,y=b[m];if(!y||dc(y)===c||!k&&dk(y)||g.includes(m)||b[t]&&t!==da)continue;any=true;va(t,[...p,t],[...g,m])}
+  if(!any&&g.length)out.push({p,g})})(da,[da],[]);return out}
+function mosseDama(b,c){let l=[];for(let i=0;i<64;i++)if(b[i]&&dc(b[i])===c)l.push(...salti(b,i));
+ if(l.length){// si prende il piu' possibile; a parita' con la dama, poi piu' dame, poi la dama prima
+  const top=f=>{const m=Math.max(...l.map(f));l=l.filter(x=>f(x)===m)};top(x=>x.g.length);top(x=>+dk(b[x.p[0]]));top(x=>x.g.filter(i=>dk(b[i])).length);top(x=>x.g.reduce((a,i)=>a*2+ +dk(b[i]),0));return l}
+ for(let i=0;i<64;i++)if(b[i]&&dc(b[i])===c)for(const[dr,d]of DD){const r=(i>>3)+dr,q=(i&7)+d;if(!dk(b[i])&&dr!==(c?1:-1)||!dentro(r,q)||b[r*8+q])continue;l.push({p:[i,r*8+q],g:[]})}return l}
+const faiDama=(b,m)=>{b=[...b];const x=b[m.p[0]],t=m.p.at(-1);b[m.p[0]]=0;for(const g of m.g)b[g]=0;b[t]=x===1&&t<8?2:x===3&&t>55?4:x;return b},
+ valDama=(b,c)=>{let v=0;for(let i=0;i<64;i++){const x=b[i];if(!x)continue;const r=i>>3,q=i&7,k=dc(x),z=dk(x)?270+(r>1&&r<6&&q>1&&q<6?12:0):100+(k?r:7-r)*4+(r===(k?0:7)?9:0)+(q>1&&q<6?3:0);v+=k===c?z:-z}return v};
+GAMES.dama=board({name:'Dama',cat:'tavolo',np:[2],open:true,games:true,to:()=>[1,3],info:'La dama con le regole italiane: chi può mangiare deve farlo, e la pedina non mangia la dama.',
+ colore:col,mosse:s=>s.phase==='play'?mosseDama(s.b,col(s,s.turn)):[],
+ start(o){const{z,...s}=base('dama',o);return Object.assign(s,{tot:o.tot||z(),b:Array.from({length:64},(_,i)=>((i>>3)+(i&7))%2?0:i<24?3:i>39?1:0),mossa:null,quiete:0,viste:[],resa:null,fs:null})},
+ play(s0,p,a){if(s0.phase!=='play'||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;if(a.resa){s.resa=p;s.mossa=null;chiudi(s,1-p,{k:'resa',p});return s}
+  if(s.turn!==p||!Array.isArray(a.p))return null;const k=a.p.join(),m=this.mosse(s).find(x=>x.p.join()===k);if(!m)return null;const x=s.b[m.p[0]],b=faiDama(s.b,m),nuova=b[m.p.at(-1)]!==x;
+  s.mossa={p:m.p,g:m.g.map(i=>[i,s.b[i]]),x,nuova};s.b=b;if(m.g.length||!dk(x)){s.quiete=0;s.viste=[]}else s.quiete++;s.turn=1-p;
+  if(!this.mosse(s).length)chiudi(s,p,{k:'damav',p,v:b.some(y=>y&&dc(y)===col(s,1-p))?'bloccato':'mangiato'});
+  else if(s.quiete>=80||ripetuta(s,b.join('')+s.turn))chiudi(s,-1,{k:'patta',v:s.quiete>=80?'40 mosse senza mangiare':'Stessa posizione per tre volte'});
+  else if(nuova)s.fs={n:s.n,k:'dama',p};else if(m.g.length>2)s.fs={n:s.n,k:'mangia',p,v:m.g.length};return s},
+ durata:s=>s.mossa?(s.mossa.p.length-1)*(s.mossa.g.length?430:330)+150:0,ritardo(s){return this.durata(s)+(s.fs?.fin?700:150)},pausa(s){return this.durata(s)+700},
+ cpu(s,p){const c=col(s,p),fine=performance.now()+260,l=mix(this.mosse(s));if(l.length<2)return{p:l[0].p};
+  const go=(b,t,d,A,B)=>{const m=mosseDama(b,t);if(!m.length)return-9000-d;if(d<=0&&!m[0].g.length)return valDama(b,t);if(performance.now()>fine)throw 0;for(const x of m){const v=-go(faiDama(b,x),1-t,d-1,-B,-A);if(v>A)A=v;if(A>=B)break}return A};
+  let r=l[0];try{for(let d=1;d<7;d++){let A=-1e6,q=null;for(const x of l){const v=-go(faiDama(s.b,x),1-c,d-1,-1e6,-A+12)+rnd(12);if(v>A){A=v;q=x}}r=q}}catch(e){if(e)throw e}return{p:r.p}}});
+
+// ---- Scacchi. Pezzi: 1 pedone 2 cavallo 3 alfiere 4 torre 5 donna 6 re, +6 se neri. ca: arrocchi ancora possibili (1 e 2 bianco corto e lungo, 4 e 8 nero)
+const sc=x=>x>6?1:0,st=x=>x>6?x-6:x,HOP=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],RET=[[1,0],[-1,0],[0,1],[0,-1]],OGN=[...RET,...DD],
+ VAL=[0,100,320,335,500,950,0];
+function colpita(b,i,c){const r=i>>3,q=i&7,o=c*6;for(const[y,x]of HOP)if(dentro(r+y,q+x)&&b[(r+y)*8+q+x]===2+o)return true;
+ const d=c?-1:1;for(const x of[-1,1])if(dentro(r+d,q+x)&&b[(r+d)*8+q+x]===1+o)return true;
+ for(const[y,x]of OGN){const dr=!y||!x;for(let k=1;;k++){const R=r+y*k,Q=q+x*k;if(!dentro(R,Q))break;const z=b[R*8+Q];if(!z)continue;if(sc(z)===c){const t=st(z);if(t===5||t===(dr?4:3)||k===1&&t===6)return true}break}}return false}
+const reDi=(b,c)=>b.indexOf(6+c*6),inScacco=(b,c)=>colpita(b,reDi(b,c),1-c);
+// Muove senza controllare: P={b,ca,ep}
+function muovi(P,m){const b=[...P.b],[f,t,pr]=m,x=b[f],c=sc(x),k=st(x);let ep=-1,ca=P.ca;b[f]=0;if(k===1){if(t===P.ep)b[t+(c?-8:8)]=0;if(Math.abs(t-f)===16)ep=(t+f)/2}
+ if(k===6&&Math.abs(t-f)===2){const a=t>f?t+1:t-2,d=t>f?t-1:t+1;b[d]=b[a];b[a]=0}b[t]=pr?pr+c*6:x;
+ if(k===6)ca&=c?3:12;for(const[i,v]of[[63,1],[56,2],[7,4],[0,8]])if(f===i||t===i)ca&=~v;return{b,ca,ep}}
+function grezze(P,c,solo){const{b,ca,ep}=P,l=[];for(let i=0;i<64;i++){const x=b[i];if(!x||sc(x)!==c)continue;const k=st(x),r=i>>3,q=i&7;
+  if(k===1){const d=c?1:-1,su=(t)=>{if(t<8||t>55)for(const z of solo?[5]:[5,2,4,3])l.push([i,t,z]);else l.push([i,t])},t=i+d*8;if((!solo||t<8||t>55)&&!b[t]){su(t);if(!solo&&r===(c?1:6)&&!b[t+d*8])l.push([i,t+d*8])}for(const x2 of[-1,1])if(dentro(r+d,q+x2)){const u=t+x2;if(b[u]&&sc(b[u])!==c||u===ep)su(u)}continue}
+  for(const[y,x2]of k===2?HOP:k===3?DD:k===4?RET:OGN)for(let n=1;;n++){const R=r+y*n,Q=q+x2*n;if(!dentro(R,Q))break;const t=R*8+Q;if(!b[t]){if(!solo)l.push([i,t])}else{if(sc(b[t])!==c)l.push([i,t]);break}if(k===2||k===6)break}
+  if(k===6&&!solo&&!colpita(b,i,1-c)){if(ca&(c?4:1)&&!b[i+1]&&!b[i+2]&&!colpita(b,i+1,1-c))l.push([i,i+2]);if(ca&(c?8:2)&&!b[i-1]&&!b[i-2]&&!b[i-3]&&!colpita(b,i-1,1-c))l.push([i,i-2])}}return l}
+const legali=(P,c)=>grezze(P,c).filter(m=>!inScacco(muovi(P,m).b,c)),
+ posto=(k,i,c,fine)=>{const r=c?i>>3:7-(i>>3),q=i&7,m=3.5-Math.max(Math.abs(q-3.5),Math.abs(r-3.5)),z=7-Math.abs(q-3.5)-Math.abs(r-3.5);return k===1?r*r*1.6+(q>1&&q<6?r*3:0)-(r===1&&(q===3||q===4)?12:0):k===2?m*13-18-(r?0:8):k===3?m*7-(r?0:10):k===4?(r===6?18:0)+(q===3||q===4?6:0):k===5?m*2:fine?z*5:(r?-r*18:0)+(q<3||q>5?18:0)},
+ valScacchi=(b,c)=>{let v=0,g=0;for(const x of b)if(x&&st(x)>1&&st(x)<6)g+=VAL[st(x)];const f=g<2700;for(let i=0;i<64;i++){const x=b[i];if(x){const k=st(x),z=VAL[k]+posto(k,i,sc(x),f);v+=sc(x)===c?z:-z}}return v},
+ pochi=b=>{const l=b.filter(x=>x&&st(x)<6).map(st);return!l.length||l.length===1&&(l[0]===2||l[0]===3)};
+GAMES.scacchi=board({name:'Scacchi',cat:'tavolo',np:[2],open:true,games:true,to:()=>[1,3],info:'Gli scacchi completi: arrocco, presa al varco e promozione. Tocchi un pezzo e vedi dove può andare.',
+ colore:col,mosse:s=>s.phase==='play'?legali(s,col(s,s.turn)):[],
+ start(o){const{z,...s}=base('scacchi',o),f=[4,2,3,5,6,3,2,4];return Object.assign(s,{tot:o.tot||z(),b:[...f.map(x=>x+6),...Array(8).fill(7),...Array(32).fill(0),...Array(8).fill(1),...f],ca:15,ep:-1,mossa:null,scacco:false,quiete:0,viste:[],resa:null,fs:null})},
+ play(s0,p,a){if(s0.phase!=='play'||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;if(a.resa){s.resa=p;s.mossa=null;chiudi(s,1-p,{k:'resa',p});return s}
+  if(s.turn!==p||!Array.isArray(a.m))return null;const[f,t,pr]=a.m,m=this.mosse(s).find(x=>x[0]===f&&x[1]===t&&(x[2]||0)===(pr||0));if(!m)return null;const c=col(s,p),x=s.b[f],var_=st(x)===1&&t===s.ep,preso=var_?t+(c?-8:8):s.b[t]?t:-1,arr=st(x)===6&&Math.abs(t-f)===2;
+  s.mossa={f,t,x,g:preso>=0?[preso,s.b[preso]]:null,arr:arr?t>f?[t+1,t-1]:[t-2,t+1]:null,pr:pr||0};Object.assign(s,muovi(s,m));if(st(x)===1||preso>=0){s.quiete=0;s.viste=[]}else s.quiete++;s.turn=1-p;s.scacco=inScacco(s.b,1-c);
+  const no=!this.mosse(s).length;if(no&&s.scacco)chiudi(s,p,{k:'matto',p});else if(no)chiudi(s,-1,{k:'patta',v:'Stallo: '+s.names[1-p]+' non può muovere'});else if(pochi(s.b))chiudi(s,-1,{k:'patta',v:'Nessuno può più dare matto'});else if(s.quiete>=100)chiudi(s,-1,{k:'patta',v:'50 mosse senza mangiare né muovere pedoni'});
+  else if(ripetuta(s,s.b.map(y=>y.toString(16)).join('')+s.turn+s.ca+s.ep))chiudi(s,-1,{k:'patta',v:'Stessa posizione per tre volte'});else if(pr)s.fs={n:s.n,k:'promosso',p,v:['','','cavallo','alfiere','torre','donna'][pr]};return s},
+ durata:s=>s.mossa?520:0,ritardo(s){return this.durata(s)+(s.fs?.fin?900:150)},pausa:()=>1000,
+ cpu(s,p){const c=col(s,p),fine=performance.now()+380,ord=(P,l)=>l.map(m=>[m,(P.b[m[1]]?VAL[st(P.b[m[1]])]*8-VAL[st(P.b[m[0]])]+5000:0)+(m[2]?9e3:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);let nodi=0;
+  const quieta=(P,t,A,B,d)=>{const v=valScacchi(P.b,t);if(v>=B)return v;if(v>A)A=v;if(d>5)return A;for(const m of ord(P,grezze(P,t,true))){if(st(P.b[m[1]])===6)return 5e4;const w=-quieta(muovi(P,m),1-t,-B,-A,d+1);if(w>A)A=w;if(A>=B)break}return A},
+   go=(P,t,d,A,B)=>{if(!(++nodi&63)&&performance.now()>fine)throw 0;if(d<=0)return quieta(P,t,A,B,0);let any=false;for(const m of ord(P,grezze(P,t))){const Q=muovi(P,m);if(inScacco(Q.b,t))continue;any=true;const v=-go(Q,1-t,d-1,-B,-A);if(v>A)A=v;if(A>=B)break}return any?A:inScacco(P.b,t)?-2e4-d:0};
+  let l=ord(s,mix(this.mosse(s))),r=l[0];try{for(let d=1;d<4;d++){let A=-1e6;const v=[];for(const m of l){const Q=muovi(s,m),w=-go(Q,1-c,d-1,-1e6,-A+18)+rnd(18);v.push([m,w]);if(w>A)A=w}v.sort((a,b)=>b[1]-a[1]);l=v.map(x=>x[0]);r=l[0]}}catch(e){if(e)throw e}return{m:r}}});
+
+// ---- Gioco dell'oca. pos 0 = partenza. Il lancio decide tutto: ev.via dice tutte le caselle toccate, per l'animazione
+const OCHE=[5,9,14,18,23,27,32,36,41,45,50,54,59],SPEC={6:'ponte',16:'sium',19:'osteria',25:'sberla',31:'pozzo',35:'cavallo',40:'bastoni',42:'labirinto',48:'re',52:'prigione',58:'scheletro',63:'fine'};
+GAMES.oca=board({name:"Gioco dell'oca",cat:'tavolo',np:[2,3,4,5,6],open:true,games:true,to:()=>[1,3],info:'Due dadi, 63 caselle e tanta sfortuna. Con le oche si vola, ma occhio al pozzo, alla prigione e al due di bastoni.',OCHE,SPEC,
+ start(o){const{z,...s}=base('oca',o);return Object.assign(s,{tot:o.tot||z(),pos:z(),fermo:z(),ev:null,fs:null,giro:0})},
+ play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a?.lancia)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;s.giro++;return this.mossa(s,p,[rnd(6)+1,rnd(6)+1])},
+ mossa(s,p,d){const via=[],da=s.pos[p],n=d[0]+d[1];let i=da,dir=1,ancora=false,f=null,sc=null;const passi=k=>{for(let j=0;j<k;j++){if(i===63)dir=-1;i+=dir;via.push([i,1])}},salta=t=>{i=t;via.push([t,0])};
+  if(!da&&n===9){salta(d.includes(6)?26:53);f={k:'nove',v:i}}else passi(n);
+  for(let z=0;z<9;z++){const c=SPEC[i];if(OCHE.includes(i)){passi(n);continue}
+   if(c==='ponte'){salta(12)}else if(c==='sberla'){salta(22);f={k:'sberla'}}else if(c==='bastoni'){salta(33);f={k:'bastoni'}}else if(c==='labirinto'){salta(30);f={k:'labirinto'}}else if(c==='scheletro'){salta(0);f={k:'scheletro'}}
+   else if(c==='sium'||c==='re'){ancora=true;f={k:c}}else if(c==='osteria'){s.fermo[p]=1;f={k:c}}
+   else if(c==='pozzo'||c==='prigione'){s.pos.forEach((x,q)=>{if(q!==p&&x===i)s.fermo[q]=0});s.fermo[p]=3;f={k:c}}
+   else if(c==='cavallo'){const l=s.pos.map((x,q)=>[x,q]).filter(([x,q])=>q!==p&&x>i&&x<63).sort((a,b)=>a[0]-b[0])[0];if(l){sc={q:l[1],da:l[0],a:i};s.pos[l[1]]=i;s.fermo[p]=s.fermo[l[1]];s.fermo[l[1]]=0;salta(l[0]);f={k:c,q:l[1]}}}break}
+  s.pos[p]=i;s.ev={p,d,da,via,sc,salta:[]};if(i===63){chiudi(s,p,{k:'ocav',p});return s}
+  if(f)s.fs={n:s.n,p,...f};if(ancora)return s;
+  for(let q=p,z=0;z<40;z++){q=(q+1)%s.np;if(s.fermo[q]>0){s.fermo[q]--;s.ev.salta.push(q);continue}s.turn=q;break}return s},
+ // Un lancio dura 1100, poi 190 a casella e 650 a salto
+ durata:s=>s.ev?1150+s.ev.via.reduce((t,[,k])=>t+(k?190:650),0):0,ritardo(s){return this.durata(s)+200},pausa(s){return this.durata(s)+600},cpu:()=>({lancia:1})});
+
+// ---- Domino. Tessere 0-27, TS[id]=[a,b]. catena: [id, girata] da sinistra a destra
+const TS=[];for(let a=0;a<7;a++)for(let b=a;b<7;b++)TS.push([a,b]);
+const punt=l=>l.reduce((t,i)=>t+TS[i][0]+TS[i][1],0);
+GAMES.domino=board({name:'Domino',cat:'tavolo',solo:false,hand:true,np:[2,3,4],to:()=>[50,100,150],info:'Attacca le tessere con lo stesso numero e resta senza per primo: prendi i punti rimasti in mano agli altri. In 4 si gioca a coppie.',TS,punt,
+ start(o){const{z,...s}=base('domino',o),d=mix([...TS.keys()]);return Object.assign(s,{tot:o.tot||z(),hands:fill(o.np,()=>d.splice(0,7)),deck:d,catena:[],capi:null,ev:null,nuova:null,pts:z(),sum:null,fs:null})},
+ // Dove puo' andare: 0 sinistra, 1 destra
+ dove(s,i){if(!s.capi)return[1];const[a,b]=TS[i],r=[0,1].filter(k=>a===s.capi[k]||b===s.capi[k]);return r.length>1&&s.capi[0]===s.capi[1]?[1]:r},
+ puo(s,p){return s.hands[p].some(i=>this.dove(s,i).length)},
+ play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a)return null;const s=clone(s0),h=s.hands[p];s.n++;s.last=null;s.fs=null;
+  if(a.pesca){if(this.puo(s,p)||!s.deck.length)return null;const c=s.deck.pop();h.push(c);s.nuova=c;s.ev={p,t:'pesca',k:1,salta:[]};if(!s.deck.length&&!this.puo(s,p))this.avanti(s,p);return s}
+  if(!h.includes(a.i)||!this.dove(s,a.i).includes(a.k))return null;const[x,y]=TS[a.i];s.hands[p]=h.filter(i=>i!==a.i);s.nuova=null;
+  if(!s.capi){s.catena=[[a.i,0]];s.capi=[x,y]}else if(a.k){const g=+(x!==s.capi[1]);s.catena.push([a.i,g]);s.capi[1]=g?x:y}else{const g=+(y!==s.capi[0]);s.catena.unshift([a.i,g]);s.capi[0]=g?y:x}
+  s.ev={p,t:'gioca',i:a.i,k:a.k,salta:[]};if(!s.hands[p].length){this.fine(s,side(s,p),{k:'domino',p});return s}this.avanti(s,p);return s},
+ avanti(s,p){for(let z=1;z<=s.np;z++){const q=(p+z)%s.np;if(this.puo(s,q)||s.deck.length){s.turn=q;return}s.ev.salta.push(q)}this.fine(s,null,{k:'bloccato'})},
+ fine(s,w,f){const m=s.tot.map((_,k)=>s.hands.reduce((t,h,p)=>t+(side(s,p)===k?punt(h):0),0));if(w===null){const l=Math.min(...m);w=m.filter(x=>x===l).length===1?m.indexOf(l):-1}
+  const altri=w<0?0:m.reduce((t,x,k)=>t+(k===w?0:x),0)-(f.k==='bloccato'?m[w]:0);s.resto=m;s.sum=[[f.k==='domino'?'Tessere rimaste agli altri':'Domino bloccato',m.map((_,k)=>k===w?altri:0)]];s.pts=s.sum[0][1];s.fs={n:s.n,...f,v:w<0?'Pari: nessun punto':'',fin:1};closeHand(s,s.pts,s.to)},
+ ritardo:s=>s.fs?.fin?900:0,pausa:()=>1150,
+ cpu(s,p){const h=s.hands[p],l=[];for(const i of h)for(const k of this.dove(s,i)){const[a,b]=TS[i],r=s.capi?(a===s.capi[k]?b:a):a;l.push([{i,k},a+b+(a===b?4:0)+2*h.filter(j=>j!==i&&TS[j].includes(r)).length+rnd(3)])}return l.length?l.reduce((a,b)=>b[1]>a[1]?b:a)[0]:{pesca:1}}});
+
+// ---- Memory con le carte piacentine. to = quante coppie. g: le carte girate adesso
+GAMES.memory=board({name:'Memory',cat:'carte',np:[2,3,4,5,6],open:true,to:()=>[12,8,20],toTitle:'Quante coppie?',toLabel:k=>k+' coppie',info:'Le nostre piacentine coperte sul tavolo: gira due carte e trova le coppie uguali. Chi indovina continua.',
+ start(o){const{z,...s}=base('memory',o),c=mix([...Array(40).keys()]).slice(0,s.to);return Object.assign(s,{pts:z(),c:mix([...c,...c]),di:Array(s.to*2).fill(null),g:[],visti:[],fila:0,ev:null,fs:null})},
+ play(s0,p,a){const i=a?.i;if(s0.phase!=='play'||s0.turn!==p||!(i>=0)||s0.di[i]!==null||s0.c[i]===undefined)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;if(s.g.length>1)s.g=[];if(s.g[0]===i)return null;s.g.push(i);s.visti=[i,...s.visti.filter(x=>x!==i)].slice(0,40);
+  if(s.g.length===1){s.ev={p,t:'gira'};return s}const[x,y]=s.g;
+  if(s.c[x]===s.c[y]){s.di[x]=s.di[y]=p;s.pts[p]++;s.fila++;s.ev={p,t:'coppia',x,y};s.g=[];if(s.di.every(q=>q!==null))winOne(s,s.pts);if(s.fila>2||s.phase==='end')s.fs={n:s.n,k:s.phase==='end'?'memofine':'filotto',p,v:s.fila,...(s.phase==='end'&&{fin:1})}}
+  else{s.ev={p,t:'no'};s.fila=0;s.turn=(p+1)%s.np}return s},
+ ritardo:()=>1100,pausa:s=>s.ev?.t==='no'?2300:s.ev?.t==='coppia'?1500:1000,
+ // Il computer si ricorda solo le ultime carte viste, e non sempre
+ cpu(s,p){const lib=s.c.map((_,i)=>i).filter(i=>s.di[i]===null),me=s.visti.filter(i=>s.di[i]===null).slice(0,7).filter((i,k)=>(i*7+s.n+k)%6>0),ign=l=>{const n=l.filter(i=>!s.visti.includes(i));return pickOne(n.length?n:l)};
+  if(s.g.length===1){const f=s.g[0],m=me.find(i=>i!==f&&s.c[i]===s.c[f]);return{i:m??ign(lib.filter(i=>i!==f))}}
+  const x=me.find((i,k)=>me.some((j,h)=>h>k&&s.c[j]===s.c[i]));return{i:x??ign(lib)}}});
+
+// ---- Impiccato: uno sceglie la parola, gli altri la indovinano prima che scoppino i 7 palloncini
+const NOACC=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase(),LETT=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],PAROLE=Object.entries(TEMI).flatMap(([t,l])=>l.map(w=>[w,t])).filter(([w])=>w.length>4&&/^\p{L}+$/u.test(w));
+GAMES.impiccato=board({name:'Impiccato',cat:'gruppo',np:[2,3,4,5,6,7,8],open:true,LETT,to:()=>[1,2,3],toTitle:'Quanti giri?',toLabel:k=>k===1?'1 giro':k+' giri',info:'A turno uno scrive una parola segreta e gli altri la indovinano lettera per lettera. Sette errori e i palloncini sono finiti.',VITE:7,
+ start(o){const{z,...s}=base('impiccato',o);return this.nuova(Object.assign(s,{pts:z(),giro:0,ev:null,fs:null,usate:[]}),s.first)},
+ nuova(s,c){s.giro++;s.capo=c;s.turn=c;s.step='parola';s.w=null;s.ind='';s.let=[];s.err=0;s.dette=[];s.esito=null;return s},
+ // Ognuno sceglie la parola tante volte quanti sono i giri
+ who:s=>s.phase!=='play'||s.step==='svela'?[]:[s.turn],
+ vieta(w){w=String(w||'').trim();return!/^[\p{L}' ]+$/u.test(w)?'Solo lettere e spazi':NOACC(w).replace(/[^A-Z]/g,'').length<3?'Almeno 3 lettere':w.length>24?'Al massimo 24 caratteri':w.split(' ').some(x=>x.length>14)?'Parola troppo lunga':null},
+ scoperta:s=>[...NOACC(s.w)].every(c=>!LETT.includes(c)||s.let.includes(c)),
+ dopo(s,p){let q=p;do q=(q+1)%s.np;while(q===s.capo);s.turn=q},
+ fine(s,p){s.esito=p==null?'persa':'presa';s.vinta=p??null;s.step='svela';if(p==null)s.pts[s.capo]+=5;s.fs={n:s.n,k:p==null?'scoppiati':'indovinata',p:p??s.capo,v:s.w.toUpperCase()};if(s.giro>=s.np*s.to){winOne(s,s.pts);s.fs.fin=1}},
+ play(s0,p,a){if(s0.phase!=='play'||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+  if(s.step==='svela')return a.via===s.giro?this.nuova(s,(s.capo+1)%s.np):null;if(s.turn!==p)return null;
+  if(s.step==='parola'){if(a.caso){const l=PAROLE.filter(x=>!s.usate.includes(x[0])),[w,t]=pickOne(l);s.w=w;s.ind=t}else{const w=String(a.w||'').trim().replace(/\s+/g,' ');if(this.vieta(w))return null;s.w=w;s.ind=String(a.ind||'').trim().slice(0,30)}s.usate.push(s.w);s.step='gioca';s.ev={p,t:'scelta'};this.dopo(s,p);return s}
+  if(a.l){if(!LETT.includes(a.l)||s.let.includes(a.l))return null;s.let.push(a.l);const k=[...NOACC(s.w)].filter(c=>c===a.l).length;if(k){s.pts[p]+=k;s.ev={p,t:'si',l:a.l,k};if(this.scoperta(s)){s.pts[p]+=2;this.fine(s,p)}return s}s.ev={p,t:'no',l:a.l}}
+  else if(a.sol){const n=t=>NOACC(t).replace(/[^A-Z]/g,'');if(!n(a.sol))return null;if(n(a.sol)===n(s.w)){s.ev={p,t:'sol'};s.pts[p]+=3+new Set([...n(s.w)].filter(c=>!s.let.includes(c))).size;this.fine(s,p);return s}s.dette.push(String(a.sol).slice(0,24));s.ev={p,t:'no',w:String(a.sol).slice(0,24)}}else return null;
+  s.err++;if(s.err>=this.VITE)this.fine(s,null);else this.dopo(s,p);return s},
+ ritardo:()=>900,pausa:s=>s.step==='gioca'&&s.ev?.t==='no'?1700:1300,
+ cpu(s,p){if(s.step==='parola')return{caso:1};const W=[...NOACC(s.w)],ok=PAROLE.filter(([w])=>{const c=[...NOACC(w)];return c.length===W.length&&c.every((x,i)=>s.let.includes(W[i])?x===W[i]:!s.let.includes(x))&&!s.dette.includes(w)}),lib=LETT.filter(l=>!s.let.includes(l));
+  if(ok.length===1&&rnd(3))return{sol:ok[0][0]};const f=l=>ok.length?ok.filter(([w])=>NOACC(w).includes(l)).length:26-'EAIONLRTSCDPUMVGHFBQZKJWXY'.indexOf(l),v=lib.map(l=>[l,f(l)*(.7+Math.random()*.6)]);return{l:v.reduce((a,b)=>b[1]>a[1]?b:a)[0]}}});
+
+// ---- Nomi, cose, citta'. r[p]: le risposte, no[p][c]: chi contesta
+const CATEG=['Nome','Cosa','Città','Animale','Cibo','Mestiere','Famoso'],RISP=Object.fromEntries(`A:Anna,Armadio,Ancona,Aquila,Arancia,Avvocato,Alberto Sordi
+B:Bruno,Bottiglia,Bologna,Balena,Biscotto,Barista,Ludwig van Beethoven
+C:Carla,Cuscino,Cagliari,Cavallo,Ciauscolo,Cuoco,Cristoforo Colombo
+D:Davide,Divano,Dublino,Delfino,Datteri,Dentista,Dante Alighieri
+E:Elena,Elastico,Empoli,Elefante,Erbette,Elettricista,Albert Einstein
+F:Fabio,Forchetta,Fano,Formica,Focaccia,Falegname,Federico Fellini
+G:Giulia,Giacca,Genova,Gatto,Gelato,Giornalista,Galileo Galilei
+I:Irene,Imbuto,Imola,Iguana,Insalata,Idraulico,Isaac Newton
+L:Luca,Lampada,Loreto,Leone,Lasagne,Lattaio,Leonardo da Vinci
+M:Marta,Martello,Milano,Mucca,Mela,Muratore,Wolfgang Amadeus Mozart
+N:Nicola,Nastro,Napoli,Nutria,Nocciola,Notaio,Napoleone
+O:Olga,Ombrello,Osimo,Orso,Oliva,Oste,Omero
+P:Paolo,Pentola,Pesaro,Pecora,Pane,Pilota,Luciano Pavarotti
+R:Rita,Radio,Roma,Rana,Ravioli,Regista,Raffaello
+S:Sara,Sedia,Senigallia,Serpente,Salame,Sarto,Socrate
+T:Teresa,Tavolo,Torino,Tigre,Torta,Tassista,Totò
+V:Vera,Valigia,Venezia,Volpe,Vincisgrassi,Veterinario,Giuseppe Verdi`.split('\n').map(x=>[x[0],x.slice(2).split(',')])),
+ pulita=t=>norm(t).slice(0,30);
+GAMES.nomicose=board({name:'Nomi, cose, città',cat:'gruppo',np:[8],min:2,online:true,cpuNp:4,talk:true,CATEG,to:()=>[5,3,8],toTitle:'Quante lettere?',toLabel:k=>k+' lettere',info:'Esce una lettera e tutti scrivono, ognuno sul suo telefono. Chi finisce grida STOP! Da 2 a 8 giocatori.',TEMPO:90,
+ start(o){const{z,...s}=base('nomicose',o);return this.lettera(Object.assign(s,{pts:z(),alive:Array(o.np).fill(true),giro:0,uscite:[]}))},
+ lettera(s){s.giro++;s.l=pickOne(Object.keys(RISP).filter(x=>!s.uscite.includes(x)));s.uscite.push(s.l);s.step='scrivi';s.r=Array(s.np).fill(null);s.stop=null;s.no=fill(s.np,()=>CATEG.map(()=>[]));s.ok=Array(s.np).fill(false);s.va=null;s.fs={n:s.n,k:'lettera',v:s.l};return s},
+ who(s){return s.phase!=='play'?[]:s.names.map((_,i)=>i).filter(i=>s.step==='scrivi'?!s.r[i]:!s.ok[i])},
+ // Vale se comincia con la lettera (anche il cognome, per i famosi)
+ valida:(s,c,t)=>{const n=pulita(t);return n.length>1&&(n[0]===s.l.toLowerCase()||c===6&&String(t).trim().split(/\s+/).some(w=>norm(w)[0]===s.l.toLowerCase()))},
+ // Contestata se lo dice almeno meta' degli altri
+ buona(s,p,c){return this.valida(s,c,s.r[p][c])&&s.no[p][c].length<Math.max(1,(s.np-1)/2)},
+ conta(s){return s.names.map((_,p)=>CATEG.map((_,c)=>{if(!this.buona(s,p,c))return 0;const al=s.names.map((_,q)=>q).filter(q=>q!==p&&this.buona(s,q,c));return!al.length?20:al.some(q=>pulita(s.r[q][c])===pulita(s.r[p][c]))?5:10}))},
+ play(s0,p,a){if(s0.phase!=='play'||!a||a.giro!==s0.giro)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+  if(s.step==='scrivi'){if(s.r[p]||!Array.isArray(a.r))return null;s.r[p]=CATEG.map((_,c)=>String(a.r[c]||'').trim().slice(0,30));if(a.stop&&s.stop===null){if(!s.r[p].every(t=>pulita(t).length>1))return null;s.stop=p;s.fs={n:s.n,k:'stop',p}}if(s.r.every(Boolean)){s.step='voto';s.va=this.conta(s)}return s}
+  if(a.no){const[q,c]=a.no;if(q===p||!s.no[q]?.[c]||!this.valida(s,c,s.r[q][c])||s.ok[p])return null;const l=s.no[q][c],k=l.indexOf(p);k<0?l.push(p):l.splice(k,1);s.va=this.conta(s);return s}
+  if(!a.ok||s.ok[p])return null;s.ok[p]=true;if(s.ok.every(Boolean)){s.va.forEach((v,q)=>s.pts[q]+=sum(v));if(s.giro>=s.to)winOne(s,s.pts);else this.lettera(s)}return s},
+ attesa:s=>s.step==='scrivi'&&s.stop===null?130000:45000,ritardo:()=>0,pausa:s=>s.step==='voto'?1500:s.stop!==null?1500:s.bots.every((b,i)=>b||s.r[i])?1200:26000+rnd(14000),
+ // Il computer ogni tanto lascia una casella vuota
+ cpu(s,p){if(s.step==='voto')return{giro:s.giro,ok:1};return{giro:s.giro,r:RISP[s.l].map((w,c)=>rnd(10)<(c===6?4:7)?w:'')}}});
+}
+
+// ---- Tabu'. Ogni riga: parola da far indovinare, poi le cinque vietate. Carte scritte da noi
+{
+const carte=t=>t.trim().split('\n').map(r=>{const[a,b]=r.split(':');return[a,b.split(',')]}),
+CARTE=carte(`Ombrello:pioggia,aprire,manico,bagnarsi,acqua
+Pizza:margherita,Napoli,forno,pomodoro,mozzarella
+Semaforo:rosso,verde,giallo,macchina,incrocio
+Gelato:cono,freddo,estate,gusti,leccare
+Frigorifero:freddo,cucina,cibo,congelatore,aprire
+Pinguino:Antartide,uccello,ghiaccio,nero,bianco
+Ascensore:salire,piano,palazzo,scale,pulsante
+Matrimonio:sposi,chiesa,anello,festa,moglie
+Dentista:denti,carie,bocca,trapano,dottore
+Vulcano:lava,eruzione,Etna,Vesuvio,montagna
+Orologio:ora,tempo,polso,lancette,minuti
+Spiaggia:mare,sabbia,ombrellone,estate,sole
+Fotografia:macchina,scatto,ricordo,immagine,telefono
+Zanzara:pungere,estate,insetto,sangue,prurito
+Telecomando:televisione,canale,tasti,divano,pile
+Scuola:studiare,insegnante,banco,compiti,bambini
+Gondola:Venezia,barca,canale,remo,acqua
+Astronauta:spazio,Luna,tuta,razzo,stelle
+Compleanno:torta,candeline,festa,anni,regalo
+Caffè:tazzina,espresso,bar,mattina,nero
+Pirata:nave,tesoro,benda,uncino,mare
+Treno:binario,stazione,vagone,viaggio,ferrovia
+Palestra:pesi,muscoli,allenarsi,sudare,attrezzi
+Lavatrice:panni,sporco,detersivo,centrifuga,lavare
+Vampiro:sangue,denti,Dracula,notte,aglio
+Calcio:pallone,squadra,porta,campo,undici
+Portiere:porta,guanti,parare,calcio,rete
+Fantasma:lenzuolo,morto,paura,castello,spirito
+Pandoro:Natale,zucchero,dolce,panettone,velo
+Presepe:Natale,Gesù,pastori,capanna,statuine
+Tombola:numeri,Natale,cinquina,cartella,estrarre
+Capodanno:mezzanotte,brindisi,botti,dicembre,festa
+Babbo Natale:renne,regali,barba,rosso,camino
+Befana:scopa,calza,carbone,gennaio,vecchia
+Carnevale:maschera,coriandoli,scherzo,febbraio,costume
+Pasqua:uovo,cioccolato,colomba,primavera,domenica
+Ferragosto:agosto,mare,vacanza,estate,grigliata
+Ciauscolo:salame,spalmare,pane,Marche,maiale
+Vincisgrassi:lasagne,Marche,forno,besciamella,ragù
+Stoccafisso:pesce,Ancona,patate,merluzzo,secco
+Olive ascolane:fritte,ripiene,carne,Ascoli,verdi
+Verdicchio:vino,bianco,Jesi,bottiglia,Marche
+Conero:monte,Ancona,mare,Sirolo,Portonovo
+Portonovo:mare,Conero,moscioli,spiaggia,Ancona
+Moscioli:cozze,mare,Portonovo,scoglio,guscio
+Passetto:Ancona,monumento,ascensore,scalinata,mare
+Numana:mare,Sirolo,Conero,porto,spiaggia
+Grotte di Frasassi:stalattiti,Genga,sottoterra,buio,visitare
+Leopardi:Recanati,poeta,infinito,siepe,Silvia
+Rossini:Pesaro,opera,musica,barbiere,compositore
+Raffaello:pittore,Urbino,Rinascimento,quadro,Madonna
+Valentino Rossi:moto,Tavullia,quarantasei,campione,pilota
+Traghetto:nave,porto,Croazia,Grecia,auto
+Autostrada:casello,macchina,pedaggio,corsia,veloce
+Patente:guidare,esame,macchina,foglio,punti
+Autovelox:velocità,multa,foto,macchina,strada
+Parcheggio:macchina,posto,strisce,blu,lasciare
+Bicicletta:pedali,ruote,sella,casco,manubrio
+Elicottero:volare,pale,pilota,aereo,girare
+Sottomarino:mare,acqua,periscopio,nave,immergersi
+Aeroporto:aereo,volo,valigia,partire,pista
+Valigia:viaggio,vestiti,partire,ruote,chiudere
+Passaporto:documento,viaggio,estero,foto,frontiera
+Tenda:campeggio,dormire,montare,picchetti,finestra
+Bussola:nord,ago,orientarsi,direzione,magnete
+Faro:mare,luce,nave,notte,torre
+Sirena:mare,pesce,coda,donna,ambulanza
+Squalo:pinna,denti,mare,film,mordere
+Polpo:tentacoli,mare,otto,patate,ventose
+Riccio:spine,mare,capelli,palla,animale
+Lumaca:lenta,guscio,bava,strisciare,insalata
+Giraffa:collo,lungo,macchie,Africa,alta
+Pavone:coda,piume,ruota,uccello,colori
+Gallina:uova,pollaio,gallo,coccodè,becco
+Mucca:latte,muggire,macchie,stalla,erba
+Unicorno:corno,cavallo,fantasia,arcobaleno,magico
+Drago:fuoco,volare,squame,cavaliere,leggenda
+Dinosauro:estinto,preistoria,lucertola,fossile,meteorite
+Mummia:Egitto,bende,piramide,sarcofago,faraone
+Gladiatore:Colosseo,Roma,combattere,spada,arena
+Colosseo:Roma,gladiatori,arena,antico,monumento
+Torre di Pisa:storta,pendente,Toscana,campanile,monumento
+Vaticano:Papa,Roma,chiesa,San Pietro,Stato
+Sardegna:isola,mare,mirto,Cagliari,nuraghi
+Parigi:Francia,Eiffel,capitale,Louvre,amore
+Australia:canguro,Sydney,lontano,koala,isola
+Giappone:sushi,Tokyo,manga,samurai,Asia
+Sushi:pesce,riso,Giappone,crudo,bacchette
+Kebab:carne,piadina,panino,spiedo,cipolla
+Carbonara:uovo,guanciale,pasta,Roma,pecorino
+Tiramisù:mascarpone,caffè,savoiardi,dolce,cacao
+Nutella:nocciole,cioccolato,spalmare,barattolo,pane
+Popcorn:cinema,mais,scoppiare,sale,burro
+Peperoncino:piccante,rosso,bruciare,Calabria,bocca
+Aglio:puzza,spicchio,vampiro,cipolla,alito
+Cipolla:piangere,tagliare,rossa,Tropea,soffritto
+Spaghetti:pasta,forchetta,lunghi,sugo,arrotolare
+Grattugia:formaggio,parmigiano,cucina,pasta,sfregare
+Padella:friggere,cucina,fornello,manico,uova
+Barbecue:carne,brace,griglia,giardino,carbone
+Birra:bionda,boccale,schiuma,luppolo,bere
+Spritz:aperitivo,arancione,ghiaccio,prosecco,bicchiere
+Cameriere:ristorante,vassoio,tavolo,ordinare,servire
+Parrucchiere:capelli,tagliare,forbici,shampoo,testa
+Idraulico:tubo,acqua,riparare,perdita,lavandino
+Pompiere:fuoco,incendio,scala,camion,sirena
+Carabiniere:divisa,barzelletta,arrestare,polizia,militare
+Detective:indagare,delitto,lente,Sherlock,indizi
+Ladro:rubare,polizia,maschera,furto,casa
+Mago:bacchetta,cilindro,coniglio,trucco,magia
+Clown:circo,naso,ridere,rosso,trucco
+Notaio:firma,casa,testamento,atto,studio
+Meccanico:macchina,riparare,officina,motore,olio
+Veterinario:animali,dottore,cane,gatto,curare
+Bagnino:spiaggia,salvare,mare,torretta,rosso
+Sveglia:mattina,suonare,dormire,alzarsi,letto
+Cuscino:letto,dormire,testa,morbido,federa
+Specchio:riflesso,guardarsi,bagno,vetro,Biancaneve
+Forbici:tagliare,carta,lame,barbiere,sasso
+Martello:chiodo,battere,attrezzo,Thor,falce
+Trapano:buco,muro,punta,dentista,rumore
+Scala:salire,gradini,alto,pioli,poker
+Citofono:suonare,casa,rispondere,campanello,porta
+Aspirapolvere:pulire,sacchetto,casa,rumore,tappeto
+Ferro da stiro:camicia,caldo,vapore,pieghe,asse
+Carta igienica:bagno,rotolo,strappo,pulirsi,water
+Doccia:acqua,lavarsi,bagno,sapone,bagnato
+Computer:tastiera,schermo,mouse,internet,programma
+Password:segreta,entrare,account,lettere,dimenticare
+Selfie:foto,telefono,braccio,social,scattare
+Joystick:videogioco,leva,console,tasti,giocare
+Videogioco:console,giocare,schermo,livello,joystick
+Cuffie:musica,orecchie,ascoltare,filo,audio
+Chitarra:corde,suonare,plettro,musica,rock
+Karaoke:cantare,microfono,testo,canzone,schermo
+Discoteca:ballare,musica,notte,deejay,luci
+Sanremo:festival,canzone,fiori,cantanti,Liguria
+Titanic:nave,iceberg,affondare,film,DiCaprio
+Pinocchio:naso,bugie,Geppetto,legno,burattino
+Cenerentola:scarpetta,mezzanotte,zucca,principe,sorellastre
+Biancaneve:nani,mela,strega,specchio,principe
+Robin Hood:arco,frecce,rubare,ricchi,foresta
+Rigore:calcio,undici,portiere,area,tirare
+Fuorigioco:calcio,guardalinee,linea,attaccante,bandierina
+Arbitro:fischietto,cartellino,partita,rigore,calcio
+Allenatore:squadra,panchina,calcio,formazione,mister
+Tennis:racchetta,pallina,Sinner,rete,campo
+Sci:neve,montagna,discesa,bastoncini,inverno
+Nuoto:piscina,acqua,vasca,cuffia,stile
+Surf:onda,tavola,mare,California,equilibrio
+Bowling:birilli,palla,strike,pista,scarpe
+Scacchi:re,pedone,matto,scacchiera,alfiere
+Briscola:carte,carico,asso,seme,mazzo
+Jolly:carta,mazzo,matta,scala,valere
+Dadi:lanciare,numeri,sei,cubo,Yatzee
+Lotteria:biglietto,vincere,fortuna,numeri,soldi
+Banca:soldi,conto,rapina,prestito,bancomat
+Bolletta:pagare,luce,gas,scadenza,casa
+Tasse:pagare,Stato,soldi,evasore,commercialista
+Condominio:palazzo,riunione,amministratore,vicini,scale
+Suocera:moglie,marito,madre,nuora,genero
+Nonna:madre,vecchia,cucinare,nipoti,nonno
+Gemelli:uguali,fratelli,due,segno,camicia
+Bacio:labbra,amore,bocca,dare,Perugina
+Gelosia:amore,tradire,fidanzato,sospetto,controllare
+Solletico:ridere,piedi,ascelle,toccare,dita
+Singhiozzo:respiro,acqua,spavento,hic,diaframma
+Starnuto:naso,salute,raffreddore,etciù,fazzoletto
+Sbadiglio:sonno,bocca,noia,stanco,aprire
+Sonnambulo:dormire,camminare,notte,svegliare,letto
+Febbre:termometro,calda,malato,influenza,fronte
+Tatuaggio:pelle,ago,inchiostro,disegno,braccio
+Barba:rasoio,viso,peli,uomo,baffi
+Arcobaleno:colori,pioggia,sole,cielo,sette
+Nebbia:vedere,fitta,Milano,guidare,grigia
+Temporale:tuono,fulmine,pioggia,lampo,nuvole
+Terremoto:tremare,scossa,Richter,casa,terra
+Valanga:neve,montagna,travolgere,scendere,bianca
+Deserto:sabbia,cammello,caldo,Sahara,oasi
+Cactus:spine,deserto,pianta,verde,acqua
+Quadrifoglio:fortuna,foglie,quattro,verde,trovare
+Spaventapasseri:campo,corvi,paglia,contadino,uccelli`),
+VOLG=carte(`Scorreggia:puzza,aria,rumore,culo,fagioli
+Rutto:bocca,bere,birra,rumore,stomaco
+Cesso:bagno,water,tirare,sedersi,brutto
+Merda:cacca,marrone,cesso,puzza,pestare
+Piscio:pipì,bagno,vescica,giallo,scappare
+Culo:sedere,dietro,sedersi,fortuna,chiappe
+Tette:seno,reggiseno,donna,due,davanti
+Vaffanculo:mandare,insulto,Grillo,dito,litigare
+Coglione:stupido,insulto,palla,due,scemo
+Stronzo:insulto,cattivo,cacca,persona,cesso
+Cazzata:stupidaggine,errore,dire,fare,sbagliare
+Figuraccia:vergogna,brutta,merda,imbarazzo,fare
+Diarrea:bagno,correre,pancia,cacca,liquida
+Supposta:medicina,culo,infilare,febbre,farmacia
+Preservativo:sesso,gomma,infilare,farmacia,incinta
+Mutande:intimo,sotto,sedere,elastico,slip
+Perizoma:mutande,filo,sedere,intimo,sexy
+Reggiseno:tette,donna,gancetti,intimo,coppe
+Sbronza:bere,ubriaco,alcol,vomitare,sbornia
+Vomito:bocca,stomaco,ubriaco,nausea,rimettere
+Limonare:baciare,lingua,bocca,amore,limone
+Sveltina:sesso,veloce,fare,letto,minuti
+Pornostar:film,sesso,attrice,nuda,Rocco
+Spogliarello:nudo,vestiti,palo,ballare,togliere
+Orgasmo:sesso,piacere,venire,urlare,finto
+Kamasutra:sesso,posizioni,libro,India,letto
+Mannaggia:imprecare,dire,accidenti,parolaccia,arrabbiarsi
+Bestemmia:Dio,parolaccia,Madonna,chiesa,peccato
+Cornuto:tradire,moglie,corna,insulto,arbitro
+Rompicoglioni:insistere,palle,insulto,fastidio,noioso`);
+const TUTTE=[...CARTE,...VOLG],NV=CARTE.length;
+GAMES.tabu=board({name:'Tabù',cat:'gruppo',np:[10],min:4,online:true,talk:true,TUTTE,to:()=>[4,3,6],toTitle:'Quanti turni per squadra?',toLabel:k=>k+' turni per squadra',casa:'Una carta su quattro è volgare. Spegnilo se gioca qualcuno che potrebbe offendersi.',casaN:'Parole volgari',casaSi:true,TEMPO:60,SALTI:3,
+ info:'Da 4 a 10 in due squadre: fai indovinare la parola ai tuoi senza dire quelle vietate. Si gioca a voce, nella stessa stanza o in chiamata.',
+ start(o){const{z,...s}=base('tabu',o);let team=o.team?.length===o.np?[...o.team]:null;if(!team){team=Array(o.np).fill(0);mix([...team.keys()]).forEach((p,i)=>team[p]=i%2)}
+  return Object.assign(s,{pts:z(),nostre:!!o.nostre,alive:Array(o.np).fill(true),team,sq:rnd(2),punti:[0,0],giro:0,chi:[-1,-1],via:(o.via||[]).slice(-120),step:'squadre',carta:null,k:0,salti:0,fatte:[],ev:null,win:null,fs:null})},
+ gente:(s,t)=>s.team.map((x,i)=>x===t?i:-1).filter(i=>i>=0),pronte(s){return[0,1].every(t=>this.gente(s,t).length>1)},
+ who:s=>s.phase!=='play'||s.step==='squadre'?[]:[s.turn],won:(s,p)=>!!s.win?.[p],foe:(s,p,q)=>s.team[p]!==s.team[q],
+ // Pesca una carta mai uscita, tra le volgari una volta su quattro
+ pesca(s){const f=v=>TUTTE.map((_,i)=>i).filter(i=>(i>=NV)===v&&!s.via.includes(i));let l=f(s.nostre&&!rnd(4));if(!l.length)l=f(false);if(!l.length){s.via=[];l=f(false)}s.carta=pickOne(l);s.via.push(s.carta);s.k++},
+ tocca(s){const l=this.gente(s,s.sq);s.chi[s.sq]=(s.chi[s.sq]+1)%l.length;s.turn=l[s.chi[s.sq]];s.step='pronti';s.carta=null},
+ play(s0,p,a){if(s0.phase!=='play'||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+  if(s.step==='squadre'){if(a.sq===0||a.sq===1){if(s.team[p]===a.sq)return null;s.team[p]=a.sq;return s}if(!a.go||!this.pronte(s))return null;this.tocca(s);return s}
+  if(s.step==='pronti'){if(p!==s.turn)return null;if(a.via){s.step='via';s.giro++;s.salti=0;s.fatte=[];this.pesca(s);s.ev={t:'via'};return s}return null}
+  // k: la carta a cui si riferisce, cosi' due tocchi insieme non valgono doppio
+  if(a.k!==s.k||a.giro!==s.giro)return null;const segna=t=>{s.fatte.push([s.carta,t]);s.ev={t,p}};
+  if(a.vietata){if(s.team[p]===s.sq)return null;segna('no');s.punti[s.sq]--;s.fs={n:s.n,k:'vietata',p:s.turn};this.pesca(s);return s}
+  if(p!==s.turn)return null;if(a.si){segna('si');s.punti[s.sq]++;this.pesca(s);return s}
+  if(a.salta){if(s.salti>=this.SALTI)return null;s.salti++;segna('salta');this.pesca(s);return s}
+  if(!a.tempo)return null;segna('tempo');s.fs={n:s.n,k:'tempo',v:s.fatte.filter(x=>x[1]==='si').length};s.fine=s.turn;s.sq=1-s.sq;
+  if(s.giro>=s.to*2){const[x,y]=s.punti;s.step='fine';s.win=s.team.map(t=>x!==y&&t===(x>y?0:1));s.pts=s.win.map(Number);s.phase='end';s.endn=s.n;s.win.forEach((w,i)=>{if(w)s.wins[i]++});s.fs.fin=1}else this.tocca(s);return s},
+ attesa:s=>s.step==='via'?110000:60000,ritardo:()=>0,pausa:s=>s.step==='via'?3200:2200,
+ // Senza voce il computer non puo' giocare: se prende il posto di qualcuno chiude il suo turno
+ cpu:s=>s.step==='pronti'?{via:1}:{giro:s.giro,k:s.k,tempo:1}});
+}
