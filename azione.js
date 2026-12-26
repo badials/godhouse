@@ -6,7 +6,7 @@ const T3=x=>Math.round(x*1000)/1000,radq=Math.sqrt,
 
 // ---- Rigori. Porta divisa in 6: 0-2 in alto, 3-5 in basso, da sinistra a destra di chi guarda
 GAMES.rigori=board({name:'Rigori',cat:'azione',np:[2],games:true,to:()=>[1,3],TIRI:5,info:'Cinque rigori a testa, uno tira e l\'altro para. Scegliete insieme, in segreto. In alto è più difficile da parare, ma puoi mandarla fuori.',
- start(o){const{z,...s}=base('rigori',o);return Object.assign(s,{tot:o.tot||z(),pts:[0,0],tiri:[[],[]],giro:1,passo:'scelta',tira:s.first,ris:[null,null],es:null,turn:-1,ev:null,fs:null})},
+ start(o){const{z,...s}=base('rigori',o);return Object.assign(s,{mg:maglie(o),tot:o.tot||z(),pts:[0,0],tiri:[[],[]],giro:1,passo:'scelta',tira:s.first,ris:[null,null],es:null,turn:-1,ev:null,fs:null})},
  who:s=>s.phase==='play'&&s.passo==='scelta'?[0,1].filter(p=>s.ris[p]===null):[],
  // Finita? Dopo 5 a testa a oltranza; prima si chiude se l'altro non puo' piu' arrivare
  vince(s){const[a,b]=s.tiri.map(l=>l.length),N=this.TIRI,d=s.pts[0]-s.pts[1];if(a<=N&&b<=N){const ra=N-a,rb=N-b;if(d>rb)return 0;if(-d>ra)return 1;if(ra||rb)return null}return a===b&&d?+(d<0):null},

@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-39"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-40"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -310,6 +310,8 @@ const THREES=d=>d.filter(c=>c%10===9).length>2;
 const base=(game,o)=>{o={...o,game};const first=(o.first||0)%o.np,z=()=>fill(sides(o),()=>0);
  return{game,np:o.np,names:o.names,bots:o.bots,ids:o.ids||null,first,turn:first,wins:o.wins||z(),n:(o.n||0)+1,to:o.to??goals(game,o.np)[0],phase:'play',last:null,z}};
 // Traguardi selezionabili, il primo e' quello proposto. s.to: traguardo della partita in corso (manca solo nelle partite iniziate prima di questa versione)
+// Numeri di maglia del «SIUUUM!»: sorteggiati, diversi tra loro, e restano gli stessi anche nella rivincita
+const maglie=o=>o.mg||(m=>{const a=rnd(4);return[m[a],m[(a+1+rnd(3))%4]]})([7,9,10,11]);
 const goals=(g,np)=>GAMES[g].to?.(np)||[];
 // Voto per la rivincita: restituisce la partita nuova se hanno accettato tutte le persone, altrimenti lo stato col voto
 const agree=s=>s.bots.every((b,i)=>b||s.again?.[i]);
@@ -435,7 +437,7 @@ GAMES.bazziga=scopa('bazziga',{name:'Bazziga',np:[2,3,4,6],target:31,to:()=>[31,
 
 // Goal: griglia 4x4, indice = riga*4+colonna. Il giocatore 0 parte dalla riga 3, il giocatore 1 dalla riga 0
 GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attraversa le quattro file abbinando numero o seme e fai goal.',
- start(o){const{z,...s}=base('goal',o),d=shuffle();return Object.assign(s,{decks:[d.splice(0,12),d.splice(0,12)],grid:d,up:Array(16).fill(false),h:null,path:[],miss:null,goals:z()})},
+ start(o){const{z,...s}=base('goal',o),d=shuffle();return Object.assign(s,{mg:maglie(o),decks:[d.splice(0,12),d.splice(0,12)],grid:d,up:Array(16).fill(false),h:null,path:[],miss:null,goals:z()})},
  depth:(p,i)=>p===0?3-(i>>2):i>>2,
  match:(a,b)=>suit(a)===suit(b)||val(a)===val(b),
  cells(p,d){const r=p===0?3-d:d;return[0,1,2,3].map(c=>r*4+c)},
@@ -462,8 +464,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-26-39"></script>
-<script src="viste.js?v=2026-12-26-39"></script><script src="scala.js?v=2026-12-26-39"></script><script src="scala-viste.js?v=2026-12-26-39"></script><script src="tavolo.js?v=2026-12-26-39"></script><script src="parole.js?v=2026-12-26-39"></script><script src="tavolo-viste.js?v=2026-12-26-39"></script><script src="amici.js?v=2026-12-26-39"></script><script src="azione.js?v=2026-12-26-39"></script><script src="amici-viste.js?v=2026-12-26-39"></script><script src="sium.js?v=2026-12-26-39"></script>
+<script src="giochi.js?v=2026-12-26-40"></script>
+<script src="viste.js?v=2026-12-26-40"></script><script src="scala.js?v=2026-12-26-40"></script><script src="scala-viste.js?v=2026-12-26-40"></script><script src="tavolo.js?v=2026-12-26-40"></script><script src="parole.js?v=2026-12-26-40"></script><script src="tavolo-viste.js?v=2026-12-26-40"></script><script src="amici.js?v=2026-12-26-40"></script><script src="azione.js?v=2026-12-26-40"></script><script src="amici-viste.js?v=2026-12-26-40"></script><script src="sium.js?v=2026-12-26-40"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -619,12 +621,12 @@ function combo(s,l){if(!l.length){festeggia=false;hush();const x=inCoda;inCoda=n
  $('goal').hidden=false;Sound.fanfare();timer=setTimeout(()=>combo(s,l.slice(2)),due?5200:3600)}
 // Dopo la festa le carte del goal si accendono in fila, dalla prima all'ultima
 // Dopo «GOAAAL!» chi ha segnato salta, si gira in aria e atterra di spalle: SIUUUM!
-function sium(s){const p=s.last.p,g=$('goal'),n=String(s.names[p]).toUpperCase(),K='stroke="#2a0c10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"',pelle='#f4c79e',
+function sium(s,p=s.last.p){const num=s.mg?.[p]||[10,9][p],g=$('goal'),n=String(s.names[p]).toUpperCase(),K='stroke="#2a0c10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"',pelle='#f4c79e',
   gambe=l=>l?`<path d="M82 172 52 262M118 172l30 90" fill="none" stroke="#2a0c10" stroke-width="30" stroke-linecap="round"/><path d="M82 172 52 262M118 172l30 90" fill="none" stroke="${pelle}" stroke-width="20" stroke-linecap="round"/><path d="M64 224 54 256M136 224l10 32" stroke="#fff6e2" stroke-width="21"/><path d="M34 258h32v16H26zM134 258h32l8 16h-40z" fill="#23528f" ${K}/><path d="M66 158h68l14 44-34 8-14-26-14 26-34-8z" fill="#fff6e2" ${K}/>`:`<path d="M84 172 66 214 88 248M116 172l20 40-14 38" fill="none" stroke="#2a0c10" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 172 66 214 88 248M116 172l20 40-14 38" fill="none" stroke="${pelle}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 244l24 6-4 14-28-8zM112 246l24 4-2 14h-28z" fill="#23528f" ${K}/><path d="M66 158h68l8 40-32 6-10-20-10 20-32-6z" fill="#fff6e2" ${K}/>`,
   braccia=l=>{const d=l?'M66 84 22 138M134 84l44 54':'M66 84 30 34M134 84l36-50';return`<path d="${d}" stroke="#2a0c10" stroke-width="28" stroke-linecap="round"/><path d="${d}" stroke="${pelle}" stroke-width="18" stroke-linecap="round"/><path d="${l?'M66 84 46 108M134 84l20 24':'M66 84 50 61M134 84l16-23'}" stroke="#2a0c10" stroke-width="34" stroke-linecap="round"/><path d="${l?'M66 84 46 108M134 84l20 24':'M66 84 50 61M134 84l16-23'}" stroke="#e0a21f" stroke-width="24" stroke-linecap="round"/>`},
   maglia=`<path d="M62 72q38-14 76 0l-2 90q-36 10-72 0z" fill="#e0a21f" ${K}/>`,
-  davanti=`<svg viewBox="0 0 200 280">${gambe(0)}${braccia(0)}${maglia}<path d="M86 68q14 16 28 0" fill="none" ${K}/><text x="100" y="134" text-anchor="middle" font-size="40" fill="#2a0c10" font-family="'Alfa Slab One',Rockwell,serif">${+s.goals[p]}</text></svg>`,
-  dietro=`<svg viewBox="0 0 200 280">${gambe(1)}${braccia(1)}<circle cx="100" cy="42" r="26" fill="#4a2a18" ${K}/><path d="M80 58q20 14 40 0v12H80z" fill="${pelle}" ${K}/>${maglia}<text x="100" y="93" text-anchor="middle" font-size="13" font-weight="800" ${n.length>7?'textLength="62" lengthAdjust="spacingAndGlyphs"':''} fill="#2a0c10">${esc(n)}</text><text x="100" y="146" text-anchor="middle" font-size="50" fill="#2a0c10" font-family="'Alfa Slab One',Rockwell,serif">${+s.goals[p]}</text></svg>`;
+  davanti=`<svg viewBox="0 0 200 280">${gambe(0)}${braccia(0)}${maglia}<path d="M86 68q14 16 28 0" fill="none" ${K}/><text x="100" y="134" text-anchor="middle" font-size="40" fill="#2a0c10" font-family="'Alfa Slab One',Rockwell,serif">${num}</text></svg>`,
+  dietro=`<svg viewBox="0 0 200 280">${gambe(1)}${braccia(1)}<circle cx="100" cy="42" r="26" fill="#4a2a18" ${K}/><path d="M80 58q20 14 40 0v12H80z" fill="${pelle}" ${K}/>${maglia}<text x="100" y="93" text-anchor="middle" font-size="13" font-weight="800" ${n.length>7?'textLength="62" lengthAdjust="spacingAndGlyphs"':''} fill="#2a0c10">${esc(n)}</text><text x="100" y="146" text-anchor="middle" font-size="50" fill="#2a0c10" font-family="'Alfa Slab One',Rockwell,serif">${num}</text></svg>`;
  g.className='sium';g.innerHTML=confetti()+`<div class="sal3"><i class="om"></i><div class="ca3"><div class="da">${davanti}${pic(p)}</div><div class="di">${dietro}</div></div></div><div class="w" aria-label="Siuuum!">${letters('SIUUUM!',1.15)}</div>`;Sound.sium(1.02);setTimeout(()=>navigator.vibrate?.([90,40,160]),1150)}
 function replay(s){$('goal').hidden=true;$('goal').innerHTML='';lit=0;const step=()=>{const P=s.last.path;$('felt').classList.add('replay');P.forEach((i,k)=>{const e=$('felt').querySelector(`[data-i="${i}"]`);e?.classList.remove('hit');e?.classList.toggle('lit',k<lit)});if(lit<P.length){cheer=setTimeout(()=>{Sound.chime(lit++);step()},lit?430:250)}};step()}
 function hush(){lit=-1;clearTimeout(cheer);$('goal').hidden=true;$('goal').innerHTML='';talking=false;bubs={};$('bubs').innerHTML=''}
@@ -702,7 +704,8 @@ function volaB(l){if(calm.matches||document.hidden||!l?.length)return;let any=fa
  if(any)Sound.swish()}
 // Momenti speciali a tutto schermo nei giochi nuovi (s.fs)
 const FESTE={apertura:(s,n)=>['APERTURA!',n+' apre con '+s.fs.v,'cav'],chiude:(s,n)=>['CHIUSO!',n+' finisce le carte','re'],inmano:(s,n)=>['IN MANO!',n+' chiude in un turno: punti doppi','re'],finito:()=>['FINITO!','Non ci sono più carte','cav'],burraco:(s,n)=>['BURRACO!',n+': '+s.fs.v,s.fs.v==='pulito'?'re':'cav'],pozzetto:(s,n)=>['POZZETTO!',n+(s.fs.v?' lo prende al volo':' prende il pozzetto'),'cav'],pinnacola:(s,n)=>['PINNACOLA!',n+': dall\'asso all\'asso','re'],mano:(s,n)=>[s.fs.v.toUpperCase()+'!',n+' vince il piatto','re'],tutto:(s,n)=>['TUTTO!',n+' gioca tutte le fiches','cav'],blackjack:(s,n)=>['21!',n+' fa blackjack','re'],nero:(s,n)=>['UOMO NERO!','Ci resta '+n,'nott'],indizio:s=>[s.clue.t.toUpperCase()+' '+s.clue.n,'Indizio dei '+SQ[s.sq],'cav t'+s.sq],morra:(s,n)=>{const w=s.fs.win.map(p=>esc(s.names[p]));return w.length===1?[w[0].length>9?'COMINCIA!':w[0].toUpperCase()+'!',w[0]+' comincia per primo','re mor']:w.length?['ANCORA!','Restano '+w.join(' e '),'cav mor']:['PARI!','Si rifà','cav mor']},affondata:(s,n)=>['AFFONDATA!',n+' affonda una nave','cav fs-mare'],yatzee:(s,n)=>['YATZEE!',n+': cinque uguali!','re'],uno:(s,n)=>['UNO!','A '+n+' resta una carta','re'],morto:(s,n)=>['SBRANATO!',n+' non si è svegliato','nott'],salvo:()=>['SALVI!','Stanotte non è morto nessuno','cav'],rogo:(s,n)=>['ELIMINATO!','Il villaggio ha scelto '+n,'re'],fuori:(s,n)=>['FUORI!',n+' è stato eliminato','re'],pari:()=>['PARI!','Nessuno viene eliminato','cav'],...VIEWS.feste};
-function festa(s){const f=s.fs,[t,x,c]=FESTE[f.k](s,f.p==null?'':esc(s.names[f.p]));$('goal').className='combo fig fst '+c;$('goal').innerHTML=(/re|cav/.test(c)?confetti():'')+(f.g?`<div class="mo">${Object.entries(f.g).map(([p,k])=>`<span class="${f.win.includes(+p)?'si':''}"><i>${VIEWS.pezzi.morra(0,'pu')}${VIEWS.pezzi.morra(k,'ve')}</i><b>${esc(s.names[p])}</b></span>`).join('')}</div>`:'')+(f.p==null?'':pic(f.p))+`<div class="w" style="font-size:min(${(112/t.length).toFixed(1)}vw,22vh,140px)" aria-label="${t}">${letters(t,f.g?1.5:.1)}</div><p>${x}</p>`;$('goal').hidden=false;c==='nott'?Sound.slap():Sound.fanfare();navigator.vibrate?.(60);timer=setTimeout(()=>{hush();draw()},f.g?3700:2100)}
+// Rigori: il gol si festeggia col salto e il numero di maglia sorteggiato a inizio partita
+function festa(s){const f=s.fs;if(f.k==='riggol'){sium(s,f.p);$('goal').hidden=false;timer=setTimeout(()=>{hush();draw()},3500);return}const [t,x,c]=FESTE[f.k](s,f.p==null?'':esc(s.names[f.p]));$('goal').className='combo fig fst '+c;$('goal').innerHTML=(/re|cav/.test(c)?confetti():'')+(f.g?`<div class="mo">${Object.entries(f.g).map(([p,k])=>`<span class="${f.win.includes(+p)?'si':''}"><i>${VIEWS.pezzi.morra(0,'pu')}${VIEWS.pezzi.morra(k,'ve')}</i><b>${esc(s.names[p])}</b></span>`).join('')}</div>`:'')+(f.p==null?'':pic(f.p))+`<div class="w" style="font-size:min(${(112/t.length).toFixed(1)}vw,22vh,140px)" aria-label="${t}">${letters(t,f.g?1.5:.1)}</div><p>${x}</p>`;$('goal').hidden=false;c==='nott'?Sound.slap():Sound.fanfare();navigator.vibrate?.(60);timer=setTimeout(()=>{hush();draw()},f.g?3700:2100)}
 // Coriandoli sulla schermata finale, una volta sola per partita
 let cori='';function coriandoli(s){if(s.np===1&&s.tot&&s.w!==0)return;const k=code+mode+(s.endn||s.n);if(cori===k||calm.matches)return;cori=k;const e=document.createElement('div');e.className='cori';e.innerHTML=confetti();document.body.append(e);Sound.fanfare();setTimeout(()=>e.remove(),4600)}
 // Giochi con kind 'board': l'aspetto sta in viste.js. Le azioni partono sempre dallo stato salvato, cosi' si puo' giocare anche tutti insieme
@@ -952,7 +955,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-26-39';let newest='';
+const VERSION='2026-12-26-40';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -1024,5 +1027,5 @@ $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-26-39"></script>
+<script type="module" src="online.js?v=2026-12-26-40"></script>
 </body></html>
