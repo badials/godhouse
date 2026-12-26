@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-29"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-30"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -207,7 +207,7 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 @media(device-posture:folded) and (max-width:899px) and (min-height:521px){#game,#game.goal{grid-template-rows:auto auto minmax(0,1fr) auto calc(50dvh - 80px)}}
 </style>
 <main id="game" hidden>
- <div class="bar"><button class="alt" id="exit">Esci</button><button class="aud alt"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button class="alt ic" id="rul" aria-label="Regolamento">?</button><button class="alt ic" id="chatb" aria-label="Manda un messaggio veloce" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h16v12H11l-5 4v-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 8.500h8M8 12h5"/></svg></button><span class="tw"><b id="room"></b><b id="wins"></b></span></div>
+ <div class="bar"><button class="alt" id="exit">Esci</button><button class="aud alt"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button class="alt ic" id="rul" aria-label="Regolamento">?</button><button class="alt ic" id="chatb" aria-label="Manda un messaggio veloce" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h16v12H11l-5 4v-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 8.500h8M8 12h5"/></svg></button><span class="tw"><b id="room"></b><b id="wins"></b></span><button id="duel" hidden></button></div>
  <div class="who"><div id="seats"></div><div id="score"></div></div>
  <div id="felt"></div>
  <div id="saybox"><div id="say" role="status"></div><button id="acc" hidden>Accuso</button><button id="grida" class="urla" hidden>SCALDAMÀ!</button><button id="best" class="alt" hidden>La migliore</button><button id="skip" class="alt" hidden>Salta turno</button><span class="pl" id="pile" hidden></span><button id="takeover" class="alt" hidden></button></div>
@@ -231,7 +231,7 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
  <button class="alt" id="logout">Esci dall'account</button></div></div>
 <div id="chiedi" class="emd" hidden role="dialog" aria-modal="true" aria-labelledby="cht" aria-describedby="chp"><div class="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 0 0-2 2v.6A6.5 6.5 0 0 0 5.5 11v4.2L3.6 18a.7.7 0 0 0 .6 1.1h15.6a.7.7 0 0 0 .6-1.1l-1.9-2.8V11A6.5 6.5 0 0 0 14 4.6V4a2 2 0 0 0-2-2zM9.3 20.3a2.8 2.8 0 0 0 5.4 0z"/></svg><h2 id="cht"></h2><p id="chp"></p><button id="chs"></button><button class="alt" id="chn">Più tardi</button></div></div>
 <div id="pick" hidden></div>
-<div id="over" hidden><h2 id="ot"></h2><div class="big" id="ob"></div><table id="sums"></table><div id="tots"></div><p id="op"></p><div id="rdy"></div><button id="ok"></button><button class="alt" id="chat2" hidden>Manda un messaggio</button><button class="alt" id="ox">Torna all'inizio</button></div>
+<div id="over" hidden><h2 id="ot"></h2><div class="big" id="ob"></div><div id="od" hidden></div><table id="sums"></table><div id="tots"></div><p id="op"></p><div id="rdy"></div><button id="ok"></button><button class="alt" id="chat2" hidden>Manda un messaggio</button><button class="alt" id="ox">Torna all'inizio</button></div>
 <div id="chat" aria-live="polite"></div><div id="phr" role="dialog" aria-label="Messaggi veloci" hidden></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht" hidden><div><header><h2 id="sht"></h2><button id="shx">Chiudi</button></header><div id="shb"></div></div></div>
 
@@ -462,8 +462,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-26-29"></script>
-<script src="viste.js?v=2026-12-26-29"></script><script src="scala.js?v=2026-12-26-29"></script><script src="scala-viste.js?v=2026-12-26-29"></script><script src="tavolo.js?v=2026-12-26-29"></script><script src="parole.js?v=2026-12-26-29"></script><script src="tavolo-viste.js?v=2026-12-26-29"></script><script src="sium.js?v=2026-12-26-29"></script>
+<script src="giochi.js?v=2026-12-26-30"></script>
+<script src="viste.js?v=2026-12-26-30"></script><script src="scala.js?v=2026-12-26-30"></script><script src="scala-viste.js?v=2026-12-26-30"></script><script src="tavolo.js?v=2026-12-26-30"></script><script src="parole.js?v=2026-12-26-30"></script><script src="tavolo-viste.js?v=2026-12-26-30"></script><script src="sium.js?v=2026-12-26-30"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -659,7 +659,7 @@ function lobby(s,F){const old=F.querySelector('.folk')?.scrollTop||0;const G=GAM
  F.innerHTML=`<p>Codice della stanza${t?'. Un colore per squadra':''}</p><div class="k">${code}</div><ol class="${t?'two':''}">${s.names.map((n,p)=>G.min&&!n?'':`<li class="${t&&p%2?'b':''}">${n?pic(p)+'<span>'+nm(n)+'</span>':'Posto libero'}</li>`).join('')}</ol>${s.to?`<p>${s.game==='white'?'Si nasconde: ':G.toLabel?'Si gioca con ':'Si gioca '}${toText(s).replace(/^partita/,'in partita')}${s.nostre?', con le regole nostre':''}</p>`:s.nostre&&G.casaN?`<p>Con le ${G.casaN.toLowerCase()}</p>`:''}${folkList(s)}`
   +(G.min?`<p>Si gioca da ${G.min} a ${+s.np}. ${here<G.min?`Mancano almeno ${G.min-here}.`:'Potete iniziare, o aspettare gli altri.'}</p><button data-a="go" ${here<G.min?'disabled':''}>Inizia in ${here}</button>`:s.np>2?`${t?'<button class="alt" data-a="swap">Cambia squadre</button>':''}<button data-a="go">${full?'Inizia':'Inizia, il computer completa il tavolo'}</button>`:'');
  const fl=F.querySelector('.folk');if(fl)fl.scrollTop=old;say(full?'Tavolo completo':'In attesa degli altri giocatori')}
-function draw(){const old=snap(),was=drawn;const s=S;if(!s)return;$('over').hidden=$('pick').hidden=true;const G=cur(),F=$('felt'),H=$('hand');$('room').textContent=G.name+(s.nostre&&!G.casaN?', regole nostre':'')+(s.to&&!G.games&&!G.toLabel&&G.kind!=='board'?' a '+s.to:'')+(mode==='net'&&s.phase==='wait'?', stanza '+code:'');$('chatb').hidden=$('chat2').hidden=mode!=='net'||s.phase==='wait';if($('chatb').hidden)$('phr').hidden=true;
+function draw(){const old=snap(),was=drawn;const s=S;if(!s)return;$('over').hidden=$('pick').hidden=true;const G=cur(),F=$('felt'),H=$('hand');$('room').textContent=G.name+(s.nostre&&!G.casaN?', regole nostre':'')+(s.to&&!G.games&&!G.toLabel&&G.kind!=='board'?' a '+s.to:'')+(mode==='net'&&s.phase==='wait'?', stanza '+code:'');duel();$('chatb').hidden=$('chat2').hidden=mode!=='net'||s.phase==='wait';if($('chatb').hidden)$('phr').hidden=true;
  F.className=H.className='';$('game').className=s.phase==='wait'?'wait':G.kind;
  $('grida').hidden=$('acc').hidden=$('best').hidden=$('skip').hidden=$('pile').hidden=true;if(s.phase==='wait'){$('wins').textContent=$('score').textContent='';$('seats').innerHTML=H.innerHTML='';return lobby(s,F)}
  if(mode==='same'){if(G.open){if(!showing)view=s.mano?.on?(s.mano.p+1)%s.np:s.turn}
@@ -800,8 +800,8 @@ function drawGoal(s,G,mine,F,H){const l=showing?s.last:null,hc=l?l.h:s.h,path=l?
 let tally=0,counted='';
 function count(s,ks,T,was,wait){const el=[...$('tots').querySelectorAll('.sd')],put=x=>ks.forEach((k,i)=>{const v=Math.round(was[i]+(s.tot[k]-was[i])*x);el[i].querySelector('b>span').textContent=v;el[i].querySelector('.br i').style.width=Math.max(0,Math.min(100,v/T*100))+'%'});
  if(!wait)return put(1);put(0);let x=0;const step=()=>{x=Math.min(1,x+.06);put(x);if(x<1)tally=setTimeout(step,55);else{Sound.chime(3);el.forEach(e=>e.classList.add('su'))}};tally=setTimeout(step,wait)}
-function cover(t,b,p,k,f){$('ot').textContent=t;$('ob').textContent=b;$('ob').hidden=!b;$('op').textContent=p;$('sums').innerHTML=$('tots').innerHTML=$('rdy').innerHTML='';clearTimeout(tally);$('ok').classList.remove('riv');$('ok').hidden=!k;$('ok').textContent=k||'';$('ok').onclick=f;$('over').hidden=false}
-function finish(){if(mode==='net'&&S.phase==='end'){record(S);showInvites()}if(S.phase==='end')coriandoli(S);const s=S,G=cur(),r=s.tot||s.goals||s.pts,hand=s.phase==='hand',ks=mySides(),w=best(r),
+function cover(t,b,p,k,f){if(S?.phase!=='end')$('od').hidden=true;$('ot').textContent=t;$('ob').textContent=b;$('ob').hidden=!b;$('op').textContent=p;$('sums').innerHTML=$('tots').innerHTML=$('rdy').innerHTML='';clearTimeout(tally);$('ok').classList.remove('riv');$('ok').hidden=!k;$('ok').textContent=k||'';$('ok').onclick=f;$('over').hidden=false}
+function finish(){duel();if(mode==='net'&&S.phase==='end'){record(S);showInvites()}if(S.phase==='end')coriandoli(S);const s=S,G=cur(),r=s.tot||s.goals||s.pts,hand=s.phase==='hand',ks=mySides(),w=best(r),
  net=mode==='net',mineYes=!!s.again?.[seat],yes=net?s.names.filter((_,i)=>s.again?.[i]&&i!==seat&&!s.bots[i]):[],miss=net?s.names.filter((_,i)=>!s.again?.[i]&&i!==seat&&!s.bots[i]):[],rd=!!s.ready?.[seat],can=!net||!s.bots[seat]&&!(hand?rd:mineYes),row=a=>ks.map(k=>a[k]).join(' – '), // una sola persona avvia la mano dopo
  who=k=>team()?members(k).join(', '):s.names[k];
  cover(G.solo?soloTitle(s,G,hand):hand?G.games?(p=>p<0?'Partita pari':team()?'Partita a '+who(p):'Partita a '+s.names[p])(best(s.pts)):'Fine mano':w<0?'Pareggio':team()?(w===side(s,view)&&mode!=='same'?'Avete vinto!':'Vincono '+who(w)):'Vince '+s.names[w],G.solo?'':row(r),G.solo?(hand?'Si gioca '+toText(s)+'.':s.np===2||s.tot?`${s.to>1?'Sfide':'Partite'} vinte: ${s.names.map((n,i)=>n+' '+s.wins[i]).join(', ')}`:'')+(!hand&&net?(yes.length?`\n${yes.join(', ')} ${yes.length>1?'vogliono':'vuole'} la rivincita!`:'')+(mineYes&&miss.length?`\nIn attesa di ${miss.join(', ')}…`:''):''):(s.rest?`Ultima presa: ${s.rest.c.map(label).join(', ')} ${s.rest.c.length>1?'vanno':'va'} a ${team()&&mode!=='same'?sideName(s.rest.k).toLowerCase():who(s.rest.k)}\n`:'')+(s.sum?'':ks.map(who).join(' – ')+'\n')+(hand?G.games?`Vince la sfida chi arriva a ${s.to} vittorie.`:'':`${G.games?'Sfide':'Partite'} vinte: ${row(s.wins)}`)+(hand||!net?'':(yes.length?`\n${yes.join(', ')} ${yes.length>1?'vogliono':'vuole'} la rivincita!`:'')+(mineYes?`\nIn attesa di ${miss.join(', ')}…`:'')),can?(hand?'PRONTO':'RIVINCITA?'):'',()=>hand?net?update(x=>x.phase==='hand'&&!x.ready?.[seat]?setReady(x,seat):null):move(nextHand(S)):net?update(x=>x.phase==='end'&&!x.again?.[seat]?askAgain(x,seat):null):move(rematch(S)));$('ok').classList.add('riv');
@@ -881,7 +881,23 @@ $('exit').onclick=quit;
 // Se un avversario si scollega e il computer finisce per lui, la partita conta lo stesso
 const done=new Set();
 function record(s){const key=code+'-'+(s.endn||s.n);if(s.bots[seat]||!s.ids.some((id,p)=>id&&side(s,p)!==side(s,seat))||done.has(key))return;done.add(key);
- FB.result(key,s.game,GAMES[s.game].won?+GAMES[s.game].won(s,seat):+(best(s.tot||s.goals||s.pts)===side(s,seat)),{scope:s.fatte?.[side(s,seat)]||0,goal:s.goals?.[side(s,seat)]||0,vs:s.names.filter((_,p)=>s.ids[p]&&side(s,p)!==side(s,seat)&&(GAMES[s.game].foe?.(s,seat,p)??true))}).then(ranking).catch(()=>done.delete(key))}
+ const G=GAMES[s.game],vinto=p=>G.won?+!!G.won(s,p):+(best(s.tot||s.goals||s.pts)===side(s,p)),nem=s.ids.map((id,p)=>p).filter(p=>s.ids[p]&&side(s,p)!==side(s,seat)&&(G.foe?.(s,seat,p)??true));
+ FB.result(key,s.game,vinto(seat),{scope:s.fatte?.[side(s,seat)]||0,goal:s.goals?.[side(s,seat)]||0,vs:nem.map(p=>s.names[p]),pl:Object.fromEntries(nem.map(p=>[s.names[p],vinto(p)]))}).then(ranking).catch(()=>done.delete(key))}
+// ---- Testa a testa: vittorie mie e dell'altro, gioco per gioco. Ognuno segna le sue partite: se a uno dei due ne manca una vale il conto dell'altro
+const duello=(a,b,g)=>{const f=(x,y)=>ranked.find(u=>u.name===x)?.st?.vg?.['c_'+y]?.[g]||{w:0,l:0},A=f(a,b),B=f(b,a);return[Math.max(+A.w||0,+B.l||0),Math.max(+A.l||0,+B.w||0)]};
+const contro=(a,b)=>{const l=Object.keys(GAMES).map(g=>[g,...duello(a,b,g)]).filter(x=>x[1]+x[2]).sort((x,y)=>y[1]+y[2]-x[1]-x[2]);
+ return l.length?`<table><tr><th></th><td>Vinte</td><td>Perse</td></tr>${l.map(([g,w,p])=>`<tr><th>${GAMES[g].name}</th><td>${w}</td><td>${p}</td></tr>`).join('')}</table>`:'<p>Gioco per gioco si conta dal 26 dicembre: finite una partita e compare qui.</p>'};
+// L'unica altra persona in partita, se gioca contro di me
+const rivale=s=>{if(mode!=='net'||!s?.ids||s.phase==='wait'||s.bots?.[seat])return-1;const l=s.ids.map((id,p)=>p).filter(p=>s.ids[p]&&p!==seat);return l.length===1&&side(s,l[0])!==side(s,seat)?l[0]:-1};
+const chiesti=new Set();let duelK='';
+function duel(){const s=S,p=rivale(s),D=$('duel'),O=$('od');D.hidden=p<0;O.hidden=p<0||s.phase!=='end';if(p<0){duelK='';return}
+ const n=s.names[p],k=code+n;if(!chiesti.has(k)){chiesti.add(k);ranking()}
+ const [a,b]=duello(myName,n,s.game),K=k+'|'+a+'|'+b,su=duelK.startsWith(k+'|')&&duelK!==K&&duelK.split('|');duelK=K;
+ const h=`${pic(seat)}<em class="${su&&a>su[1]?'su':''}">${a}</em><i>–</i><em class="${su&&b>su[2]?'su':''}">${b}</em>${pic(p)}`;
+ if(D.dataset.h!==h){D.dataset.h=h;D.innerHTML=h}
+ D.setAttribute('aria-label',`${GAMES[s.game].name}, vittorie: tu ${a}, ${n} ${b}. Tocca per tutti i giochi`);
+ const o=`<span>Testa a testa a ${GAMES[s.game].name}</span><div>${h}</div>`;if(O.dataset.h!==o){O.dataset.h=o;O.innerHTML=o}}
+$('duel').onclick=()=>{const p=rivale(S);if(p>=0)sheet(`${pic(p)}<span>Tu contro ${esc(S.names[p])}</span>`,contro(myName,S.names[p]))};
 // Scheda di un giocatore. st: scope, goal, serie e scontri diretti, contati dal 26 dicembre 2026
 let ranked=[];
 function stats(name){const u=ranked.find(x=>x.name===name);if(!u)return;const st=u.st||{},big=(n,t)=>`<div><b>${n}</b><span>${t}</span></div>`,G=Object.entries(u.games||{}).filter(([k])=>GAMES[k]).sort((a,b)=>b[1].p-a[1].p),
@@ -889,10 +905,10 @@ function stats(name){const u=ranked.find(x=>x.name===name);if(!u)return;const st
  sheet(`${avatar(u.avatar||'a0')}<span class="nst" style="--n:${Math.max(6,u.name.length)}">${nm(u.name)}</span>`,`<div class="big3">${big(+u.won,'vinte')}${big(+u.played,'giocate')}${big(u.played?Math.round(u.won/u.played*100)+'%':'–','di vittorie')}</div>
   <div class="big3">${big(+st.cur||0,'vittorie di fila ora')}${big(+st.max||0,'serie più lunga')}${big(+st.scope||0,'scope')}${big(+st.goal||0,'goal')}</div>
   <h3>Gioco per gioco</h3>${G.length?`<table><tr><th></th><td>Vinte</td><td>Giocate</td></tr>${G.map(([k,v])=>`<tr><th>${GAMES[k].name}</th><td>${+v.w}</td><td>${+v.p}</td></tr>`).join('')}</table>`:'<p>Ancora nessuna partita online.</p>'}
-  <h3>Scontri diretti</h3>${vs.length?`<table><tr><th></th><td>Vinte</td><td>Giocate</td></tr>${vs.map(([k,v])=>`<tr><th>contro ${nm(k)}</th><td>${+v.w}</td><td>${+v.p}</td></tr>`).join('')}</table>`:'<p>Qui compaiono i risultati contro ogni avversario.</p>'}
-  <p class="nota">Contano le partite online contro altre persone. Nei giochi a squadre le scope sono quelle della squadra. Scope, goal, serie e scontri diretti si contano da questo aggiornamento in poi.</p>`)}
+  <h3>Scontri diretti</h3>${vs.length?vs.map(([k,v])=>`<details class="vsd"><summary>${avatar(ranked.find(x=>x.name===k)?.avatar||'a0')}<b>${nm(k)}</b><span>${+v.w} vinte su ${+v.p}</span></summary>${contro(u.name,k)}</details>`).join(''):'<p>Qui compaiono i risultati contro ogni avversario.</p>'}
+  <p class="nota">Contano le partite online contro altre persone. Nei giochi a squadre le scope sono quelle della squadra. Tocca un avversario per vedere vinte e perse in ogni gioco; se in partite con più persone vince un terzo, tra voi due non cambia niente.</p>`)}
 $('rank').onclick=e=>{const b=e.target.closest('button');if(b)stats(b.dataset.u)};$('mystats').onclick=()=>stats(myName);
-async function ranking(){try{const r=ranked=(await FB.ranking()).sort((a,b)=>b.won-a.won||a.played-b.played||a.name.localeCompare(b.name));
+async function ranking(){try{const r=ranked=(await FB.ranking()).sort((a,b)=>b.won-a.won||a.played-b.played||a.name.localeCompare(b.name));if(S&&!$('game').hidden)duel();
  const top=r[0]?.won||0,kings=r.filter(u=>top&&u.won===top);let pos=0;
  $('throne').innerHTML=`<svg viewBox="0 0 100 62" aria-hidden="true"><path d="M8 54L2 14l24 16L50 3l24 27 24-16-6 40z" fill="#c5281f" stroke="#2a0c10" stroke-width="3" stroke-linejoin="round"/><path d="M8 48h84v11H8z" fill="#23528f" stroke="#2a0c10" stroke-width="3"/><g fill="#fbf0d6" stroke="#2a0c10" stroke-width="2"><circle cx="50" cy="35" r="6"/><circle cx="27" cy="39" r="4"/><circle cx="73" cy="39" r="4"/></g></svg>`
   +(kings.length?`<div class="tr">${kings.map(u=>`<div style="--f:${(93/((kings.length<3?sum(kings.map(x=>x.name.length)):2*Math.max(...kings.map(x=>x.name.length)))*.7+(kings.length>1?1:0))).toFixed(2)}cqw">${avatar(u.avatar||'a0')}<b>${nm(u.name)}</b></div>`).join('')}</div><span>${top===1?'1 vittoria':+top+' vittorie'}</span>`:'<b>Trono vuoto</b><span>Il primo che vince se lo prende</span>');
@@ -931,7 +947,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-26-29';let newest='';
+const VERSION='2026-12-26-30';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -1002,5 +1018,5 @@ $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-26-29"></script>
+<script type="module" src="online.js?v=2026-12-26-30"></script>
 </body></html>
