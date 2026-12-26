@@ -209,3 +209,5 @@
 @container (max-height:470px){.pal8 button{height:36px;font-size:20px}.cod8{gap:6px}}
 @container (min-aspect-ratio:1/1) and (max-height:520px){.pal8{gap:6px}.pal8 button{height:40px}}
 .tav8{align-content:safe center}.pal8{justify-content:stretch!important}
+/* Saltacavallo: re e cavallo al centro dello schermo */
+#goal.fig .cc>div{margin:0 auto;width:min(36vw,25vh)}
