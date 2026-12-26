@@ -530,12 +530,12 @@ GAMES.corsa=board({name:'Corsa dei cavalli',cat:'carte',np:[2,3,4,5,6,7,8],META,
   this.corri(s);s.passo='corsa';s.prima=s.pts;s.esito=s.bet.map(([c,f])=>c===s.vince?f*3:-f);s.pts=s.pts.map((x,i)=>x+s.esito[i]);s.fs={n:s.n,k:'arrivo',v:SUITS[s.vince],q:s.vince};if(s.giro>=s.to){winOne(s,s.pts);s.fs.fin=1}return s},
  durata:s=>s.corsa?1100+s.corsa.length*PASSO:0,ritardo(s){return this.durata(s)+500},pausa:()=>1100,cpu:()=>({cav:rnd(4),f:pickOne([50,100,100,200])})});
 
-// ---- Indovina il codice: ognuno nasconde 4 colori e cerca quelli dell'altro
-const COL6=6,LUN=4,TUTTI6=Array.from({length:COL6**LUN},(_,i)=>[i%6,(i/6|0)%6,(i/36|0)%6,i/216|0]),
+// ---- Indovina il codice: ognuno nasconde 4 cifre da 0 a 9 e cerca quelle dell'altro
+const COL6=10,LUN=4,TUTTI6=Array.from({length:COL6**LUN},(_,i)=>[i%10,(i/10|0)%10,(i/100|0)%10,i/1000|0]),
  giudica=(c,g)=>{let n=0,b=0;const a=[],d=[];c.forEach((x,i)=>x===g[i]?n++:(a.push(x),d.push(g[i])));for(const x of a){const i=d.indexOf(x);if(i>=0){b++;d.splice(i,1)}}return[n,b]},
- // Un segno per colore: 2 posto giusto, 1 c'e' ma altrove, 0 niente. La somma torna sempre con giudica
+ // Un segno per cifra: 2 posto giusto, 1 c'e' ma altrove, 0 niente. La somma torna sempre con giudica
  segni=(c,g)=>{const m=g.map((x,i)=>x===c[i]?2:0),d=c.filter((x,i)=>x!==g[i]);g.forEach((x,i)=>{if(m[i])return;const j=d.indexOf(x);if(j>=0){m[i]=1;d.splice(j,1)}});return m};
-GAMES.codice=board({name:'Indovina il codice',cat:'tavolo',np:[2],games:true,to:()=>[1,3],MAX:9,giudica,segni,casaN:'Modo facile',casaSi:true,casa:'Vedi quali colori sono giusti, non solo quanti.',info:'Ognuno nasconde una fila di 4 colori. A turno provate a indovinare quella dell\'altro, con gli indizi.',
+GAMES.codice=board({name:'Indovina il codice',cat:'tavolo',np:[2],games:true,to:()=>[1,3],MAX:9,giudica,segni,casaN:'Modo facile',casaSi:true,casa:'Vedi quali numeri sono giusti, non solo quanti.',info:'Ognuno nasconde una fila di 4 numeri da 0 a 9. A turno provate a indovinare quella dell\'altro, con gli indizi.',
  start(o){const{z,...s}=base('codice',o);return Object.assign(s,{tot:o.tot||z(),nostre:!!o.nostre,cod:[null,null],ten:[[],[]],passo:'scegli',ev:null,fs:null})},
  who:s=>s.phase!=='play'?[]:s.passo==='scegli'?[0,1].filter(p=>!s.cod[p]):[s.turn],vale:g=>Array.isArray(g)&&g.length===LUN&&g.every(x=>x>=0&&x<COL6&&x%1===0),
  play(s0,p,a){if(a?.facile){if(s0.phase!=='play'||s0.nostre||!s0.bots[1-p]||!this.who(s0).includes(p))return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;s.ev=null;s.nostre=true;return s}if(s0.phase!=='play'||!a||!this.vale(a.g)||!this.who(s0).includes(p))return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
@@ -544,7 +544,7 @@ GAMES.codice=board({name:'Indovina il codice',cat:'tavolo',np:[2],games:true,to:
   // Chi comincia ha un tentativo in piu': l'altro puo' sempre pareggiare i turni
   if(p!==s.first){const ok=[0,1].map(q=>s.ten[q].at(-1)?.[1]===LUN);if(ok[0]||ok[1]){const w=ok[0]&&ok[1]?-1:+ok[1];closeGame(s,w);s.last=null;s.fs={n:s.n,k:w<0?'codpari':'codice',p:w<0?null:w,v:'L\'hanno trovato tutti e due',fin:1}}else if(s.ten[p].length>=this.MAX){closeGame(s,-1);s.last=null;s.fs={n:s.n,k:'codpari',v:'Tentativi finiti',fin:1}}}return s},
  ritardo:()=>1500,pausa:()=>1700,
- cpu(s,p){if(s.passo==='scegli')return{g:pickOne(TUTTI6)};const l=TUTTI6.filter(c=>s.ten[p].every(([g,n,b])=>{if(s.nostre)return segni(c,g).join()===segni(s.cod[1-p],g).join();const r=giudica(c,g);return r[0]===n&&r[1]===b}));return{g:s.ten[p].length&&s.ten[p].length<4&&!rnd(s.nostre?2:3)?pickOne(TUTTI6):pickOne(l)}}});
+ cpu(s,p){if(s.passo==='scegli')return{g:pickOne(TUTTI6)};const ma=s.nostre&&s.ten[p].map(([g])=>segni(s.cod[1-p],g)),l=TUTTI6.filter(c=>s.ten[p].every(([g,n,b],i)=>{if(s.nostre){const m=segni(c,g);return m.every((x,j)=>x===ma[i][j])}const r=giudica(c,g);return r[0]===n&&r[1]===b}));return{g:s.ten[p].length&&s.ten[p].length<4&&!rnd(s.nostre?2:3)?pickOne(TUTTI6):pickOne(l)}}});
 }
 
 // ---- 13 indizi: ognuno vede il caso degli altri ma non il suo. Carta = tipo*10+colore (0 persona, 1 luogo, 2 arma)
