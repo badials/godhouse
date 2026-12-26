@@ -474,3 +474,73 @@ GAMES.ruba=board({name:'Rubamazzo',cat:'carte',hand:true,np:[2,3,4],games:true,t
  ritardo:s=>s.fs?.fin?1300:750,pausa:()=>1400,
  cpu(s,p){let b=null;for(const c of s.hands[p]){const l=this.scelte(s,p,c);if(!l.length){const v=s.table.length&&s.table.some(x=>val(x)+val(c)<11)?-1:0;const m=-3+v-(s.hands[p].filter(x=>val(x)===val(c)).length>1?-1:0)+Math.random();if(!b||m>b[0])b=[m,{c}];continue}l.forEach((x,i)=>{const v=(x.r!=null?s.mazzi[x.r].length*1.6+2:x.t.length+1)+Math.random()*.8;if(!b||v>b[0])b=[v,{c,i}]})}return b[1]}});
 }
+
+// ---- Scopone scientifico: la scopa di sempre, ma 10 carte a testa subito e tavolo vuoto. Punti classici
+GAMES.scopone=scopa('scopone',{name:'Scopone scientifico',np:[4],target:21,to:()=>[21,11],ace:false,info:'La scopa dei maestri: a coppie, 10 carte a testa subito e tavolo vuoto. Conta ricordarsi quello che è uscito.',
+ start(o){const{z,...s}=base('scopone',o),d=shuffle();return Object.assign(s,{tot:o.tot||z(),fatte:o.fatte||z(),table:[],deck:[],hands:fill(4,()=>d.splice(0,10)),caps:[[],[]],sc:z(),took:null,decl:[]})}});
+
+// ---- Briscola chiamata, in 5. Asta al ribasso: chi arriva piu' in basso sceglie il seme, e chi ha quella carta e' il socio segreto
+{
+const RV=[1,3,10,9,8,7,6,5,4,2],NV=['Asso','Tre','Re','Cavallo','Fante','Sette','Sei','Cinque','Quattro','Due'],OLTRE=[65,70,80,90,100],pt=c=>GAMES.briscola.pts(c),rk=c=>GAMES.briscola.rank(c),
+ forte=c=>[4,.9,3.2,1,1,1,1,1.6,1.9,2.3][c%10];
+GAMES.chiamata=board({name:'Briscola chiamata',cat:'carte',hand:true,np:[5],to:()=>[5,10,3],toTitle:'Quante mani?',toLabel:k=>k+' mani',info:'In 5: si fa l\'asta, chi vince chiama una carta e chi ce l\'ha è il suo socio. Ma nessuno sa chi è, finché non la gioca.',NV,OLTRE,
+ livello:l=>l<9?NV[l]:l===9?'Due':'Due a '+OLTRE[l-10],meta:l=>l>9?OLTRE[l-10]:61,
+ start(o){const{z,...s}=base('chiamata',o);return this.dai(Object.assign(s,{pts:z(),giro:0,fs:null,ev:null}),s.first)},
+ dai(s,a){const d=mix([...Array(40).keys()]);s.apre=a;s.turn=a;s.hands=fill(5,()=>d.splice(0,8));s.passo='asta';s.off=null;s.passa=Array(5).fill(false);s.dette=Array(5).fill(null);s.seme=null;s.chiama=null;s.socio=null;s.noto=false;s.tav=[];s.ult=null;s.prese=Array(5).fill(0);s.carte=Array(5).fill(0);s.esito=null;return s},
+ who:s=>s.phase==='play'&&s.passo!=='conta'?[s.turn]:[],carta:s=>s.seme==null?null:s.seme*10+RV[Math.min(9,s.off.l)]-1,
+ vince(tav,b){return tav.reduce((m,x)=>{const a=suit(x.c)===b,o=suit(m.c)===b;return a&&!o||suit(x.c)===suit(m.c)&&rk(x.c)>rk(m.c)?x:m})},
+ prossimo(s,p){for(let i=1;i<6;i++){const q=(p+i)%5;if(!s.passa[q])return q}return p},
+ play(s0,p,a){if(s0.phase!=='play'||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+  if(s.passo==='conta'){if(a.via!==s.giro)return null;if(s.giro>=s.to){winOne(s,s.pts);return s}return this.dai(s,(s.apre+1)%5)}
+  if(s.turn!==p)return null;
+  if(s.passo==='asta'){if(a.off!=null){const l=a.off;if(!(l>=0&&l<10+OLTRE.length)||l%1||s.off&&l<=s.off.l)return null;s.off={p,l};s.dette[p]=l;s.ev={p,t:'offre',l}}else if(a.passo){s.passa[p]=true;s.ev={p,t:'passa'}}else return null;
+   const vivi=s.passa.filter(x=>!x).length;if(!vivi){this.dai(s,(s.apre+1)%5);s.ev={t:'rifai'};return s}
+   if(vivi===1&&s.off){s.passo='seme';s.turn=s.chiama=s.off.p}else s.turn=this.prossimo(s,p);return s}
+  if(s.passo==='seme'){if(!(a.seme>=0&&a.seme<4))return null;s.seme=a.seme;s.giro++;const c=this.carta(s);s.socio=s.hands.findIndex(h=>h.includes(c));s.passo='gioca';s.turn=s.apre;s.fs={n:s.n,k:'chiamata',p,v:NV[Math.min(9,s.off.l)]+' di '+SUITS[s.seme]};s.ev={p,t:'seme'};return s}
+  const c=a.c;if(!s.hands[p].includes(c))return null;s.hands[p]=s.hands[p].filter(x=>x!==c);s.tav.push({p,c});s.ult=null;s.ev={p,t:'gioca',c};
+  if(c===this.carta(s)&&!s.noto){s.noto=true;s.fs={n:s.n,k:p===s.chiama?'dasolo':'socio',p}}
+  if(s.tav.length<5){s.turn=(p+1)%5;return s}
+  const w=this.vince(s.tav,s.seme).p,v=s.tav.reduce((t,x)=>t+pt(x.c),0);s.prese[w]+=v;s.carte[w]+=5;s.ult={t:s.tav,w,v};s.tav=[];s.turn=w;
+  if(!s.hands[w].length){const solo=s.socio===s.chiama,mie=s.prese[s.chiama]+(solo?0:s.prese[s.socio]),ok=mie>=this.meta(s.off.l),k=ok?1:-1;s.esito={mie,ok,d:s.names.map((_,q)=>q===s.chiama?k*(solo?4:2):q===s.socio?k:-k)};s.pts=s.pts.map((x,q)=>x+s.esito.d[q]);s.passo='conta';s.noto=true;s.fs={n:s.n,k:ok?'chiavinta':'chiapersa',p:s.chiama,v:mie}}
+  return s},
+ ritardo:s=>s.fs?.k==='chiavinta'||s.fs?.k==='chiapersa'?2300:s.fs?.k==='chiamata'?0:700,pausa:s=>s.ult?2500:s.passo==='gioca'?1300:1500,
+ cpu(s,p){const h=s.hands[p];
+  if(s.passo==='asta'||s.passo==='seme'){const val4=[0,1,2,3].map(q=>h.filter(c=>suit(c)===q).reduce((t,c)=>t+forte(c),0)+h.filter(c=>suit(c)!==q&&pt(c)>9).length*.7),ha=(q,l)=>h.includes(q*10+RV[Math.min(9,l)]-1);
+   if(s.passo==='seme')return{seme:val4.map((v,q)=>[v-(ha(q,s.off.l)?50:0),q]).sort((a,b)=>b[0]-a[0])[0][1]};
+   const l=s.off?s.off.l+1:0;if(l>9)return{passo:1};return val4.some((v,q)=>v>=5.1+l*.27+(rnd(3)-1)*.4&&!ha(q,l))?{off:l}:{passo:1}}
+  // Chi sa di essere socio aiuta chi chiama; gli altri lo scoprono solo quando la carta e' uscita
+  const b=s.seme,amico=q=>p===s.chiama?s.noto&&q===s.socio:p===s.socio?q===s.chiama:s.noto?q!==s.chiama&&q!==s.socio:q!==s.chiama,costo=c=>pt(c)*2+(suit(c)===b?9:0)+rk(c)*.1,basse=[...h].sort((x,y)=>costo(x)-costo(y));
+  if(!s.tav.length)return{c:basse[0]};const m=this.vince(s.tav,b),pot=s.tav.reduce((t,x)=>t+pt(x.c),0),ultimo=s.tav.length===4,prende=c=>this.vince([...s.tav,{p,c}],b).p===p;
+  if(amico(m.p)&&(ultimo||s.tav.length>2&&suit(m.c)===b)){const l=h.filter(c=>suit(c)!==b).sort((x,y)=>pt(y)-pt(x));if(l.length)return{c:l[0]}}
+  const vin=h.filter(prende).sort((x,y)=>costo(x)-costo(y));if(vin.length&&!amico(m.p)){const lisce=vin.filter(c=>suit(c)!==b);if(ultimo&&lisce.length)return{c:lisce.sort((x,y)=>pt(y)-pt(x))[0]};if(pot>=8||pot>=4&&costo(vin[0])<12)return{c:vin[0]}}
+  return{c:basse[0]}}});
+
+// ---- Corsa dei cavalli. La corsa si decide tutta insieme in s.corsa e poi si guarda: ogni passo e' una carta girata
+const META=7,PASSO=620;
+GAMES.corsa=board({name:'Corsa dei cavalli',cat:'carte',np:[2,3,4,5,6,7,8],META,PASSO,PUNTATE:[50,100,200],to:()=>[5,3,10],toTitle:'Quante corse?',toLabel:k=>k+' corse',info:'Punta sul tuo cavallo e tifa: ogni carta girata fa correre il seme uscito. Occhio alle tappe, che rimandano indietro.',
+ start(o){const{z,...s}=base('corsa',o);return this.nuova(Object.assign(s,{pts:z().map(()=>1000),giro:0,fs:null}))},
+ nuova(s){s.giro++;s.passo='punta';s.bet=Array(s.np).fill(null);s.corsa=null;s.tappe=null;s.esito=null;return s},
+ who:s=>s.phase==='play'&&s.passo==='punta'?s.names.map((_,i)=>i).filter(i=>!s.bet[i]):[],
+ // Posizioni dopo i primi k passi
+ dove(s,k){const q=[0,0,0,0];for(const x of s.corsa.slice(0,k))q[x.s]=Math.max(0,q[x.s]+(x.t==null?1:-1));return q},
+ corri(s){for(;;){const d=mix([...Array(40).keys()].filter(c=>val(c)!==9)),T=d.splice(0,META-1),l=[],q=[0,0,0,0];let t=0,w=-1;while(d.length){const c=d.pop();q[suit(c)]++;l.push({c,s:suit(c)});if(q[suit(c)]>=META){w=suit(c);break}while(t<META-1&&q.every(x=>x>t)){const x=T[t];l.push({c:x,s:suit(x),t});q[suit(x)]=Math.max(0,q[suit(x)]-1);t++}}if(w<0)continue;s.corsa=l;s.tappe=T;s.vince=w;return}},
+ play(s0,p,a){if(s0.phase!=='play'||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+  if(s.passo==='corsa')return a.via===s.giro?this.nuova(s):null;
+  if(s.bet[p]||!(a.cav>=0&&a.cav<4)||a.cav%1||!this.PUNTATE.includes(a.f))return null;s.bet[p]=[a.cav,a.f];if(!s.bet.every(Boolean))return s;
+  this.corri(s);s.passo='corsa';s.prima=s.pts;s.esito=s.bet.map(([c,f])=>c===s.vince?f*3:-f);s.pts=s.pts.map((x,i)=>x+s.esito[i]);s.fs={n:s.n,k:'arrivo',v:SUITS[s.vince],q:s.vince};if(s.giro>=s.to){winOne(s,s.pts);s.fs.fin=1}return s},
+ durata:s=>s.corsa?1100+s.corsa.length*PASSO:0,ritardo(s){return this.durata(s)+500},pausa:()=>1100,cpu:()=>({cav:rnd(4),f:pickOne([50,100,100,200])})});
+
+// ---- Indovina il codice: ognuno nasconde 4 colori e cerca quelli dell'altro
+const COL6=6,LUN=4,TUTTI6=Array.from({length:COL6**LUN},(_,i)=>[i%6,(i/6|0)%6,(i/36|0)%6,i/216|0]),
+ giudica=(c,g)=>{let n=0,b=0;const a=[],d=[];c.forEach((x,i)=>x===g[i]?n++:(a.push(x),d.push(g[i])));for(const x of a){const i=d.indexOf(x);if(i>=0){b++;d.splice(i,1)}}return[n,b]};
+GAMES.codice=board({name:'Indovina il codice',cat:'tavolo',np:[2],games:true,to:()=>[1,3],MAX:9,giudica,info:'Ognuno nasconde una fila di 4 colori. A turno provate a indovinare quella dell\'altro, con gli indizi.',
+ start(o){const{z,...s}=base('codice',o);return Object.assign(s,{tot:o.tot||z(),cod:[null,null],ten:[[],[]],passo:'scegli',ev:null,fs:null})},
+ who:s=>s.phase!=='play'?[]:s.passo==='scegli'?[0,1].filter(p=>!s.cod[p]):[s.turn],vale:g=>Array.isArray(g)&&g.length===LUN&&g.every(x=>x>=0&&x<COL6&&x%1===0),
+ play(s0,p,a){if(s0.phase!=='play'||!a||!this.vale(a.g)||!this.who(s0).includes(p))return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+  if(s.passo==='scegli'){s.cod[p]=a.g;if(s.cod.every(Boolean)){s.passo='gioca';s.turn=s.first}return s}
+  const[n,b]=giudica(s.cod[1-p],a.g);s.ten[p].push([a.g,n,b]);s.ev={p,n,b};s.turn=1-p;
+  // Chi comincia ha un tentativo in piu': l'altro puo' sempre pareggiare i turni
+  if(p!==s.first){const ok=[0,1].map(q=>s.ten[q].at(-1)?.[1]===LUN);if(ok[0]||ok[1]){const w=ok[0]&&ok[1]?-1:+ok[1];closeGame(s,w);s.last=null;s.fs={n:s.n,k:w<0?'codpari':'codice',p:w<0?null:w,v:'L\'hanno trovato tutti e due',fin:1}}else if(s.ten[p].length>=this.MAX){closeGame(s,-1);s.last=null;s.fs={n:s.n,k:'codpari',v:'Tentativi finiti',fin:1}}}return s},
+ ritardo:()=>1500,pausa:()=>1700,
+ cpu(s,p){if(s.passo==='scegli')return{g:pickOne(TUTTI6)};const l=TUTTI6.filter(c=>s.ten[p].every(([g,n,b])=>{const r=giudica(c,g);return r[0]===n&&r[1]===b}));return{g:s.ten[p].length&&s.ten[p].length<4&&!rnd(3)?pickOne(TUTTI6):pickOne(l)}}});
+}

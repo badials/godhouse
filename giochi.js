@@ -181,7 +181,7 @@ GAMES.salta=board({name:'Saltacavallo',cat:'carte',np:[2,3,4,5,6,7,8,9,10],to:()
 // miss: chi ha sbagliato e non e' ancora stato beccato. fx: scritta a tutto schermo
 // mano: chi ha sbagliato ha la mano sul tavolo; by = schiaffi dati da ciascuno (totale, cosi' un invio ripetuto non conta doppio), on = si puo' ancora colpire
 // sfida: chi pareggia per la carta piu' alta decide chi comincia con sasso (0), carta (1), forbice (2)
-GAMES.scalda=board({who:s=>s.phase!=='play'?[]:s.sfida?s.sfida.chi.filter(p=>s.sfida.g[p]==null):s.mano?.on?s.names.map((_,i)=>i).filter(i=>i!==s.mano.p):[s.turn],name:'Scaldamà',cat:'carte',np:[2,3,4,5,6],open:true,games:true,to:()=>[1,3,5],info:'Ognuno ha il suo mazzetto coperto: attacca le tue carte agli altri, numero sopra o sotto, e finiscile per primo. Chi sbaglia si scalda la mano.',
+GAMES.scalda=board({who:s=>s.phase!=='play'?[]:s.sfida?(r=>{const u=r.filter(p=>!s.bots[p]);return u.length?u:r})(s.sfida.chi.filter(p=>s.sfida.g[p]==null)):s.mano?.on?s.names.map((_,i)=>i).filter(i=>i!==s.mano.p):[s.turn],name:'Scaldamà',cat:'carte',np:[2,3,4,5,6],open:true,games:true,to:()=>[1,3,5],info:'Ognuno ha il suo mazzetto coperto: attacca le tue carte agli altri, numero sopra o sotto, e finiscile per primo. Chi sbaglia si scalda la mano.',
  start(o){const{z,...s}=base('scalda',o),d=shuffle(),deck=fill(o.np,()=>[]);let p=s.first;while(d.length){deck[p].push(d.pop());p=(p+1)%o.np}
   // Una carta scoperta a testa: comincia la piu' alta
   const up=deck.map(x=>[x.pop()]),m=Math.max(...up.map(x=>val(x[0]))),chi=up.map((_,i)=>i).filter(i=>val(up[i][0])===m);
@@ -208,7 +208,8 @@ GAMES.scalda=board({who:s=>s.phase!=='play'?[]:s.sfida?s.sfida.chi.filter(p=>s.s
   if(a.to==='c'){if(!this.center(s,src))return null;s.mid[suit(src)]++}else{if(!(a.to>=0&&a.to<s.np)||!this.fits(s,src,a.to))return null;if(sp[0]==='c')s.miss=p}
   if(a.from)s.up[p].pop();else s.h=null;if(a.to!=='c')s.up[a.to].push(src);s.ev={p,t:'attacca',c:src,q:a.to};
   if(!s.deck[p].length&&!s.up[p].length)closeGame(s,p);return s},
- cpu(s,p){if(s.sfida)return{m:rnd(3)};if(s.mano?.on)return s.mano.by[p]>23?{basta:1}:{botte:s.mano.by[p]+1+rnd(2)};
+ cpu(s,p){if(s.sfida){const l=Object.values(s.sfida.g);return{m:s.sfida.chi.length===2&&l.length===1?(l[0]+1+rnd(2))%3:rnd(3)}} // in due il computer non fa mai pari: meta' delle volte vince, meta' perde
+  if(s.mano?.on)return s.mano.by[p]>23?{basta:1}:{botte:s.mano.by[p]+1+rnd(2)};
   if(s.miss!==null&&s.miss!==p&&s.h===null&&rnd(2))return{grab:1};
   if(s.h===null){const u=s.up[p].at(-1);if(u!=null){const l=this.spots(s,p,u);if(l.length)return{from:1,to:l.reduce((b,q)=>q==='c'?q:s.deck[q].length+s.up[q].length<s.deck[b].length+s.up[b].length?q:b)}}return{flip:1}}
   const l=this.spots(s,p,s.h);if(!l.length||rnd(16)===0)return{to:p};return{to:l.reduce((b,q)=>q==='c'?q:s.deck[q].length+s.up[q].length<s.deck[b].length+s.up[b].length?q:b)}}});

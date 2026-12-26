@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-17"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-18"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -462,8 +462,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-26-17"></script>
-<script src="viste.js?v=2026-12-26-17"></script><script src="scala.js?v=2026-12-26-17"></script><script src="scala-viste.js?v=2026-12-26-17"></script><script src="tavolo.js?v=2026-12-26-17"></script><script src="tavolo-viste.js?v=2026-12-26-17"></script><script src="sium.js?v=2026-12-26-17"></script>
+<script src="giochi.js?v=2026-12-26-18"></script>
+<script src="viste.js?v=2026-12-26-18"></script><script src="scala.js?v=2026-12-26-18"></script><script src="scala-viste.js?v=2026-12-26-18"></script><script src="tavolo.js?v=2026-12-26-18"></script><script src="tavolo-viste.js?v=2026-12-26-18"></script><script src="sium.js?v=2026-12-26-18"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -546,7 +546,7 @@ $('casa').onclick=e=>{if(!e.target.closest('button'))return;store.set('casa-'+ga
 function pickGame(g,k=np){game=g;cat=catOf(g);const G=GAMES[g];np=G.np.includes(k)?k:G.np[0];store.set('game',g);store.set('np',np);
  $('nums').innerHTML=G.np.map(k=>`<button data-k="${k}" aria-pressed="${k===np}">${k>3&&!G.solo?k+' a squadre':k}</button>`).join('');$('info').textContent=G.info;$('casa').hidden=!G.casa;casa=!!G.casa&&(store.get('casa-'+g)??!!G.casaSi)===true;$('casa').firstChild.textContent=G.casaN||'Regole nostre';$('casa').firstChild.setAttribute('aria-pressed',casa);$('casa').lastChild.textContent=G.casa||'';pickTo(+store.get('to-'+g+np));showCat()}
 // Icone dei giochi, fatte con i pezzi veri
-const F_=c=>VIEWS.pezzi.fcard(c,false),ICO={scala40:()=>F_(12),ramino:()=>F_(18),burraco:()=>F_(40),pinnacola:()=>F_(104),machiavelli:()=>VIEWS.pezzi.ventaglio,poker:()=>F_(39),blackjack:()=>F_(49),nero:()=>card(30),sette:()=>card(9),ruba:()=>card(29),briscola:()=>card(20),tressette:()=>card(12),scopa:()=>card(6),bazziga:()=>card(10),goal:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff6e2" stroke="#26130c" stroke-width="3"/><path d="M30 19l10.500 7.600-4 12.300h-13l-4-12.300z" fill="#26130c"/><path d="M30 19V5M40.500 26.600 54 22M36.500 38.900 45 50M23.500 38.900 15 50M19.500 26.600 6 22" stroke="#26130c" stroke-width="3" fill="none"/></svg>',salta:()=>card(28),scalda:()=>VIEWS.pezzi.manoSvg(45),ultima:()=>VIEWS.pezzi.ucard(104),
+const F_=c=>VIEWS.pezzi.fcard(c,false),ICO={scala40:()=>F_(12),ramino:()=>F_(18),burraco:()=>F_(40),pinnacola:()=>F_(104),machiavelli:()=>VIEWS.pezzi.ventaglio,poker:()=>F_(39),blackjack:()=>F_(49),nero:()=>card(30),sette:()=>card(9),ruba:()=>card(29),scopone:()=>card(16),chiamata:()=>card(30),corsa:()=>card(8),briscola:()=>card(20),tressette:()=>card(12),scopa:()=>card(6),bazziga:()=>card(10),goal:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff6e2" stroke="#26130c" stroke-width="3"/><path d="M30 19l10.500 7.600-4 12.300h-13l-4-12.300z" fill="#26130c"/><path d="M30 19V5M40.500 26.600 54 22M36.500 38.900 45 50M23.500 38.900 15 50M19.500 26.600 6 22" stroke="#26130c" stroke-width="3" fill="none"/></svg>',salta:()=>card(28),scalda:()=>VIEWS.pezzi.manoSvg(45),ultima:()=>VIEWS.pezzi.ucard(104),
  ...VIEWS.icone,tris:()=>VIEWS.pezzi.tris,quattro:()=>VIEWS.pezzi.token(0),navale:()=>VIEWS.pezzi.disegno(1),dadi:()=>VIEWS.pezzi.die(5),
  lupi:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#14203f" stroke="#26130c" stroke-width="3"/><circle cx="40" cy="20" r="11" fill="#f7e6a8"/><path d="M12 52c2-12 6-17 8-22l-3-12 10 7 7-1 9 5 8 1-2 5-10 3c1 6 4 10 5 14z" fill="#8d97a3" stroke="#26130c" stroke-width="2.500" stroke-linejoin="round"/><circle cx="33" cy="29" r="1.800" fill="#c5281f"/></svg>',
  white:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#23528f" stroke="#26130c" stroke-width="3"/><path d="M19 13h22v18H19z" fill="#fff6e2" stroke="#26130c" stroke-width="2.500"/><path d="M19 25h22v5H19z" fill="#c5281f"/><path d="M11 31h38v5H11z" fill="#fff6e2" stroke="#26130c" stroke-width="2.500"/><text x="30" y="53" font-size="17" font-weight="800" text-anchor="middle" fill="#f7c53f">?</text></svg>',
@@ -679,7 +679,7 @@ function draw(){const old=snap(),was=drawn;const s=S;if(!s)return;$('over').hidd
   u=!s.tot?'carte prese':s.game==='briscola'?'vittorie':G.games?`vittorie, ${s.took[k]} carte prese`:over?'punti':s.sc?`Mano: ${add} ${add===1?'scopa':'scope'}`:add?`Mano: ${add} di accusi`:'Punti totali';
   return`<span class="sd${s.phase==='play'&&side(s,s.turn)===k?' tn':''}"><span class="n">${nm(sideName(k))}</span>${s.np>2&&k!==near?`<span class="pl sm" data-pile="${k}" title="Carte prese">${pile(k)}</span>`:'<span></span>'}<b>${v}${s.tot?`<small>/${+T}</small>`:''}</b>${s.tot?`<i class="br"><i style="width:${Math.max(0,Math.min(100,v/T*100))}%"></i></i>`:''}<small class="u">${u}</small></span>`};
  $('score').innerHTML=G.open?`<div class="sb"><b class="${who===view?'on':''}"><span>${nm(s.names[view])}</span>${pic(view)}</b><i><span>${s.goals[view]}</span><span>-</span><span>${s.goals[1-view]}</span></i><b class="${who===view?'':'on'}">${pic(1-view)}<span>${nm(s.names[1-view])}</span></b></div>`
-  :ks.map(tile).join('')+(s.sc?`<span class="pl" id="deck" title="Mazzo">${s.deck.length?back:'<u></u>'}<i>${s.deck.length}</i></span>`:'');
+  :ks.map(tile).join('')+(s.sc&&s.game!=='scopone'?`<span class="pl" id="deck" title="Mazzo">${s.deck.length?back:'<u></u>'}<i>${s.deck.length}</i></span>`:'');
  ({trick:drawTrick,scopa:drawScopa,goal:drawGoal})[G.kind](s,G,mine,F,H);$('acc').hidden=!(mine&&G.canAccuse?.(s,view));{const B=$('best');B.hidden=!(G.canAsk&&s.np===4&&s.phase==='play');if(!B.hidden){B.disabled=showing||talking||busy||s.bots[view]||!G.canAsk(s,view);B.classList.toggle('chiesta',s.ask?.p===view)}}$('skip').hidden=!(mine&&G.skip&&s.h!=null);fit();place();moveCards(old,was,s,G);
  if(!showing&&(s.phase==='end'||s.phase==='hand'))finish();
  clearTimeout(cput);if(!showing&&!talking&&!busy&&s.phase==='play'&&s.bots[s.turn])bot(s,G);watchIdle(s)}
@@ -729,7 +729,7 @@ function watchIdle(s){clearTimeout(idle);const T=$('takeover');T.hidden=true;if(
 function bot(s,G){const rank=mode==='net'?s.bots.slice(0,seat).filter(b=>!b).length:0;
  cput=setTimeout(()=>{if(S===s)move(G.claims?.(s,s.turn).length?G.accuse(s,s.turn):G.play(s,s.turn,...[].concat(G.cpu(s,s.turn))))},(G.kind==='goal'?1000:800)+rank*4000)}
 const turnMsg=(s,mine,t='Tocca a te')=>s.phase!=='play'?'':mine?t:busy?'Invio…':'Tocca a '+s.names[s.turn];
-function handCards(s,G,mine,H){const top=mine?G.best?.(s,view):null,ok=mine?G.legal(s,view):[],h=s.game==='tressette'?[...s.hands[view]].sort((a,b)=>suit(a)-suit(b)||G.rank(b)-G.rank(a)):s.hands[view];
+function handCards(s,G,mine,H){const top=mine?G.best?.(s,view):null,ok=mine?G.legal(s,view):[],h=s.game==='scopone'?[...s.hands[view]].sort((a,b)=>val(a)-val(b)||a-b):s.game==='tressette'?[...s.hands[view]].sort((a,b)=>suit(a)-suit(b)||G.rank(b)-G.rank(a)):s.hands[view];
  H.innerHTML=h.map(c=>`<button data-c="${c}" class="${c===top?'top':''}" aria-label="Gioca ${label(c)}" ${ok.includes(c)?'':'disabled'}>${card(c)}</button>`).join('')}
 // Trova la carta piu' grande con cui n carte stanno in WxH (extra: altezza della scritta sotto)
 function best_w(n,W,H,gx,gy,extra,cap){let w=0;for(let c=1;c<=n;c++){const r=Math.ceil(n/c);w=Math.max(w,Math.min((W-gx*(c-1))/c,((H-gy*(r-1))/r-extra)/1.7))}return Math.max(24,Math.min(cap,Math.floor(w-.5)))}
@@ -761,7 +761,7 @@ function moveCards(old,was,s,G){const now=new Set(),sweep=was?.sweep;drawn={turn
  if(moved)Sound.swish()}
 function fit(){if(!S||S.phase==='wait')return;requestAnimationFrame(place);const box=e=>{const c=getComputedStyle(e);return[e.clientWidth-parseFloat(c.paddingLeft)*2,e.clientHeight-parseFloat(c.paddingTop)*2]},F=$('felt'),H=$('hand'),k=cur().kind;if(k==='board')return nowV&&VIEWS[S.game].fit?.(nowV);
  const[fw,fh]=box(F),[hw,hh]=box(H);
- H.style.setProperty('--w',best_w(k==='goal'?2:S.game==='tressette'?10:3,hw,hh-6,k==='goal'?18:8,8,0,230)+'px');
+ H.style.setProperty('--w',best_w(k==='goal'?2:S.game==='tressette'?10:S.game==='scopone'?Math.max(5,S.hands[view].length):3,hw,hh-6,k==='goal'?18:8,8,0,230)+'px');
  if(k==='scopa')F.style.setProperty('--w',best_w(Math.max(4,F.children.length),fw-8,fh-8,8,8,0,230)+'px');
  if(k==='goal')F.style.setProperty('--w',Math.floor(Math.min((fw-60)/4,(fh-27)/4/1.7,200))+'px');
  if(k==='trick'){const d=$('decl')?$('decl').offsetHeight+14:0,T=$('trick');T.style.setProperty('--w',best_w(S.np,T.clientWidth-6,fh-d-6,12,6,20,250)+'px')}}
@@ -884,7 +884,7 @@ function record(s){const key=code+'-'+(s.endn||s.n);if(s.bots[seat]||!s.ids.some
 let ranked=[];
 function stats(name){const u=ranked.find(x=>x.name===name);if(!u)return;const st=u.st||{},big=(n,t)=>`<div><b>${n}</b><span>${t}</span></div>`,G=Object.entries(u.games||{}).filter(([k])=>GAMES[k]).sort((a,b)=>b[1].p-a[1].p),
   vs=Object.entries(st.vs||{}).map(([k,v])=>[k.slice(2),v]).sort((a,b)=>b[1].p-a[1].p);
- sheet(`${avatar(u.avatar||'a0')}${nm(u.name)}`,`<div class="big3">${big(+u.won,'vinte')}${big(+u.played,'giocate')}${big(u.played?Math.round(u.won/u.played*100)+'%':'–','di vittorie')}</div>
+ sheet(`${avatar(u.avatar||'a0')}<span class="nst" style="--n:${Math.max(6,u.name.length)}">${nm(u.name)}</span>`,`<div class="big3">${big(+u.won,'vinte')}${big(+u.played,'giocate')}${big(u.played?Math.round(u.won/u.played*100)+'%':'–','di vittorie')}</div>
   <div class="big3">${big(+st.cur||0,'vittorie di fila ora')}${big(+st.max||0,'serie più lunga')}${big(+st.scope||0,'scope')}${big(+st.goal||0,'goal')}</div>
   <h3>Gioco per gioco</h3>${G.length?`<table><tr><th></th><td>Vinte</td><td>Giocate</td></tr>${G.map(([k,v])=>`<tr><th>${GAMES[k].name}</th><td>${+v.w}</td><td>${+v.p}</td></tr>`).join('')}</table>`:'<p>Ancora nessuna partita online.</p>'}
   <h3>Scontri diretti</h3>${vs.length?`<table><tr><th></th><td>Vinte</td><td>Giocate</td></tr>${vs.map(([k,v])=>`<tr><th>contro ${nm(k)}</th><td>${+v.w}</td><td>${+v.p}</td></tr>`).join('')}</table>`:'<p>Qui compaiono i risultati contro ogni avversario.</p>'}
@@ -929,7 +929,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-26-17';let newest='';
+const VERSION='2026-12-26-18';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -1000,5 +1000,5 @@ $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-26-17"></script>
+<script type="module" src="online.js?v=2026-12-26-18"></script>
 </body></html>
