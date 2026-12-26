@@ -623,3 +623,50 @@ GAMES.mago=board({name:'Mago',cat:'scala',hand:true,np:[3,4,5,6],PALI,mg,gi,palo
   if(vuole>0){const v=su.filter(vince);if(!s.tav.length){const f=vuole>=h.length?su.at(-1):su.filter(c=>c<52&&smg(c)!==s.seme&&forza(c)>12)[0];return{c:f??(rnd(2)?su.at(-1):su[0])}}if(v.length)return{c:ultimo?v[0]:v.at(vuole>=h.length-1?-1:Math.floor(v.length/2))};return{c:su[0]}}
   if(!s.tav.length)return{c:su.find(c=>c>=0)};const no=su.filter(c=>!vince(c));return{c:no.length?no.at(-1):ultimo?su.at(-1):su[0]}}});
 }
+
+// ---- Dadi bugiardi: ognuno vede solo i suoi. Gli uno sono jolly e non si chiamano
+{
+const finita=(s,w,f)=>{closeGame(s,w);s.last=null;s.fs={n:s.n,...f,fin:1}},
+ // Probabilita' che almeno k dadi su n escano (1/3 l'uno, contando i jolly)
+ almeno=(n,k)=>{if(k<=0)return 1;if(k>n)return 0;let p=0,c=1;for(let i=0;i<=n;i++){if(i)c=c*(n-i+1)/i;if(i>=k)p+=c*Math.pow(1/3,i)*Math.pow(2/3,n-i)}return p};
+GAMES.bugia=board({name:'Dadi bugiardi',cat:'dadi',np:[2,3,4,5,6],games:true,to:()=>[1,3],info:'Ognuno nasconde i suoi 5 dadi. Si dice quanti ce ne sono in tutto di un numero, si rilancia e si bluffa. Chi sbaglia perde un dado.',
+ start(o){const{z,...s}=base('bugia',o);Object.assign(s,{tot:o.tot||z(),ndadi:Array(o.np).fill(5),giro:0,fs:null});return this.lancia(s)},
+ lancia(s){s.giro++;s.d=s.ndadi.map(n=>fill(n,()=>0).map(()=>rnd(6)+1).sort());s.off=null;s.passo='gioca';s.esito=null;s.ev={t:'lancia'};return s},
+ tutti:s=>sum(s.ndadi),quanti:(l,v)=>l.filter(x=>x===v||x===1).length,
+ dopo(s,p){for(let i=1;i<=s.np;i++){const q=(p+i)%s.np;if(s.ndadi[q])return q}},
+ // Si alza il numero di dadi, oppure si tiene quello e si sale di faccia
+ vale(s,q,v){return q%1===0&&v%1===0&&q>=1&&q<=this.tutti(s)&&v>=2&&v<=6&&(!s.off||q>s.off.q||q===s.off.q&&v>s.off.v)},
+ minimo(s){return!s.off?[1,2]:s.off.v<6?[s.off.q,s.off.v+1]:s.off.q<this.tutti(s)?[s.off.q+1,2]:null},
+ who:s=>s.phase==='play'&&s.passo==='gioca'?[s.turn]:[],
+ play(s0,p,a){if(s0.phase!=='play'||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+  if(s.passo==='conta'){if(a.via!==s.giro)return null;const l=s.esito.perde;s.turn=s.ndadi[l]?l:this.dopo(s,l);return this.lancia(s)}
+  if(s.turn!==p)return null;
+  if(a.dubito){if(!s.off)return null;const c=s.d.map(l=>this.quanti(l,s.off.v)),n=sum(c),vero=n>=s.off.q,l=vero?p:s.off.p;s.esito={p,q:s.off.p,n,vero,perde:l};s.ndadi[l]--;s.passo='conta';s.ev={p,t:'dubita'};const vivi=s.ndadi.filter(Boolean).length;
+   if(vivi===1){finita(s,s.ndadi.findIndex(Boolean),{k:'bugiav',p:s.ndadi.findIndex(Boolean)});return s}s.fs={n:s.n,k:s.ndadi[l]?vero?'cera':'smasch':'senzadadi',p:l,v:n};return s}
+  if(!this.vale(s,a.q,a.v))return null;s.off={p,q:a.q,v:a.v};s.ev={p,t:'offre'};s.turn=this.dopo(s,p);return s},
+ durata:s=>900+s.esito.n*260,ritardo(s){return s.esito?this.durata(s)+500:300},pausa:s=>s.ev?.t==='lancia'?2300:1900,
+ cpu(s,p){const io=s.d[p],U=this.tutti(s)-io.length,pr=(q,v)=>almeno(U,q-this.quanti(io,v)),m=this.minimo(s);
+  if(!m)return{dubito:1};const l=[],b=s.off?s.off.q:Math.max(1,Math.round(this.tutti(s)/3));for(let q=Math.max(1,b-(s.off?0:1));q<=b+2;q++)for(let v=2;v<7;v++)if(this.vale(s,q,v))l.push([pr(q,v)-(q-b)*.06+Math.random()*(rnd(5)?.12:.45),q,v]);l.sort((a,b)=>b[0]-a[0]);
+  if(s.off&&(!l.length||pr(s.off.q,s.off.v)<Math.min(.5,l[0][0]*.75)&&pr(s.off.q,s.off.v)<.2+Math.random()*.22||pr(s.off.q,s.off.v)===0))return{dubito:1};
+  return l.length?{q:l[0][1],v:l[0][2]}:{q:m[0],v:m[1]}}});
+
+// ---- Diecimila: sei dadi, si mettono da parte quelli che valgono e si decide se rischiare
+// Punti dei dadi scelti, 0 se anche uno solo non vale niente
+const punti10=l=>{if(!l.length)return 0;const n=[0,0,0,0,0,0,0];l.forEach(x=>n[x]++);if(l.length===6){if(n.slice(1).every(x=>x===1))return 1500;if(n.filter(x=>x===2).length===3)return 1500}let t=0;for(let v=1;v<7;v++){const k=n[v];if(k>2)t+=(v===1?1000:v*100)*2**(k-3);else if(k){if(v===1)t+=100*k;else if(v===5)t+=50*k;else return 0}}return t},
+ // Posti dei dadi che valgono qualcosa
+ buoni10=d=>{if(d.length===6&&punti10(d)===1500)return d.map((_,i)=>i);return d.map((_,i)=>i).filter(i=>d[i]===1||d[i]===5||d.filter(x=>x===d[i]).length>2)};
+GAMES.diecimila=board({name:'Diecimila',cat:'dadi',np:[2,3,4,5,6],open:true,to:()=>[10000,5000],toTitle:'A quanti punti?',toLabel:k=>k.toLocaleString('it-IT')+' punti',casaN:'Ingresso a 500',casaSi:true,casa:'I primi punti si segnano solo se ne fai almeno 500 in un turno.',info:'Lanci sei dadi e metti da parte quelli che valgono. Poi scegli: ti fermi e segni, o rilanci e rischi di perdere tutto.',punti:punti10,buoni:buoni10,
+ start(o){const{z,...s}=base('diecimila',o);return Object.assign(s,{pts:z(),nostre:!!o.nostre,d:null,presi:[],acc:0,fin:null,giri:0,ev:null,fs:null})},
+ minimo:(s,p)=>s.nostre&&!s.pts[p]?500:50,
+ cambia(s,p){s.d=null;s.presi=[];s.acc=0;s.turn=(p+1)%s.np;if(s.fin!==null&&s.turn===s.fin){const w=best(s.pts);winOne(s,s.pts);s.last=null;s.fs={n:s.n,k:w<0?'diecipari':'diecifine',p:w<0?null:w,v:Math.max(...s.pts),fin:1}}},
+ play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a||!Array.isArray(a.r||a.sto))return null;const s=clone(s0),l=a.r||a.sto;s.n++;s.last=null;s.fs=null;
+  if(s.d){if(new Set(l).size!==l.length||l.some(i=>!(i>=0&&i<s.d.length)||i%1))return null;const v=punti10(l.map(i=>s.d[i]));if(!v)return null;s.acc+=v;s.presi.push(...l.map(i=>s.d[i]));if(s.presi.length%6===0)s.presi=[]}else if(l.length||a.sto)return null;
+  if(a.sto){if(s.acc<this.minimo(s,p))return null;s.pts[p]+=s.acc;s.ev={p,t:'segna',v:s.acc};if(s.fin===null&&s.pts[p]>=s.to){s.fin=p;s.fs={n:s.n,k:'ultimogiro',p,v:s.pts[p]}}else if(s.acc>=2000)s.fs={n:s.n,k:'colpaccio',p,v:s.acc};this.cambia(s,p);return s}
+  const tutti=s.d&&!s.presi.length,k=6-s.presi.length;s.d=fill(k,()=>0).map(()=>rnd(6)+1);s.ev={p,t:'lancia',d:s.d,tutti:!!tutti,presi:[...s.presi]};
+  if(!buoni10(s.d).length){s.ev.perso=s.acc;s.fs={n:s.n,k:'bruciato',p,v:s.acc};this.cambia(s,p)}else if(punti10(s.d)===1500&&k===6)s.fs={n:s.n,k:'servito',p};return s},
+ ritardo:s=>s.ev?.t==='lancia'?1900:500,pausa:s=>s.d?2500:1500,
+ cpu(s,p){if(!s.d)return{r:[]};let l=buoni10(s.d);const T=()=>s.acc+punti10(l.map(i=>s.d[i])),resta=()=>s.d.length-l.length,min=this.minimo(s,p),testa=Math.max(...s.pts.map((x,q)=>q===p?0:x)),serve=s.fin!==null?testa-s.pts[p]+1:0;
+  if(!resta())return serve&&T()>=serve&&T()>=min?{sto:l}:{r:l};const soglia=[0,250,300,450,900,2000][resta()],basta=T()>=Math.max(min,serve||soglia);if(basta||s.pts[p]+T()>=s.to&&T()>=min&&!serve)return{sto:l};
+  // Se rilancia, meglio tenere solo il dado migliore e averne di piu' in mano
+  if(l.length>1&&l.every(i=>s.d.filter(x=>x===s.d[i]).length<3)&&punti10(s.d)!==1500){const u=l.find(i=>s.d[i]===1)??l[0];l=[u]}return{r:l}}});
+}
