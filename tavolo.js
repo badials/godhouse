@@ -544,3 +544,78 @@ GAMES.codice=board({name:'Indovina il codice',cat:'tavolo',np:[2],games:true,to:
  ritardo:()=>1500,pausa:()=>1700,
  cpu(s,p){if(s.passo==='scegli')return{g:pickOne(TUTTI6)};const l=TUTTI6.filter(c=>s.ten[p].every(([g,n,b])=>{const r=giudica(c,g);return r[0]===n&&r[1]===b}));return{g:s.ten[p].length&&s.ten[p].length<4&&!rnd(3)?pickOne(TUTTI6):pickOne(l)}}});
 }
+
+// ---- 13 indizi: ognuno vede il caso degli altri ma non il suo. Carta = tipo*10+colore (0 persona, 1 luogo, 2 arma)
+{
+const CARTEI=[['Cuoca','Marinaio','Giardiniera','Bagnino','Ballerina','Postino','Infermiera','Notaio','Contessa','Barbiere'],['Cantina','Porto','Parco','Spiaggia','Teatro','Ufficio','Ospedale','Cimitero','Biblioteca','Piazza'],['Coltello','Fiocina','Forbici','Fionda','Arco','Martello','Siringa','Pistola','Candelabro','Balestra']],
+ PRIMA=[[0,2,4,6,8],[0,4,5,6,8],[0,2,5,6,8]],CATEI=['Donne','Uomini','Al chiuso','All\'aperto','Armi da vicino','Armi da lontano'],COLI=['rosso','blu','verde','giallo','viola','arancio','bianco','nero','marrone','rosa'],
+ tipo=c=>c/10|0,colI=c=>c%10,catI=c=>tipo(c)*2+ +!PRIMA[tipo(c)].includes(colI(c)),conta=(l,d)=>l.filter(c=>d<10?colI(c)===d:catI(c)===d-10).length;
+GAMES.indizi=board({name:'13 indizi',cat:'tavolo',np:[2,3,4,5,6],games:true,to:()=>[1,3],info:'Ognuno ha un delitto da risolvere: persona, luogo e arma. Le tue tre carte le vedono tutti, tranne te. Fai domande e arrivaci per primo.',
+ CARTEI,CATEI,COLI,tipo,colI,catI,conta,nome:c=>CARTEI[tipo(c)][colI(c)],domanda:d=>d<10?'carte color '+COLI[d]:CATEI[d-10].toLowerCase(),
+ // I colori in gioco sono 4 piu' i giocatori: cosi' ognuno ha sempre 13 carte possibili
+ start(o){const{z,...s}=base('indizi',o),n=o.np,K=4+n,P=[0,1,2].map(t=>mix(Array.from({length:K},(_,i)=>t*10+i))),h=fill(n,()=>P.map(l=>l.pop())),r=mix(P.flat());h.forEach(x=>x.push(r.pop(),r.pop()));
+  // Dalle 5 carte si passa a sinistra un caso, meglio se non tutto dello stesso colore
+  const mio=[],nasc=[];h.forEach((x,p)=>{let c;for(let i=0;i<20;i++){const m=mix(x);c=[0,1,2].map(t=>m.find(y=>tipo(y)===t));if(new Set(c.map(colI)).size>1)break}mio[(p+1)%n]=c;nasc[p]=x.filter(y=>!c.includes(y))});
+  return Object.assign(s,{tot:o.tot||z(),id:rnd(1e9),K,mio,nasc,inf:r,visti:fill(n,()=>[]),lenti:Array(n).fill(1),ris:8-n,log:[],ev:null,fs:null})},
+ vede(s,p){return[...s.mio.flatMap((m,q)=>q===p?[]:m),...s.nasc[p]]},
+ // La lente spesa va a chi non ne ha (il primo in senso orario), altrimenti torna al mucchio
+ rende(s,p){s.lenti[p]--;for(let i=1;i<s.np;i++){const q=(p+i)%s.np;if(!s.lenti[q]){s.lenti[q]++;return}}s.ris++},
+ passa(s,p){if(s.np>2&&s.lenti[p])return;const q=(p+1)%s.np;s.turn=q;if(s.np>2&&!s.lenti[q]){if(s.ris)s.ris--;else{const m=s.lenti.indexOf(Math.max(...s.lenti));s.lenti[m]--}s.lenti[q]++}},
+ play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a)return null;const s=clone(s0),due=s.np===2;s.n++;s.last=null;s.fs=null;
+  if(a.chiedi){const[q,d,l]=a.chiedi;if(!(q>=0&&q<s.np)||q===p||!(d>=0&&d<16)||d%1||d<10&&d>=s.K||due&&l!==0&&l!==1)return null;const v=due?[...s.mio[p],s.nasc[q][l]]:this.vede(s,q),n=conta(v,d);if(!due){s.lenti[p]--;s.lenti[q]++}s.log.push({p,q,d,n,...(due&&{l})});s.ev={p,t:'chiedi'};this.passa(s,p);return s}
+  if(a.info!=null){const c=s.inf[a.info];if(c===undefined||s.visti[p].includes(a.info))return null;if(!due)this.rende(s,p);s.visti[p].push(a.info);s.log.push({p,i:a.info});s.ev={p,t:'info',i:a.info};this.passa(s,p);return s}
+  const x=a.accusa;if(!Array.isArray(x)||x.length!==3||x.some((c,t)=>!(c>=t*10&&c<t*10+s.K)||c%1))return null;const v=this.vede(s,p);if(x.some(c=>v.includes(c)))return null;
+  const ok=x.every((c,t)=>c===s.mio[p][t]);s.log.push({p,x,ok});s.ev={p,t:'accusa'};if(ok){chiudiI(s,p,{k:'risolto',p,v:x.map(c=>this.nome(c)).join(', ')});return s}
+  if(!due){this.rende(s,p);s.ris+=s.lenti[p];s.lenti[p]=0}s.fs={n:s.n,k:'innocente',p};this.passa(s,p);return s},
+ ritardo:()=>500,pausa:()=>2300,
+ // Casi ancora possibili per p, viste tutte le risposte: per ogni testimone deve esistere una coppia di carte nascoste che torna
+ casi(s,p,sente=()=>true){const v=[...this.vede(s,p),...s.visti[p].map(i=>s.inf[i])],lib=[];for(let t=0;t<3;t++)lib.push(Array.from({length:s.K},(_,i)=>t*10+i).filter(c=>!v.includes(c)));const tutte=lib.flat(),dom={};for(const[i,e]of s.log.entries())if(e.d!=null&&e.q!==p&&sente(e,i))(dom[e.q]=dom[e.q]||[]).push(e);
+  const no=s.log.filter(e=>e.x&&!e.ok&&e.p===p).map(e=>e.x.join()),noti={};for(const q in dom)noti[q]=s.mio.flatMap((m,k)=>k===p||k===+q?[]:m);const out=[];
+  for(const a of lib[0])for(const b of lib[1])for(const c of lib[2]){const x=[a,b,c];if(no.includes(x.join()))continue;let ok=true;for(const q in dom){const resto=tutte.filter(y=>!x.includes(y));if(!resto.some((y,i)=>resto.some((w,j)=>i!==j&&(s.np>2?i<j:true)&&dom[q].every(e=>conta([...noti[q],...x,...(s.np===2?[e.l?w:y]:[y,w])],e.d)===e.n)))){ok=false;break}}if(ok)out.push(x)}return out},
+ // Il computer ricorda le risposte che ha avuto lui, ma solo una parte di quelle degli altri: altrimenti e' imbattibile
+ cpu(s,p){const c=this.casi(s,p,(e,i)=>e.p===p||(s.id+i*7919+p*104729)%10<(s.np===2?5:3));if(c.length===1||c.length===2&&!rnd(3))return{accusa:pickOne(c)};const l=s.inf.map((_,i)=>i).filter(i=>!s.visti[p].includes(i));if(l.length&&!rnd(6))return{info:pickOne(l)};
+  let b=null;for(let i=0;i<4;i++){const d=rnd(3)?10+rnd(6):rnd(s.K),q=(p+1+rnd(s.np-1))%s.np,k={};for(const x of c){const n=conta(x,d);k[n]=(k[n]||0)+1}const v=Math.max(...Object.values(k),0)+rnd(3);if(!b||v<b[0])b=[v,q,d]}return{chiedi:[b[1],b[2],...(s.np===2?[rnd(2)]:[])]}}});
+const chiudiI=(s,w,f)=>{closeGame(s,w);s.last=null;s.fs={n:s.n,...f,fin:1}};
+
+// ---- Numeri fortunati: giardino 4x4, numeri crescenti in ogni riga e colonna. Tessera = colore*20 + numero-1
+const nu=t=>t%20+1,va4=(b,t,i)=>{const v=nu(t),r=i>>2,c=i&3;for(let k=0;k<4;k++){const x=b[r*4+k],y=b[k*4+c];if(k!==c&&x!==null&&(k<c?nu(x)>=v:nu(x)<=v))return false;if(k!==r&&y!==null&&(k<r?nu(y)>=v:nu(y)<=v))return false}return true},
+ // Quanto promette un giardino: caselle piene, e quanti numeri entrano ancora in quelle vuote
+ vale4=b=>{let v=0;for(let i=0;i<16;i++){if(b[i]!==null){v+=4;continue}let k=0;for(let n=0;n<20;n++)k+=va4(b,n,i);v+=k?Math.log2(k):-4}return v};
+GAMES.fortuna=board({name:'Numeri fortunati',cat:'tavolo',np:[2,3,4],open:true,games:true,to:()=>[1,3],info:'Riempi il tuo giardino per primo: i numeri devono crescere in ogni riga e in ogni colonna. Quello che scarti può servire agli altri.',nu,va:va4,
+ start(o){const{z,...s}=base('fortuna',o),d=mix([...Array(20*o.np).keys()]);const b=fill(o.np,()=>{const l=[];for(let i=d.length;i--&&l.length<4;)if(!l.some(x=>nu(x)===nu(d[i])))l.push(d.splice(i,1)[0]);l.sort((x,y)=>nu(x)-nu(y));const g=Array(16).fill(null);l.forEach((t,i)=>g[i*5]=t);return g});
+  return Object.assign(s,{tot:o.tot||z(),b,deck:d,tav:[],mano:null,ev:null,fs:null})},
+ posti:(s,p,t)=>[...Array(16).keys()].filter(i=>va4(s.b[p],t,i)),piene:b=>b.filter(x=>x!==null).length,
+ fine(s,p){const n=s.b.map(this.piene);if(n[p]===16)chiudiI(s,p,{k:'giardino',p});else if(!s.deck.length){const w=best(n);chiudiI(s,w,{k:w<0?'giapari':'giapiu',p:w<0?null:w,v:Math.max(...n)})}else{s.turn=(p+1)%s.np;if(n[p]===15&&s.ev.t==='mette'&&s.ev.via==null)s.fs={n:s.n,k:'quasi',p}}},
+ play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+  if(a.pesca){if(s.mano!==null||!s.deck.length)return null;s.mano=s.deck.pop();s.ev={p,t:'pesca',c:s.mano};return s}
+  if(a.lascia){if(s.mano===null)return null;s.tav.push(s.mano);s.ev={p,t:'lascia',c:s.mano};s.mano=null;this.fine(s,p);return s}
+  const i=a.i;if(!(i>=0&&i<16)||i%1)return null;let t=s.mano,da='mazzo';if(t===null){t=a.t;if(!s.tav.includes(t))return null;da='tavolo'}if(!va4(s.b[p],t,i))return null;if(da==='tavolo')s.tav=s.tav.filter(x=>x!==t);s.mano=null;const via=s.b[p][i];s.b[p][i]=t;if(via!==null)s.tav.push(via);s.ev={p,t:'mette',c:t,i,da,via};this.fine(s,p);return s},
+ ritardo:s=>s.fs?.fin?900:500,pausa:s=>s.mano!==null?1300:1200,
+ cpu(s,p){const b=s.b[p],ora=vale4(b),prova=t=>{let m=null;for(const i of this.posti(s,p,t)){const g=[...b];g[i]=t;const v=vale4(g)-ora+Math.random()*.3;if(!m||v>m[0])m=[v,i]}return m};
+  if(s.mano!==null){const m=prova(s.mano);return m&&(m[0]>.15||this.piene(b)===15&&b[m[1]]===null)?{i:m[1]}:{lascia:1}}
+  let k=null;for(const t of s.tav){const m=prova(t);if(m&&(!k||m[0]>k[0]))k=[...m,t]}if(k&&(k[0]>1.1||this.piene(b)>12&&b[k[1]]===null)||!s.deck.length&&k)return{t:k[2],i:k[1]};return{pesca:1}}});
+
+// ---- Mago: 0-51 carte francesi (asso alto), 52-55 maghi, 56-59 giullari. A ogni mano una carta in piu'
+const mg=c=>c>51&&c<56,gi=c=>c>55,smg=c=>c/13|0,vmg=c=>c%13||13,forza=c=>c%13===0?14:c%13+1,PALI=['cuori','quadri','fiori','picche'];
+GAMES.mago=board({name:'Mago',cat:'scala',hand:true,np:[3,4,5,6],PALI,mg,gi,palo:smg,to:n=>[Math.min(10,60/n),5,...(60/n>10?[60/n]:[])],toTitle:'Quante mani?',toLabel:k=>k+' mani',info:'Prima di giocare dici quante prese farai: conta indovinarle giuste. Con 4 maghi che vincono sempre e 4 giullari che perdono sempre.',
+ start(o){const{z,...s}=base('mago',o);return this.dai(Object.assign(s,{pts:z(),giro:0,fs:null,ev:null}),s.first)},
+ dai(s,m){const d=mix([...Array(60).keys()]);s.giro++;s.maz=m;s.hands=fill(s.np,()=>d.splice(0,s.giro));s.gira=d.length?d[0]:null;s.seme=s.gira===null||gi(s.gira)?null:mg(s.gira)?null:smg(s.gira);s.detti=Array(s.np).fill(null);s.prese=Array(s.np).fill(0);s.tav=[];s.ult=null;s.esito=null;s.passo=s.gira!==null&&mg(s.gira)?'seme':'dico';s.turn=s.passo==='seme'?m:(m+1)%s.np;s.ev={t:'dai'};return s},
+ who:s=>s.phase==='play'&&s.passo!=='conta'?[s.turn]:[],
+ // Seme da rispondere: la prima carta che non e' un giullare; se e' un mago non c'e' obbligo
+ chiesto(tav){const x=tav.find(x=>!gi(x.c));return x&&!mg(x.c)?smg(x.c):null},
+ puo(s,p){const h=s.hands[p],q=this.chiesto(s.tav);return q===null||!h.some(c=>c<52&&smg(c)===q)?h:h.filter(c=>c>51||smg(c)===q)},
+ vince(s,tav){const m=tav.find(x=>mg(x.c));if(m)return m;const f=tav.filter(x=>x.c<52);if(!f.length)return tav[0];const q=this.chiesto(tav),b=f.filter(x=>smg(x.c)===s.seme),l=b.length?b:f.filter(x=>smg(x.c)===q);return l.reduce((a,x)=>forza(x.c)>forza(a.c)?x:a)},
+ play(s0,p,a){if(s0.phase!=='play'||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+  if(s.passo==='conta'){if(a.via!==s.giro)return null;if(s.giro>=s.to){winOne(s,s.pts);return s}return this.dai(s,(s.maz+1)%s.np)}
+  if(s.turn!==p)return null;if(s.passo==='seme'){if(!(a.seme>=0&&a.seme<4)||a.seme%1)return null;s.seme=a.seme;s.passo='dico';s.turn=(s.maz+1)%s.np;s.ev={p,t:'seme'};return s}
+  if(s.passo==='dico'){if(!(a.dico>=0&&a.dico<=s.giro)||a.dico%1)return null;s.detti[p]=a.dico;s.ev={p,t:'dico'};s.turn=(p+1)%s.np;if(s.detti.every(x=>x!==null)){s.passo='gioca';s.turn=(s.maz+1)%s.np}return s}
+  const c=a.c;if(!this.puo(s,p).includes(c))return null;s.hands[p]=s.hands[p].filter(x=>x!==c);s.tav.push({p,c});s.ult=null;s.ev={p,t:'gioca',c};if(mg(c)&&s.tav.filter(x=>mg(x.c)).length===1)s.fs={n:s.n,k:'mago',p};
+  if(s.tav.length<s.np){s.turn=(p+1)%s.np;return s}const w=this.vince(s,s.tav).p;s.prese[w]++;s.ult={t:s.tav,w};s.tav=[];s.turn=w;
+  if(!s.hands[w].length){s.esito=s.detti.map((d,q)=>d===s.prese[q]?20+10*d:-10*Math.abs(d-s.prese[q]));s.pts=s.pts.map((x,q)=>x+s.esito[q]);s.passo='conta';const k=s.esito.filter(x=>x>0).length;s.fs={n:s.n,k:'magoconta',v:k}}return s},
+ ritardo:s=>s.fs?.k==='magoconta'?2100:650,pausa:s=>s.ult?2400:s.passo==='gioca'?1250:1100,
+ cpu(s,p){const h=s.hands[p];if(s.passo==='seme')return{seme:[0,1,2,3].map(q=>[h.filter(c=>c<52&&smg(c)===q).reduce((t,c)=>t+4+forza(c),Math.random()),q]).sort((a,b)=>b[0]-a[0])[0][1]};
+  if(s.passo==='dico'){const k=4/s.np,lunghi=[0,1,2,3].map(q=>h.filter(c=>c<52&&smg(c)===q).length);const v=h.reduce((t,c)=>t+(mg(c)?.97:gi(c)?0:smg(c)===s.seme?Math.min(.95,.2+Math.pow((forza(c)-1)/13,1.3)*.8)*(s.giro<4?1:.95):Math.pow(forza(c)/14,5)*.72*k*(lunghi[smg(c)]>5?.6:1)),0);return{dico:Math.max(0,Math.min(s.giro,Math.round(v+(Math.random()-.5)*.3)))}}
+  const l=this.puo(s,p),vuole=s.detti[p]-s.prese[p],pesa=c=>mg(c)?99:gi(c)?-1:forza(c)+(smg(c)===s.seme?20:0),su=[...l].sort((a,b)=>pesa(a)-pesa(b)),vince=c=>this.vince(s,[...s.tav,{p,c}]).p===p,ultimo=s.tav.length===s.np-1;
+  if(vuole>0){const v=su.filter(vince);if(!s.tav.length){const f=vuole>=h.length?su.at(-1):su.filter(c=>c<52&&smg(c)!==s.seme&&forza(c)>12)[0];return{c:f??(rnd(2)?su.at(-1):su[0])}}if(v.length)return{c:ultimo?v[0]:v.at(vuole>=h.length-1?-1:Math.floor(v.length/2))};return{c:su[0]}}
+  if(!s.tav.length)return{c:su.find(c=>c>=0)};const no=su.filter(c=>!vince(c));return{c:no.length?no.at(-1):ultimo?su.at(-1):su[0]}}});
+}

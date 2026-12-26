@@ -16,7 +16,7 @@ const SEMI=['<path d="M12 21C4 14.500 2 11 2 7.500A5.300 5.300 0 0 1 12 5a5.300 
   corpo=j?giullare+`<text x="50" y="118" font-size="17" font-weight="900" text-anchor="middle" fill="${col}">JOLLY</text>`:v===1?`<g fill="${col}">${seme(s,54,78,2.5)}</g>`:v>10?`<g transform="translate(10.500 15) scale(.87 .8)">${figura4(v,s)}</g>`:`<g fill="${col}">${POSTI[v].map(([x,y])=>seme(s,38+x*17,27+y*16,v>6?.68:.8,y>3)).join('')}</g>`;
   return`<svg class="uk fr" viewBox="0 0 100 150" ${id?`data-id="${c}"`:''} role="img" aria-label="${fnome(c)}"><rect x="1" y="1" width="98" height="148" rx="9" fill="#fffaf0" stroke="#23201f" stroke-width="1.500"/>${ang}${corpo}${j||v>10||v===1?`<g transform="rotate(180 50 75)">${ang}</g>`:''}</svg>`},
  {uback,intorno,box}=VIEWS.pezzi;
-Object.assign(VIEWS.pezzi,{fcard,ventaglio:`<svg viewBox="0 0 150 150">${[[2,-16,4],[16,0,0],[30,16,4]].map(([c,r,y],i)=>`<svg x="${8+i*30}" y="${22+y}" width="74" height="111" viewBox="0 0 100 150">${fcard([5,19,45][i],false)}</svg>`).join('')}</svg>`});
+Object.assign(VIEWS.pezzi,{fcard,giullare,seme,ventaglio:`<svg viewBox="0 0 150 150">${[[2,-16,4],[16,0,0],[30,16,4]].map(([c,r,y],i)=>`<svg x="${8+i*30}" y="${22+y}" width="74" height="111" viewBox="0 0 100 150">${fcard([5,19,45][i],false)}</svg>`).join('')}</svg>`});
 
 const U={k:'',sel:[],boz:[],tav:null,ord:'seme'};let viaT=0,viaK='',via0=0;
 // Continua da solo dopo qualche secondo, come a Saltacavallo
