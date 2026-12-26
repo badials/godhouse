@@ -204,7 +204,9 @@ GAMES.scalda=board({who:s=>s.phase!=='play'?[]:s.sfida?(r=>{const u=r.filter(p=>
   if(a.grab){if(s.miss===null||s.miss===p)return null;const q=s.miss;s.miss=null;s.slaps[q]++;s.ev={p,t:'beccato',q};s.mano={p:q,by:oneHot(s.np,-1),on:true,k:rnd(1e9)};
    if(s.turn===q){if(s.h!==null){s.up[q].push(s.h);s.h=null}s.turn=(q+1)%s.np}return s}
   if(s.turn!==p)return null;
-  if(a.flip){if(s.h!==null)return null;if(!s.deck[p].length){s.deck[p]=s.up[p].reverse();s.up[p]=[]}if(s.miss!==p)s.miss=null;s.h=s.deck[p].pop();s.mano=null;s.ev={p,t:'gira',c:s.h};return s}
+  if(a.flip){if(s.h!==null)return null;
+   // Sbaglia anche chi gira una carta nuova quando poteva attaccare quella scoperta in cima alla sua pila
+   const u=s.up[p].at(-1),dim=u!=null&&this.spots(s,p,u).length>0;if(!s.deck[p].length){s.deck[p]=s.up[p].reverse();s.up[p]=[]}s.miss=dim||s.miss===p?p:null;s.h=s.deck[p].pop();s.mano=null;s.ev={p,t:'gira',c:s.h};return s}
   // from: gioca la carta in cima alla propria pila, prima di girarne un'altra
   const src=a.from?s.h===null?s.up[p].at(-1):null:s.h;if(src==null)return null;const sp=this.spots(s,p,src);
   if(a.to===p){if(a.from)return null;s.up[p].push(src);s.h=null;s.miss=sp.length?p:s.miss===p?p:null;s.ev={p,t:'tiene',c:src};s.turn=(p+1)%s.np;return s}
@@ -214,7 +216,7 @@ GAMES.scalda=board({who:s=>s.phase!=='play'?[]:s.sfida?(r=>{const u=r.filter(p=>
  cpu(s,p){if(s.sfida){const l=Object.values(s.sfida.g);return{m:s.sfida.chi.length===2&&l.length===1?(l[0]+1+rnd(2))%3:rnd(3)}} // in due il computer non fa mai pari: meta' delle volte vince, meta' perde
   if(s.mano?.on)return s.mano.by[p]>23?{basta:1}:{botte:s.mano.by[p]+1+rnd(2)};
   if(s.miss!==null&&s.miss!==p&&s.h===null&&rnd(2))return{grab:1};
-  if(s.h===null){const u=s.up[p].at(-1);if(u!=null){const l=this.spots(s,p,u);if(l.length)return{from:1,to:l.reduce((b,q)=>q==='c'?q:s.deck[q].length+s.up[q].length<s.deck[b].length+s.up[b].length?q:b)}}return{flip:1}}
+  if(s.h===null){const u=s.up[p].at(-1);if(u!=null){const l=this.spots(s,p,u);if(l.length&&rnd(16))return{from:1,to:l.reduce((b,q)=>q==='c'?q:s.deck[q].length+s.up[q].length<s.deck[b].length+s.up[b].length?q:b)}}return{flip:1}}
   const l=this.spots(s,p,s.h);if(!l.length||rnd(16)===0)return{to:p};return{to:l.reduce((b,q)=>q==='c'?q:s.deck[q].length+s.up[q].length<s.deck[b].length+s.up[b].length?q:b)}}});
 
 // ---- Nome in codice. TEMI: argomento -> parole; gli argomenti sono anche gli indizi che da' il computer. key: 0 rossi, 1 blu, 2 passanti, 3 assassino
