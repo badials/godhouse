@@ -1,6 +1,8 @@
 // ---- Giochi da tavolo, dadi e giochi di gruppo. Stesso schema delle carte: start(o) e play(stato, giocatore, azione) -> nuovo stato, oppure null se non vale
 // kind 'board': disegno in viste.js. solo: ognuno per se'. who(s): chi deve agire adesso. min: la stanza parte quando sono almeno in tanti
-const rnd=n=>{const m=4294967296-4294967296%n,b=new Uint32Array(1);do crypto.getRandomValues(b);while(b[0]>=m);return b[0]%n},
+// Con un seme i numeri a caso sono uguali per tutti: serve al puzzle del giorno
+let seme=null;const caso=()=>seme?seme():Math.random(),semina=(t,f)=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);seme=()=>{h=h+1831565813|0;let x=Math.imul(h^h>>>15,1|h);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};try{return f()}finally{seme=null}};
+const rnd=n=>{if(seme)return Math.floor(seme()*n);const m=4294967296-4294967296%n,b=new Uint32Array(1);do crypto.getRandomValues(b);while(b[0]>=m);return b[0]%n},
  mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a},pickOne=a=>a[rnd(a.length)],
  oneHot=(n,w)=>fill(n,i=>0).map((_,i)=>+(i===w)),
  // Chiude una partita di una sfida a piu' vittorie; w = vincitore o -1

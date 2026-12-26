@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-28"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-26-29"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -221,7 +221,7 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 <!-- Pannello per avviare una partita: tutte le scelte e i tasti per partire stanno qui -->
 <div id="avvia" hidden role="dialog" aria-modal="true" aria-labelledby="avn"><div class="avc"><header><span id="avi"></span><h2 id="avn"></h2><button class="alt" id="avr">Regole</button><button class="alt" id="avx" aria-label="Chiudi">✕</button></header>
  <div class="avb"><p id="info"></p><h3 id="nh">Quanti giocatori?</h3><div class="sce" id="nums"></div><h3 id="toh">A quanti punti si vince?</h3><div class="sce" id="tos"></div><div id="casa" hidden><button aria-pressed="false">Regole nostre</button><p></p></div></div>
- <footer><button id="create">Gioca online con gli amici</button><div class="row"><button id="cpu">Contro il computer</button><button id="same">Stesso telefono</button></div></footer></div></div>
+ <footer><div id="solof" hidden><button id="solo">Gioca da solo</button><button id="oggi">Puzzle del giorno</button><h3>In sfida</h3></div><button id="create">Gioca online con gli amici</button><div class="row"><button id="cpu">Contro il computer</button><button id="same">Stesso telefono</button></div></footer></div></div>
 <div id="conto" class="emd" hidden role="dialog" aria-modal="true" aria-labelledby="cot"><div class="panel"><header><span id="coa"></span><div><h2 id="cot">Account</h2><b id="con"></b></div><button class="alt" id="cox" aria-label="Chiudi">✕</button></header>
  <div class="voci"><button id="coav">Avatar<small>Cambia</small></button>
  <details id="emd" name="conto"><summary>Email di recupero<small id="emst"></small></summary><form><p>Serve per entrare e per cambiare la password se la dimentichi. Il nome utente continua a funzionare.</p><label>Email<input id="eme" type="email" autocomplete="email" maxlength="190" required></label><label>La tua password<input id="emp" type="password" autocomplete="current-password" required></label><p class="msg" id="emm" role="status" hidden></p><button id="emo">Mandami la conferma</button></form></details>
@@ -462,8 +462,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-26-28"></script>
-<script src="viste.js?v=2026-12-26-28"></script><script src="scala.js?v=2026-12-26-28"></script><script src="scala-viste.js?v=2026-12-26-28"></script><script src="tavolo.js?v=2026-12-26-28"></script><script src="parole.js?v=2026-12-26-28"></script><script src="tavolo-viste.js?v=2026-12-26-28"></script><script src="sium.js?v=2026-12-26-28"></script>
+<script src="giochi.js?v=2026-12-26-29"></script>
+<script src="viste.js?v=2026-12-26-29"></script><script src="scala.js?v=2026-12-26-29"></script><script src="scala-viste.js?v=2026-12-26-29"></script><script src="tavolo.js?v=2026-12-26-29"></script><script src="parole.js?v=2026-12-26-29"></script><script src="tavolo-viste.js?v=2026-12-26-29"></script><script src="sium.js?v=2026-12-26-29"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -541,7 +541,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let game=GAMES[store.get('game')]?store.get('game'):'briscola',np=store.get('np')||2,to;
 const toText=s=>!s.to?'':GAMES[s.game].toLabel?GAMES[s.game].toLabel(+s.to).replace('Solo','solo'):GAMES[s.game].games&&+s.to===1?'partita secca':GAMES[s.game].games?`a chi arriva primo a ${+s.to} vittorie`:`a ${+s.to} punti`;
 // Categorie: un gioco nuovo si mette nella sua con cat:'tavolo' o cat:'dadi'
-const CATS={carte:'Carte',scala:'Scala',tavolo:'Tavolo',dadi:'Dadi',gruppo:'Gruppo',cruci:'Cruciverba'},catOf=g=>GAMES[g].cat||'carte';let cat=catOf(game),casa=false;
+const CATS={carte:'Carte',scala:'Scala',tavolo:'Tavolo',dadi:'Dadi',gruppo:'Gruppo',cruci:'Cruciverba'},catOf=g=>GAMES[g].cat||'carte';let cat=catOf(game),casa=false;Object.assign(VIEWS.solo,{leggi:()=>store.get('solo-'+myId),scrivi:v=>store.set('solo-'+myId,v)});
 $('casa').onclick=e=>{if(!e.target.closest('button'))return;store.set('casa-'+game,!casa);pickGame(game)};
 function pickGame(g,k=np){game=g;cat=catOf(g);const G=GAMES[g];np=G.np.includes(k)?k:G.np[0];store.set('game',g);store.set('np',np);
  $('nums').innerHTML=G.np.map(k=>`<button data-k="${k}" aria-pressed="${k===np}">${k>3&&!G.solo?k+' a squadre':k}</button>`).join('');$('info').textContent=G.info;$('casa').hidden=!G.casa;casa=!!G.casa&&(store.get('casa-'+g)??!!G.casaSi)===true;$('casa').firstChild.textContent=G.casaN||'Regole nostre';$('casa').firstChild.setAttribute('aria-pressed',casa);$('casa').lastChild.textContent=G.casa||'';pickTo(+store.get('to-'+g+np));showCat()}
@@ -551,14 +551,14 @@ const F_=c=>VIEWS.pezzi.fcard(c,false),ICO={scala40:()=>F_(12),ramino:()=>F_(18)
  lupi:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#14203f" stroke="#26130c" stroke-width="3"/><circle cx="40" cy="20" r="11" fill="#f7e6a8"/><path d="M12 52c2-12 6-17 8-22l-3-12 10 7 7-1 9 5 8 1-2 5-10 3c1 6 4 10 5 14z" fill="#8d97a3" stroke="#26130c" stroke-width="2.500" stroke-linejoin="round"/><circle cx="33" cy="29" r="1.800" fill="#c5281f"/></svg>',
  white:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#23528f" stroke="#26130c" stroke-width="3"/><path d="M19 13h22v18H19z" fill="#fff6e2" stroke="#26130c" stroke-width="2.500"/><path d="M19 25h22v5H19z" fill="#c5281f"/><path d="M11 31h38v5H11z" fill="#fff6e2" stroke="#26130c" stroke-width="2.500"/><text x="30" y="53" font-size="17" font-weight="800" text-anchor="middle" fill="#f7c53f">?</text></svg>',
  nomi:()=>'<svg viewBox="0 0 60 60"><g stroke="#26130c" stroke-width="2.500"><rect x="5" y="8" width="24" height="20" rx="4" fill="#c5281f"/><rect x="32" y="8" width="24" height="20" rx="4" fill="#fbf0d6"/><rect x="5" y="32" width="24" height="20" rx="4" fill="#fbf0d6"/><rect x="32" y="32" width="24" height="20" rx="4" fill="#2a62a8"/></g></svg>'},
- icona=k=>ICO[k]?.()||'',quanti=G=>G.min?`${G.min}–${G.np[0]} giocatori`:G.np.length<2?`${G.np[0]} giocatori`:G.np.length===2?`${G.np[0]} o ${G.np[1]} giocatori`:G.np.at(-1)-G.np[0]===G.np.length-1?`${G.np[0]}–${G.np.at(-1)} giocatori`:G.np.join(', ').replace(/, (\d+)$/,' o $1')+' giocatori';
+ icona=k=>ICO[k]?.()||'',quanti=G=>G.cat==='cruci'?'Da solo o in sfida':G.min?`${G.min}–${G.np[0]} giocatori`:G.np.length<2?`${G.np[0]} giocatori`:G.np.length===2?`${G.np[0]} o ${G.np[1]} giocatori`:G.np.at(-1)-G.np[0]===G.np.length-1?`${G.np[0]}–${G.np.at(-1)} giocatori`:G.np.join(', ').replace(/, (\d+)$/,' o $1')+' giocatori';
 // Il pannello si chiude anche con «indietro» del telefono
-function apri(g){pickGame(g);$('avi').innerHTML=icona(g);$('avn').textContent=GAMES[g].name;$('avvia').hidden=false;$('avvia').querySelector('.avb').scrollTop=0;$('create').focus({preventScroll:true});try{history.pushState({avvia:1},'')}catch{}}
+function apri(g){pickGame(g);$('avi').innerHTML=icona(g);$('avn').textContent=GAMES[g].name;const so=catOf(g)==='cruci',fa=so&&VIEWS.solo.fatto(g);$('solof').hidden=!so;$('avvia').classList.toggle('so',so);$('oggi').textContent=fa?'Fatto oggi ✓':'Puzzle del giorno';$('oggi').disabled=fa;$('avvia').hidden=false;$('avvia').querySelector('.avb').scrollTop=0;$(so?'solo':'create').focus({preventScroll:true});try{history.pushState({avvia:1},'')}catch{}}
 function chiudi(ind){if($('avvia').hidden)return;$('avvia').hidden=true;if(!ind)try{if(history.state?.avvia)history.back()}catch{}}
 addEventListener('popstate',()=>{chiudi(true);conto(false,true)});$('avx').onclick=()=>chiudi();$('avvia').onclick=e=>{if(e.target===$('avvia'))chiudi()};$('avr').onclick=()=>rules(game);
 function showCat(){const l=Object.entries(GAMES).filter(([k])=>catOf(k)===cat);
  $('cats').innerHTML=Object.entries(CATS).map(([k,t])=>`<button data-c="${k}" aria-pressed="${k===cat}">${t}</button>`).join('');
- $('games').innerHTML=l.map(([k,G])=>`<div class="gio"><button data-g="${k}"><span class="ico">${icona(k)}</span><b>${G.name}</b><small>${quanti(G)}</small></button><button class="reg" data-r="${k}" aria-label="Regolamento di ${G.name}" title="Regolamento">?</button></div>`).join('')||'<p>In arrivo. Per ora si gioca a carte.</p>';
+ $('games').innerHTML=(cat==='cruci'?VIEWS.solo.banda(l.map(([k])=>k)):'')+l.map(([k,G])=>`<div class="gio${cat==='cruci'&&VIEWS.solo.fatto(k)?' pz-gf':''}"><button data-g="${k}"><span class="ico">${icona(k)}</span><b>${G.name}</b><small>${quanti(G)}</small></button><button class="reg" data-r="${k}" aria-label="Regolamento di ${G.name}" title="Regolamento">?</button></div>`).join('')||'<p>In arrivo. Per ora si gioca a carte.</p>';
  const has=cat===catOf(game);for(const e of document.querySelectorAll('#nh,#nums,#info'))e.hidden=!has||e.id!=='info'&&GAMES[game].np.length<2;if(!has)$('toh').hidden=$('tos').hidden=$('casa').hidden=true;for(const b of['same','cpu'])$(b).hidden=!!GAMES[game].online&&!(b==='cpu'&&GAMES[game].cpuNp)}
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;const f=Object.keys(GAMES).find(k=>catOf(k)===cat);if(cat===catOf(game))pickGame(game);else if(f)pickGame(f);else showCat()};
 function pickTo(k){const l=goals(game,np);to=l.includes(k)?k:l[0];$('toh').hidden=$('tos').hidden=l.length<2;$('toh').textContent=GAMES[game].toTitle||(GAMES[game].games?'Quante partite?':'A quanti punti si vince?');$('tos').innerHTML=[...l].sort((a,b)=>a-b).map(k=>`<button data-k="${k}" aria-pressed="${k===to}">${GAMES[game].toLabel?.(k)||(GAMES[game].games?k===1?'Partita secca':'A '+k+' vittorie':k+' punti')}</button>`).join('')}
@@ -594,7 +594,7 @@ const me=()=>myName,msg=t=>{if(t)chiudi();$('msg').hidden=!t;$('msg').textConten
 const save=()=>store.set('sess-'+myId,S&&{mode,seat,code,S:mode==='net'?null:S});
 const say=t=>$('say').textContent=t;
 
-function leave(){hush();dealt='';clearTimeout(peekT);peekKey='';grounded();clearTimeout(timer);clearTimeout(cput);unsub?.();unsub=null;S=null;bDone=bPend=null;document.querySelector('.cori')?.remove();showing=busy=false;$('game').hidden=$('over').hidden=$('pick').hidden=true;$('home').hidden=false;$('resume').hidden=!store.get('sess-'+myId);$('takeover').hidden=true;clearTimeout(idle);if(FB){ranking();showInvites()}}
+function leave(){hush();dealt='';clearTimeout(peekT);peekKey='';grounded();clearTimeout(timer);clearTimeout(cput);unsub?.();unsub=null;S=null;bDone=bPend=null;document.querySelector('.cori')?.remove();showing=busy=false;$('game').hidden=$('over').hidden=$('pick').hidden=true;$('home').hidden=false;if(cat==='cruci')showCat();$('resume').hidden=!store.get('sess-'+myId);$('takeover').hidden=true;clearTimeout(idle);if(FB){ranking();showInvites()}}
 function enter(){chiudi();$('home').hidden=true;$('game').hidden=false;msg('')}
 // Nuovo stato: se c'e' una presa appena fatta la mostra per un attimo
 let talking=false,bubs={},cheer=0,lit=-1;
@@ -699,7 +699,7 @@ function volaB(l){if(calm.matches||document.hidden||!l?.length)return;let any=fa
 const FESTE={apertura:(s,n)=>['APERTURA!',n+' apre con '+s.fs.v,'cav'],chiude:(s,n)=>['CHIUSO!',n+' finisce le carte','re'],inmano:(s,n)=>['IN MANO!',n+' chiude in un turno: punti doppi','re'],finito:()=>['FINITO!','Non ci sono più carte','cav'],burraco:(s,n)=>['BURRACO!',n+': '+s.fs.v,s.fs.v==='pulito'?'re':'cav'],pozzetto:(s,n)=>['POZZETTO!',n+(s.fs.v?' lo prende al volo':' prende il pozzetto'),'cav'],pinnacola:(s,n)=>['PINNACOLA!',n+': dall\'asso all\'asso','re'],mano:(s,n)=>[s.fs.v.toUpperCase()+'!',n+' vince il piatto','re'],tutto:(s,n)=>['TUTTO!',n+' gioca tutte le fiches','cav'],blackjack:(s,n)=>['21!',n+' fa blackjack','re'],nero:(s,n)=>['UOMO NERO!','Ci resta '+n,'nott'],indizio:s=>[s.clue.t.toUpperCase()+' '+s.clue.n,'Indizio dei '+SQ[s.sq],'cav t'+s.sq],morra:(s,n)=>{const w=s.fs.win.map(p=>esc(s.names[p]));return w.length===1?[w[0].length>9?'COMINCIA!':w[0].toUpperCase()+'!',w[0]+' comincia per primo','re mor']:w.length?['ANCORA!','Restano '+w.join(' e '),'cav mor']:['PARI!','Si rifà','cav mor']},affondata:(s,n)=>['AFFONDATA!',n+' affonda una nave','cav fs-mare'],yatzee:(s,n)=>['YATZEE!',n+': cinque uguali!','re'],uno:(s,n)=>['UNO!','A '+n+' resta una carta','re'],morto:(s,n)=>['SBRANATO!',n+' non si è svegliato','nott'],salvo:()=>['SALVI!','Stanotte non è morto nessuno','cav'],rogo:(s,n)=>['ELIMINATO!','Il villaggio ha scelto '+n,'re'],fuori:(s,n)=>['FUORI!',n+' è stato eliminato','re'],pari:()=>['PARI!','Nessuno viene eliminato','cav'],...VIEWS.feste};
 function festa(s){const f=s.fs,[t,x,c]=FESTE[f.k](s,f.p==null?'':esc(s.names[f.p]));$('goal').className='combo fig fst '+c;$('goal').innerHTML=(/re|cav/.test(c)?confetti():'')+(f.g?`<div class="mo">${Object.entries(f.g).map(([p,k])=>`<span class="${f.win.includes(+p)?'si':''}"><i>${VIEWS.pezzi.morra(0,'pu')}${VIEWS.pezzi.morra(k,'ve')}</i><b>${esc(s.names[p])}</b></span>`).join('')}</div>`:'')+(f.p==null?'':pic(f.p))+`<div class="w" style="font-size:min(${(112/t.length).toFixed(1)}vw,22vh,140px)" aria-label="${t}">${letters(t,f.g?1.5:.1)}</div><p>${x}</p>`;$('goal').hidden=false;c==='nott'?Sound.slap():Sound.fanfare();navigator.vibrate?.(60);timer=setTimeout(()=>{hush();draw()},f.g?3700:2100)}
 // Coriandoli sulla schermata finale, una volta sola per partita
-let cori='';function coriandoli(s){const k=code+mode+(s.endn||s.n);if(cori===k||calm.matches)return;cori=k;const e=document.createElement('div');e.className='cori';e.innerHTML=confetti();document.body.append(e);Sound.fanfare();setTimeout(()=>e.remove(),4600)}
+let cori='';function coriandoli(s){if(s.np===1&&s.tot&&s.w!==0)return;const k=code+mode+(s.endn||s.n);if(cori===k||calm.matches)return;cori=k;const e=document.createElement('div');e.className='cori';e.innerHTML=confetti();document.body.append(e);Sound.fanfare();setTimeout(()=>e.remove(),4600)}
 // Giochi con kind 'board': l'aspetto sta in viste.js. Le azioni partono sempre dallo stato salvato, cosi' si puo' giocare anche tutti insieme
 let nowV=null;
 const act=a=>{if(!S||busy||talking||showing)return;const p=view,G=cur();if(mode==='net')return update(x=>x.phase==='play'?G.play(x,p,a):null);const n=G.play(S,p,a);if(n)take(n)};
@@ -716,8 +716,8 @@ function drawBoard(s,G,F,H){const okB=bDone&&bDone.key===code+mode&&bDone.s!==s;
  if(!showing&&!(talking&&s.fs?.fin)&&(s.phase==='end'||s.phase==='hand'))finish();
  clearTimeout(cput);const b=!showing&&!busy&&!talking&&s.phase==='play'?pickOne(G.who(s).filter(p=>s.bots[p])):undefined;if(b!==undefined){const rank=mode==='net'?s.bots.slice(0,seat).filter(x=>!x).length:0,go=x=>G.who(x).includes(b)&&x.bots[b]?G.play(x,b,G.cpu(x,b)):null;cput=setTimeout(()=>{if(S!==s)return;if(mode==='net')update(go);else{const n=go(S);if(n)take(n)}},(G.pausa?G.pausa(s):s.game==='dadi'?1900:s.game==='navale'?1600:s.game==='nomi'?2200:G.talk?500:s.mano?.on?(mode==='net'?1300:420):s.game==='scalda'?1400:1000)+rank*4000)}
  watchIdle(s)}
-const soloTitle=(s,G,hand)=>{const W=VIEWS[s.game],w=s.tot?s.w:best(s.pts);return W.title?W.title(nowV):w<0?'Pareggio':hand?'Partita a '+s.names[w]:w===view&&mode!=='same'?'Hai vinto!':'Vince '+s.names[w]};
-function soloTots(s,G){const r=VIEWS[s.game].recap?.(nowV),v=s.tot||s.pts,l=s.names.map((_,i)=>i).sort((a,b)=>v[b]-v[a]);
+const soloTitle=(s,G,hand)=>{if(s.np===1)return VIEWS.solo.titolo(s);const W=VIEWS[s.game],w=s.tot?s.w:best(s.pts);return W.title?W.title(nowV):w<0?'Pareggio':hand?'Partita a '+s.names[w]:w===view&&mode!=='same'?'Hai vinto!':'Vince '+s.names[w]};
+function soloTots(s,G){if(s.np===1){$('tots').innerHTML=VIEWS.solo.fine(s);$('op').textContent=s.fs?.v&&s.tot?'La soluzione era '+s.fs.v:'';$('ok').textContent='Un altro';return}const r=VIEWS[s.game].recap?.(nowV),v=s.tot||s.pts,l=s.names.map((_,i)=>i).sort((a,b)=>v[b]-v[a]);
  $('tots').innerHTML=r?`<div class="ruoli">${r.map(([i,t])=>`<span class="${s.win?.[i]?'si':''}">${pic(i)}<em>${nm(s.names[i])}</em><b>${t}</b></span>`).join('')}</div>`:s.tot&&s.to<2?'':`<h3>${s.tot?'Vittorie':'Punti'}</h3><div class="wrap">${l.map(i=>`<span class="sd"><span class="n">${nm(s.names[i])}</span><b>${v[i]}${s.tot?`<small>/${+s.to}</small>`:''}</b></span>`).join('')}</div>`}
 // Se un giocatore non risponde da un minuto gli altri possono farlo sostituire dal computer; lui poi riprende il posto
 function watchIdle(s){clearTimeout(idle);const T=$('takeover');T.hidden=true;if(mode!=='net'||s.phase==='wait')return;
@@ -848,7 +848,7 @@ let back0=null;
 function sheet(t,b){back0=document.activeElement;$('sht').innerHTML=t;$('shb').innerHTML=b;$('sheet').hidden=false;$('sheet').scrollTop=0;$('shx').focus({preventScroll:true})}
 $('shx').onclick=()=>{$('sheet').hidden=true;back0?.focus?.({preventScroll:true})};$('sheet').onclick=e=>{if(e.target===$('sheet'))$('shx').click()};
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('sheet').hidden)$('shx').click();else if(!$('avd').hidden)$('avno').click();else{chiudi();conto()}});
-const rules=g=>sheet(GAMES[g].name,`<div class="rego"><p>${GAMES[g].min?`Si gioca da ${GAMES[g].min} a ${GAMES[g].np[0]}, ognuno dal suo dispositivo.`:GAMES[g].np.length>1?'Si gioca in '+GAMES[g].np.join(', ').replace(/, (\d)$/,' o $1')+'.':'Si gioca in 2.'}</p>`+(GAMES[g].rules||RULES[g])+'</div>');
+const rules=g=>sheet(GAMES[g].name,`<div class="rego"><p>${GAMES[g].cat==='cruci'?'Da solo contro il tempo, oppure in sfida da 2 a 8, ognuno dal suo dispositivo.':GAMES[g].min?`Si gioca da ${GAMES[g].min} a ${GAMES[g].np[0]}, ognuno dal suo dispositivo.`:GAMES[g].np.length>1?'Si gioca in '+GAMES[g].np.join(', ').replace(/, (\d)$/,' o $1')+'.':'Si gioca in 2.'}</p>`+(GAMES[g].rules||RULES[g])+'</div>');
 $('rul').onclick=()=>S&&rules(S.game);
 
 // ---- Online: una stanza = un documento, scrive solo chi e' di turno
@@ -869,6 +869,8 @@ async function join(k){if(!/^[A-Z]{4}$/.test(k))return msg('Il codice è di quat
 function local(m,s){mode=m;seat=0;view=0;code='';seen=s.n;enter();take(s)}
 const table=(names,b,k=np)=>GAMES[game].start({np:k,to,nostre:casa,names,bots:fill(k,(_,i)=>b&&i>0),first:0});
 $('cpu').onclick=()=>{const k=GAMES[game].cpuNp||np;local('cpu',table(fill(k,(_,i)=>i?(k>2?'CPU '+i:'Computer'):me()),true,k))};
+const daSolo=o=>local('cpu',GAMES[game].start({np:1,to:GAMES[game].games?1:to,nostre:casa,names:[me()],bots:[false],first:0,...o}));
+$('solo').onclick=()=>daSolo({});$('oggi').onclick=()=>daSolo({oggi:VIEWS.solo.oggi(),to:GAMES[game].to()[0],nostre:!!GAMES[game].casa});
 $('same').onclick=()=>local('same',table(fill(np,(_,i)=>i?'Giocatore '+(i+1):me()),false));
 const resume=()=>{const o=store.get('sess-'+myId);if(!o)return;if(o.mode==='net')online(()=>join(o.code));else if(o.S){local(o.mode,o.S);if(o.mode==='same'){view=-1;draw()}}};
 $('resume').onclick=resume;$('ox').onclick=leave;
@@ -929,7 +931,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-26-28';let newest='';
+const VERSION='2026-12-26-29';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -995,10 +997,10 @@ async function user(u){current=u;if(working)return;offTables?.();offTables=null;
  if(!u){rooms=[];if(S)leave();$('invito').hidden=$('chiedi').hidden=true;myId=myName='';form(step==='up'?'up':'in');if($('amsg').textContent==='Collegamento…')amsg('');return}
  let p;try{p=await FB.profile()}catch(e){if(e?.code!=='permission-denied'){amsg('Non riesco a collegarmi. Ricarica la pagina.');return}}
  if(current!==u)return;if(!p)return form('code');
- myId=u.id;myName=p.name;myAv=p.avatar||'a0';showMine();amsg('');FB.sync?.(p.name).catch(()=>{});FB.attivaPush?.().catch(()=>{});$('auth').hidden=true;$('hello').innerHTML=nm(myName);showMail();leave();msg('');ascolta();FB.clean().catch(()=>{});chiediAvvisi()}
+ myId=u.id;myName=p.name;showCat();myAv=p.avatar||'a0';showMine();amsg('');FB.sync?.(p.name).catch(()=>{});FB.attivaPush?.().catch(()=>{});$('auth').hidden=true;$('hello').innerHTML=nm(myName);showMail();leave();msg('');ascolta();FB.clean().catch(()=>{});chiediAvvisi()}
 $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-26-28"></script>
+<script type="module" src="online.js?v=2026-12-26-29"></script>
 </body></html>
