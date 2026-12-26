@@ -532,9 +532,11 @@ GAMES.corsa=board({name:'Corsa dei cavalli',cat:'carte',np:[2,3,4,5,6,7,8],META,
 
 // ---- Indovina il codice: ognuno nasconde 4 colori e cerca quelli dell'altro
 const COL6=6,LUN=4,TUTTI6=Array.from({length:COL6**LUN},(_,i)=>[i%6,(i/6|0)%6,(i/36|0)%6,i/216|0]),
- giudica=(c,g)=>{let n=0,b=0;const a=[],d=[];c.forEach((x,i)=>x===g[i]?n++:(a.push(x),d.push(g[i])));for(const x of a){const i=d.indexOf(x);if(i>=0){b++;d.splice(i,1)}}return[n,b]};
-GAMES.codice=board({name:'Indovina il codice',cat:'tavolo',np:[2],games:true,to:()=>[1,3],MAX:9,giudica,info:'Ognuno nasconde una fila di 4 colori. A turno provate a indovinare quella dell\'altro, con gli indizi.',
- start(o){const{z,...s}=base('codice',o);return Object.assign(s,{tot:o.tot||z(),cod:[null,null],ten:[[],[]],passo:'scegli',ev:null,fs:null})},
+ giudica=(c,g)=>{let n=0,b=0;const a=[],d=[];c.forEach((x,i)=>x===g[i]?n++:(a.push(x),d.push(g[i])));for(const x of a){const i=d.indexOf(x);if(i>=0){b++;d.splice(i,1)}}return[n,b]},
+ // Un segno per colore: 2 posto giusto, 1 c'e' ma altrove, 0 niente. La somma torna sempre con giudica
+ segni=(c,g)=>{const m=g.map((x,i)=>x===c[i]?2:0),d=c.filter((x,i)=>x!==g[i]);g.forEach((x,i)=>{if(m[i])return;const j=d.indexOf(x);if(j>=0){m[i]=1;d.splice(j,1)}});return m};
+GAMES.codice=board({name:'Indovina il codice',cat:'tavolo',np:[2],games:true,to:()=>[1,3],MAX:9,giudica,segni,casaN:'Modo facile',casaSi:true,casa:'Vedi quali colori sono giusti, non solo quanti.',info:'Ognuno nasconde una fila di 4 colori. A turno provate a indovinare quella dell\'altro, con gli indizi.',
+ start(o){const{z,...s}=base('codice',o);return Object.assign(s,{tot:o.tot||z(),nostre:!!o.nostre,cod:[null,null],ten:[[],[]],passo:'scegli',ev:null,fs:null})},
  who:s=>s.phase!=='play'?[]:s.passo==='scegli'?[0,1].filter(p=>!s.cod[p]):[s.turn],vale:g=>Array.isArray(g)&&g.length===LUN&&g.every(x=>x>=0&&x<COL6&&x%1===0),
  play(s0,p,a){if(s0.phase!=='play'||!a||!this.vale(a.g)||!this.who(s0).includes(p))return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
   if(s.passo==='scegli'){s.cod[p]=a.g;if(s.cod.every(Boolean)){s.passo='gioca';s.turn=s.first}return s}
@@ -542,39 +544,41 @@ GAMES.codice=board({name:'Indovina il codice',cat:'tavolo',np:[2],games:true,to:
   // Chi comincia ha un tentativo in piu': l'altro puo' sempre pareggiare i turni
   if(p!==s.first){const ok=[0,1].map(q=>s.ten[q].at(-1)?.[1]===LUN);if(ok[0]||ok[1]){const w=ok[0]&&ok[1]?-1:+ok[1];closeGame(s,w);s.last=null;s.fs={n:s.n,k:w<0?'codpari':'codice',p:w<0?null:w,v:'L\'hanno trovato tutti e due',fin:1}}else if(s.ten[p].length>=this.MAX){closeGame(s,-1);s.last=null;s.fs={n:s.n,k:'codpari',v:'Tentativi finiti',fin:1}}}return s},
  ritardo:()=>1500,pausa:()=>1700,
- cpu(s,p){if(s.passo==='scegli')return{g:pickOne(TUTTI6)};const l=TUTTI6.filter(c=>s.ten[p].every(([g,n,b])=>{const r=giudica(c,g);return r[0]===n&&r[1]===b}));return{g:s.ten[p].length&&s.ten[p].length<4&&!rnd(3)?pickOne(TUTTI6):pickOne(l)}}});
+ cpu(s,p){if(s.passo==='scegli')return{g:pickOne(TUTTI6)};const l=TUTTI6.filter(c=>s.ten[p].every(([g,n,b])=>{if(s.nostre)return segni(c,g).join()===segni(s.cod[1-p],g).join();const r=giudica(c,g);return r[0]===n&&r[1]===b}));return{g:s.ten[p].length&&s.ten[p].length<4&&!rnd(s.nostre?2:3)?pickOne(TUTTI6):pickOne(l)}}});
 }
 
 // ---- 13 indizi: ognuno vede il caso degli altri ma non il suo. Carta = tipo*10+colore (0 persona, 1 luogo, 2 arma)
 {
-const CARTEI=[['Cuoca','Marinaio','Giardiniera','Bagnino','Ballerina','Postino','Infermiera','Notaio','Contessa','Barbiere'],['Cantina','Porto','Parco','Spiaggia','Teatro','Ufficio','Ospedale','Cimitero','Biblioteca','Piazza'],['Coltello','Fiocina','Forbici','Fionda','Arco','Martello','Siringa','Pistola','Candelabro','Balestra']],
+const CARTEI=[['Cuoca','Marinaio','Fioraia','Bagnino','Ballerina','Postino','Infermiera','Notaio','Contessa','Barbiere'],['Cantina','Porto','Parco','Spiaggia','Teatro','Ufficio','Ospedale','Cimitero','Biblioteca','Piazza'],['Coltello','Fiocina','Forbici','Fionda','Arco','Martello','Siringa','Pistola','Candela','Balestra']],
  PRIMA=[[0,2,4,6,8],[0,4,5,6,8],[0,2,5,6,8]],CATEI=['Donne','Uomini','Al chiuso','All\'aperto','Armi da vicino','Armi da lontano'],COLI=['rosso','blu','verde','giallo','viola','arancio','bianco','nero','marrone','rosa'],
  tipo=c=>c/10|0,colI=c=>c%10,catI=c=>tipo(c)*2+ +!PRIMA[tipo(c)].includes(colI(c)),conta=(l,d)=>l.filter(c=>d<10?colI(c)===d:catI(c)===d-10).length;
-GAMES.indizi=board({name:'13 indizi',cat:'tavolo',np:[2,3,4,5,6],games:true,to:()=>[1,3],info:'Ognuno ha un delitto da risolvere: persona, luogo e arma. Le tue tre carte le vedono tutti, tranne te. Fai domande e arrivaci per primo.',
+GAMES.indizi=board({name:'13 indizi',cat:'tavolo',np:[2,3,4,5,6],games:true,to:()=>[1,3],casaN:'Modo facile',casaSi:true,casa:'Una mossa a testa, senza lenti da contare.',info:'Chi è stato, dove e con cosa? Le tue tre carte le vedono gli altri, tu no. Fai domande e scoprile per primo.',
+ // senza: niente lenti. scelta: in 2, regola completa, si sceglie quale segreta contare
+ senza:s=>s.np===2||!!s.nostre,scelta:s=>s.np===2&&!s.nostre,dritta:s=>s.np===2&&!!s.nostre,COLB:[['rossa','rosse'],['blu','blu'],['verde','verdi'],['gialla','gialle'],['viola','viola'],['arancio','arancio'],['bianca','bianche'],['nera','nere'],['marrone','marroni'],['rosa','rosa']],TIPI:[['donna','donne'],['uomo','uomini'],['luogo al chiuso','luoghi al chiuso'],['luogo all\'aperto','luoghi all\'aperto'],['arma da vicino','armi da vicino'],['arma da lontano','armi da lontano']],
  CARTEI,CATEI,COLI,tipo,colI,catI,conta,nome:c=>CARTEI[tipo(c)][colI(c)],domanda:d=>d<10?'carte color '+COLI[d]:CATEI[d-10].toLowerCase(),
  // I colori in gioco sono 4 piu' i giocatori: cosi' ognuno ha sempre 13 carte possibili
  start(o){const{z,...s}=base('indizi',o),n=o.np,K=4+n,P=[0,1,2].map(t=>mix(Array.from({length:K},(_,i)=>t*10+i))),h=fill(n,()=>P.map(l=>l.pop())),r=mix(P.flat());h.forEach(x=>x.push(r.pop(),r.pop()));
   // Dalle 5 carte si passa a sinistra un caso, meglio se non tutto dello stesso colore
   const mio=[],nasc=[];h.forEach((x,p)=>{let c;for(let i=0;i<20;i++){const m=mix(x);c=[0,1,2].map(t=>m.find(y=>tipo(y)===t));if(new Set(c.map(colI)).size>1)break}mio[(p+1)%n]=c;nasc[p]=x.filter(y=>!c.includes(y))});
-  return Object.assign(s,{tot:o.tot||z(),id:rnd(1e9),K,mio,nasc,inf:r,visti:fill(n,()=>[]),lenti:Array(n).fill(1),ris:8-n,log:[],ev:null,fs:null})},
+  return Object.assign(s,{tot:o.tot||z(),nostre:!!o.nostre,id:rnd(1e9),K,mio,nasc,inf:r,visti:fill(n,()=>[]),lenti:Array(n).fill(1),ris:8-n,log:[],ev:null,fs:null})},
  vede(s,p){return[...s.mio.flatMap((m,q)=>q===p?[]:m),...s.nasc[p]]},
  // La lente spesa va a chi non ne ha (il primo in senso orario), altrimenti torna al mucchio
  rende(s,p){s.lenti[p]--;for(let i=1;i<s.np;i++){const q=(p+i)%s.np;if(!s.lenti[q]){s.lenti[q]++;return}}s.ris++},
- passa(s,p){if(s.np>2&&s.lenti[p])return;const q=(p+1)%s.np;s.turn=q;if(s.np>2&&!s.lenti[q]){if(s.ris)s.ris--;else{const m=s.lenti.indexOf(Math.max(...s.lenti));s.lenti[m]--}s.lenti[q]++}},
- play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a)return null;const s=clone(s0),due=s.np===2;s.n++;s.last=null;s.fs=null;
-  if(a.chiedi){const[q,d,l]=a.chiedi;if(!(q>=0&&q<s.np)||q===p||!(d>=0&&d<16)||d%1||d<10&&d>=s.K||due&&l!==0&&l!==1)return null;const v=due?[...s.mio[p],s.nasc[q][l]]:this.vede(s,q),n=conta(v,d);if(!due){s.lenti[p]--;s.lenti[q]++}s.log.push({p,q,d,n,...(due&&{l})});s.ev={p,t:'chiedi'};this.passa(s,p);return s}
-  if(a.info!=null){const c=s.inf[a.info];if(c===undefined||s.visti[p].includes(a.info))return null;if(!due)this.rende(s,p);s.visti[p].push(a.info);s.log.push({p,i:a.info});s.ev={p,t:'info',i:a.info};this.passa(s,p);return s}
+ passa(s,p){const l=!this.senza(s);if(l&&s.lenti[p])return;const q=(p+1)%s.np;s.turn=q;if(l&&!s.lenti[q]){if(s.ris)s.ris--;else{const m=s.lenti.indexOf(Math.max(...s.lenti));s.lenti[m]--}s.lenti[q]++}},
+ play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a)return null;const s=clone(s0),due=this.scelta(s),senza=this.senza(s);s.n++;s.last=null;s.fs=null;
+  if(a.chiedi){const[q,d,l]=a.chiedi;if(!(q>=0&&q<s.np)||q===p||!(d>=0&&d<16)||d%1||d<10&&d>=s.K||due&&l!==0&&l!==1)return null;const v=this.dritta(s)?s.mio[p]:due?[...s.mio[p],s.nasc[q][l]]:this.vede(s,q),n=conta(v,d);if(!senza){s.lenti[p]--;s.lenti[q]++}s.log.push({p,q,d,n,...(due&&{l})});s.ev={p,t:'chiedi'};this.passa(s,p);return s}
+  if(a.info!=null){const c=s.inf[a.info];if(c===undefined||s.visti[p].includes(a.info))return null;if(!senza)this.rende(s,p);s.visti[p].push(a.info);s.log.push({p,i:a.info});s.ev={p,t:'info',i:a.info};this.passa(s,p);return s}
   const x=a.accusa;if(!Array.isArray(x)||x.length!==3||x.some((c,t)=>!(c>=t*10&&c<t*10+s.K)||c%1))return null;const v=this.vede(s,p);if(x.some(c=>v.includes(c)))return null;
   const ok=x.every((c,t)=>c===s.mio[p][t]);s.log.push({p,x,ok});s.ev={p,t:'accusa'};if(ok){chiudiI(s,p,{k:'risolto',p,v:x.map(c=>this.nome(c)).join(', ')});return s}
-  if(!due){this.rende(s,p);s.ris+=s.lenti[p];s.lenti[p]=0}s.fs={n:s.n,k:'innocente',p};this.passa(s,p);return s},
+  if(!senza){this.rende(s,p);s.ris+=s.lenti[p];s.lenti[p]=0}s.fs={n:s.n,k:'innocente',p};this.passa(s,p);return s},
  ritardo:()=>500,pausa:()=>2300,
  // Casi ancora possibili per p, viste tutte le risposte: per ogni testimone deve esistere una coppia di carte nascoste che torna
  casi(s,p,sente=()=>true){const v=[...this.vede(s,p),...s.visti[p].map(i=>s.inf[i])],lib=[];for(let t=0;t<3;t++)lib.push(Array.from({length:s.K},(_,i)=>t*10+i).filter(c=>!v.includes(c)));const tutte=lib.flat(),dom={};for(const[i,e]of s.log.entries())if(e.d!=null&&e.q!==p&&sente(e,i))(dom[e.q]=dom[e.q]||[]).push(e);
   const no=s.log.filter(e=>e.x&&!e.ok&&e.p===p).map(e=>e.x.join()),noti={};for(const q in dom)noti[q]=s.mio.flatMap((m,k)=>k===p||k===+q?[]:m);const out=[];
-  for(const a of lib[0])for(const b of lib[1])for(const c of lib[2]){const x=[a,b,c];if(no.includes(x.join()))continue;let ok=true;for(const q in dom){const resto=tutte.filter(y=>!x.includes(y));if(!resto.some((y,i)=>resto.some((w,j)=>i!==j&&(s.np>2?i<j:true)&&dom[q].every(e=>conta([...noti[q],...x,...(s.np===2?[e.l?w:y]:[y,w])],e.d)===e.n)))){ok=false;break}}if(ok)out.push(x)}return out},
+  for(const a of lib[0])for(const b of lib[1])for(const c of lib[2]){const x=[a,b,c];if(no.includes(x.join()))continue;let ok=true;for(const q in dom){if(this.dritta(s)){if(!dom[q].every(e=>conta(x,e.d)===e.n)){ok=false;break}continue}const resto=tutte.filter(y=>!x.includes(y));if(!resto.some((y,i)=>resto.some((w,j)=>i!==j&&(!this.scelta(s)?i<j:true)&&dom[q].every(e=>conta([...noti[q],...x,...(this.scelta(s)?[e.l?w:y]:[y,w])],e.d)===e.n)))){ok=false;break}}if(ok)out.push(x)}return out},
  // Il computer ricorda le risposte che ha avuto lui, ma solo una parte di quelle degli altri: altrimenti e' imbattibile
- cpu(s,p){const c=this.casi(s,p,(e,i)=>e.p===p||(s.id+i*7919+p*104729)%10<(s.np===2?5:3));if(c.length===1||c.length===2&&!rnd(3))return{accusa:pickOne(c)};const l=s.inf.map((_,i)=>i).filter(i=>!s.visti[p].includes(i));if(l.length&&!rnd(6))return{info:pickOne(l)};
-  let b=null;for(let i=0;i<4;i++){const d=rnd(3)?10+rnd(6):rnd(s.K),q=(p+1+rnd(s.np-1))%s.np,k={};for(const x of c){const n=conta(x,d);k[n]=(k[n]||0)+1}const v=Math.max(...Object.values(k),0)+rnd(3);if(!b||v<b[0])b=[v,q,d]}return{chiedi:[b[1],b[2],...(s.np===2?[rnd(2)]:[])]}}});
+ cpu(s,p){const c=this.casi(s,p,(e,i)=>e.p===p||(s.id+i*7919+p*104729)%10<(s.np===2?4:3));if(c.length===1||c.length===2&&!rnd(3)||c.length<7&&s.log.length>10*s.np&&!rnd(3))return{accusa:pickOne(c)};const l=s.inf.map((_,i)=>i).filter(i=>!s.visti[p].includes(i));if(l.length&&!rnd(6))return{info:pickOne(l)};
+  let b=null;for(let i=0;i<(this.dritta(s)?1:4);i++){const d=rnd(3)?10+rnd(6):rnd(s.K),q=(p+1+rnd(s.np-1))%s.np,k={};for(const x of c){const n=conta(x,d);k[n]=(k[n]||0)+1}const v=Math.max(...Object.values(k),0)+rnd(3);if(!b||v<b[0])b=[v,q,d]}return{chiedi:[b[1],b[2],...(this.scelta(s)?[rnd(2)]:[])]}}});
 const chiudiI=(s,w,f)=>{closeGame(s,w);s.last=null;s.fs={n:s.n,...f,fin:1}};
 
 // ---- Numeri fortunati: giardino 4x4, numeri crescenti in ogni riga e colonna. Tessera = colore*20 + numero-1
