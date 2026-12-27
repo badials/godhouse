@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-27-3"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-27-4"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -464,8 +464,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-27-3"></script>
-<script src="viste.js?v=2026-12-27-3"></script><script src="scala.js?v=2026-12-27-3"></script><script src="scala-viste.js?v=2026-12-27-3"></script><script src="tavolo.js?v=2026-12-27-3"></script><script src="parole.js?v=2026-12-27-3"></script><script src="tavolo-viste.js?v=2026-12-27-3"></script><script src="amici.js?v=2026-12-27-3"></script><script src="azione.js?v=2026-12-27-3"></script><script src="amici-viste.js?v=2026-12-27-3"></script><script src="jungo.js?v=2026-12-27-3"></script><script src="jungo-viste.js?v=2026-12-27-3"></script><script src="sium.js?v=2026-12-27-3"></script>
+<script src="giochi.js?v=2026-12-27-4"></script>
+<script src="viste.js?v=2026-12-27-4"></script><script src="scala.js?v=2026-12-27-4"></script><script src="scala-viste.js?v=2026-12-27-4"></script><script src="tavolo.js?v=2026-12-27-4"></script><script src="parole.js?v=2026-12-27-4"></script><script src="tavolo-viste.js?v=2026-12-27-4"></script><script src="amici.js?v=2026-12-27-4"></script><script src="azione.js?v=2026-12-27-4"></script><script src="amici-viste.js?v=2026-12-27-4"></script><script src="jungo.js?v=2026-12-27-4"></script><script src="jungo-viste.js?v=2026-12-27-4"></script><script src="hockey.js?v=2026-12-27-4"></script><script src="hockey-viste.js?v=2026-12-27-4"></script><script src="sium.js?v=2026-12-27-4"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -714,7 +714,7 @@ const act=a=>{if(!S||busy||talking||showing)return;const p=view,G=cur();if(mode=
 function choose(t,b,f){const P=$('pick');P.innerHTML=`<h2>${t}</h2><div class="cols">${b}</div><button data-k="">Annulla</button>`;P.hidden=false;P.onclick=e=>{const q=e.target.closest('button');if(!q)return;P.hidden=true;if(q.dataset.k!=='')f(+q.dataset.k)}}
 function drawBoard(s,G,F,H){const okB=bDone&&bDone.key===code+mode&&bDone.s!==s;if(!bDone||bDone.key!==code+mode||bDone.s!==s)bPend={old:snapB(),P:okB&&bDone.view===view&&bDone.s.n<s.n?bDone.s:null,cambio:okB&&bDone.view!==view};bDone={s,view,key:code+mode};grounded();const W=VIEWS[s.game],canAct=!showing&&!busy&&!talking&&s.phase==='play'&&!s.bots[view],mine=canAct&&G.who(s).includes(view);
  $('game').className='board g-'+s.game+(G.hand?' mano':'');$('score').innerHTML='';$('wins').textContent=s.tot?toText(s).replace('a chi arriva ',''):'';
- const V=nowV={s,G,F,H,view,mine,canAct,net:mode==='net',key:code+mode,log:chatLog,nm,esc,say,act,choose,pic,card,back,redraw:()=>S&&draw(),quieto:()=>!talking&&!showing,free:()=>S===s&&!busy&&!talking&&!showing&&!s.bots[view],viva:()=>!!S},on=showing?-1:s.step==='pos'?-1:s.turn;
+ const V=nowV={s,G,F,H,view,mine,canAct,net:mode==='net',same:mode==='same',rete:mode==='net'&&FB?{cod:code,cambia:FB.change,guarda:FB.watch,finta:FB.finta}:null,sost:p=>update(x=>x.phase==='play'&&!x.bots[p]?{...x,n:x.n+1,last:null,fs:null,ev:null,bots:x.bots.map((b,i)=>i===p||b)}:null),key:code+mode,log:chatLog,nm,esc,say,act,choose,pic,card,back,redraw:()=>S&&draw(),quieto:()=>!talking&&!showing,free:()=>S===s&&!busy&&!talking&&!showing&&!s.bots[view],viva:()=>!!S},on=showing?-1:s.step==='pos'?-1:s.turn;
  $('seats').className='chips'+(s.np>2?' tanti':'');$('seats').innerHTML=W.nochips?'':s.names.map((n,p)=>`<div data-p="${p}" class="${s.phase==='play'&&p===on?'on':''}">${pic(p)}<span>${nm(n)}</span><small>${W.chip?.(V,p)??''}</small>${s.tot&&s.to>1?`<b>${s.tot[side(s,p)]}</b>`:''}</div>`).join('');
  // Quello che si sta scrivendo e la posizione di scorrimento restano dove sono
  const el=F.contains(document.activeElement)&&document.activeElement.name?document.activeElement:null,txt=Object.fromEntries([...F.querySelectorAll('input')].map(i=>[i.name,i.value])),foc=el&&[el.name,el.selectionStart,el.selectionEnd],top=F.scrollTop,l0=F.querySelector('.log'),stick=!l0||l0.scrollHeight-l0.scrollTop-l0.clientHeight<30,lt=l0?.scrollTop;
@@ -955,7 +955,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-27-3';let newest='';
+const VERSION='2026-12-27-4';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -1027,5 +1027,5 @@ $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-27-3"></script>
+<script type="module" src="online.js?v=2026-12-27-4"></script>
 </body></html>
