@@ -82,7 +82,7 @@ GAMES.basket=board({name:'Basket',cat:'azione',np:[2],online:true,POSTI,KH,KR,KB
   if(s.passo==='tempo'){if(a.tempo)return Date.now()>=s.fine-900?this.fine(s):null;if(a.c!==2&&a.c!==3||Date.now()>s.fine+2500||Date.now()<s.ini)return null;s.pts[p]+=a.c;s.fatti[p]++;s.ev={t:'punto',p,v:a.c};return s}
   if(s.turn!==p||!Array.isArray(a.t)||!num(...a.t)||Math.abs(a.t[0])>.5||Math.abs(a.t[1])>.6)return null;const k=this.posto(s),t=a.t.map(x=>Math.round(x*1e4)/1e4),r=tira(k,t),v=r.ok?POSTI[k][2]:0;s.tiro={p,k,t,ok:r.ok,te:Math.round(r.te),ms:Math.round(r.ms)};s.fatti[p]++;s.pts[p]+=v;s.sto[p].push(v);if(v&&r.pul)s.fs={n:s.n,k:'baspul',p,v};s.turn=1-p;
   const[A,B]=s.fatti;if(A===B&&A>=s.lun){if(s.pts[0]!==s.pts[1]||A>=s.lun+10)return this.fine(s);if(A===s.lun)s.fs={n:s.n,k:'basoltre',p:null}}return s},
- cpu(s,p){if(s.passo==='tempo')return{c:rnd(4)?2:3};return{t:[ga()*.034,ga()*.034]}},
+ cpu(s,p){if(s.passo==='pronti')return{ok:1};if(s.passo==='tempo')return{c:rnd(4)?2:3};return{t:[ga()*.034,ga()*.034]}},
  ritardo:s=>s.tiro?(s.fs?.k==='baspul'?s.tiro.te+350:s.tiro.ms+250):0,pausa:s=>s.passo==='tempo'?Math.max(0,s.ini-Date.now())+2300+rnd(3300):(s.tiro?.ms||0)+2300+(s.fs?1700:0)});
 
 // ================= Braccio di ferro. Tre prove di 3-4 secondi che si alternano; ognuno manda la sua forza (0-100) e il braccio si sposta. pos>0: vince il giocatore 0

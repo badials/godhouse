@@ -119,5 +119,5 @@ GAMES.labirinto=coop({name:'Labirinto a comandi divisi',cat:'azione',cpuNp:2,MIS
   if(s.c===s.u&&!s.ch.length){s.lv++;s.vite=Math.min(3,s.vite+1);if(s.lv>=s.liv)return esce(s,1,'lbfuori',{v:s.mosse});s.fs={n:s.n,k:'lblivello',p:null,v:s.lv+1,w:s.liv};s.ev={t:'livello'};return this.livello(s)}
   if(--s.sc<=0&&s.np>1){this.comandi(s);s.ev.scambio=1}return s},
  ritardo:s=>s.ev?.t==='livello'?100:s.mv?s.mv.st.length*110+100:100,pausa:s=>700+rnd(700)+(s.mv?s.mv.st.length*110:0),cpu(s,p){if(s.passo==='pronti')return{ok:1};const r=this.meta(s);return r&&s.com[r[0]]===p?{d:r[0],l:s.lv}:null}});
-delete GAMES.x_coop;var COOP={esce,pronti,inizio,scaduto,coop,umani};
+delete GAMES.x_coop;var COOP={esce,pronti,inizio,scaduto,coop,umani,dedalo,passo,strada};
 }
