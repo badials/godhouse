@@ -2,38 +2,51 @@
 {
 const T3=x=>Math.round(x*1000)/1000,gau=()=>{let t=-6;for(let i=0;i<12;i++)t+=Math.random();return t},zeri=s=>Array(s.np).fill(0),tuttiQui=s=>s.names.map((_,i)=>i);
 
-// ---- Bowling. Misure in pollici come in una pista vera: larga 41,5, primo birillo a 720, palla 8,5, birillo alto 15
-const LX=20.75,PY=720,RP=4.25,RB=2.25,MURO=29,FOSSA=780,BIR=[[0,0],[-6,1],[6,1],[-12,2],[0,2],[12,2],[-18,3],[-6,3],[6,3],[18,3]].map(([x,r])=>[x,PY+r*10.392]),
- // Olio fino a due terzi: la palla scivola dritta. Poi il legno asciutto fa presa e l'effetto la fa curvare
- presa=y=>y<410?.1:y<500?.1+.9*(y-410)/90:1,EFF=32,
- lancio=t=>{if(!Array.isArray(t)||t.length!==4||!t.every(Number.isFinite))return null;const c=(v,m)=>Math.max(-m,Math.min(m,v));return[c(t[0],15),c(t[1],.12),Math.max(0,Math.min(1,t[2])),c(t[3],1)]},
- // Punti piu' vicini tra due segmenti (birilli sdraiati) o punti (in piedi)
- vicini=(a,b)=>{const ux=a.X2-a.X1,uy=a.Y2-a.Y1,vx=b.X2-b.X1,vy=b.Y2-b.Y1,wx=a.X1-b.X1,wy=a.Y1-b.Y1,A=ux*ux+uy*uy,B=ux*vx+uy*vy,C=vx*vx+vy*vy,D=ux*wx+uy*wy,E=vx*wx+vy*wy,Q=A*C-B*B;let s=Q>1e-6?(B*E-C*D)/Q:0;s=s<0?0:s>1?1:s;let t=C>1e-6?(B*s+E)/C:0;if(t<0||t>1){t=t<0?0:1;s=A>1e-6?(t*B-D)/A:0;s=s<0?0:s>1?1:s}return[a.X1+ux*s,a.Y1+uy*s,b.X1+vx*t,b.Y1+vy*t]},
- urto=(a,b,R,e)=>{const[p,q,u,v]=vicini(a,b);let nx=u-p,ny=v-q,d=nx*nx+ny*ny;if(d>=R*R)return 0;d=Math.sqrt(d);if(d<1e-6){nx=0;ny=1}else{nx/=d;ny/=d}const m=a.im+b.im,s=(R-d)/m;a.x-=nx*s*a.im;a.y-=ny*s*a.im;b.x+=nx*s*b.im;b.y+=ny*s*b.im;
-  const ax=p-a.x,ay=q-a.y,bx=u-b.x,by=v-b.y,ra=ax*ny-ay*nx,rb=bx*ny-by*nx,vn=(b.vx-b.w*by-a.vx+a.w*ay)*nx+(b.vy+b.w*bx-a.vy-a.w*ax)*ny;if(vn>=0)return 0;const J=-(1+e)*vn/(m+ra*ra*a.ii+rb*rb*b.ii);a.vx-=J*nx*a.im;a.vy-=J*ny*a.im;b.vx+=J*nx*b.im;b.vy+=J*ny*b.im;a.w-=J*ra*a.ii;b.w+=J*rb*b.ii;return J},
- cade=(b,J)=>{if(b.k||J<=0)return;const v=Math.sqrt(b.vx*b.vx+b.vy*b.vy);if(v<4.5)return;b.dx=b.vx/v;b.dy=b.vy/v;b.k=.02;b.kv=2.6+v*.03;b.giu=true},
- estremi=b=>{b.X1=b.x-b.dx*b.k*5.8;b.Y1=b.y-b.dy*b.k*5.8;b.X2=b.x+b.dx*b.k*7.2;b.Y2=b.y+b.dy*b.k*7.2;b.ii=b.k*b.k/24},
- // Tiro intero. su = birilli in piedi (10 vero/falso). Restituisce chi resta in piedi; film: una foto ogni 1/60 di secondo
- strike=(t0,su,film)=>{const[x0,d,f,e]=t0,V=230+f*170,p={x:x0,y:0,vx:d*V,vy:V,im:1/4.3,ii:0,w:0,X1:0,Y1:0,X2:0,Y2:0},P=BIR.map(([x,y],i)=>su[i]?{x,y,vx:0,vy:0,k:0,kv:0,dx:0,dy:1,w:0,im:1,ii:0,giu:false,via:false}:null),ur=[],foto=film?[]:null;let t=0,can=0,n=0,imp=0,primo=null;
-  const scatta=()=>foto.push({p:[p.x,p.y,can],b:P.map(b=>b&&!b.via?[b.x,b.y,b.k,b.dx,b.dy]:null)});if(film)scatta();
-  for(;p.y<690&&n<2400;){const D=1/240,m=presa(p.y);if(!can){p.vx+=e*EFF*m*D;p.vy-=16*m*D;if(p.x<-LX||p.x>LX){can=p.x<0?-1:1;ur.push([t,'c'])}}else p.x+=(can*(LX+4.6)-p.x)*.12;if(can)p.vx=0;p.x+=p.vx*D;p.y+=p.vy*D;t+=D;n++;if(film&&n%4===0)scatta()}
-  const D=1/960;let c=0,fermi=0;for(;c<960*3.1;){
-   if(p.y<FOSSA+30){if(!can){p.vx+=e*EFF*D;if(p.x<-LX||p.x>LX){can=p.x<0?-1:1}}else{p.x+=(can*(LX+4.6)-p.x)*.03;p.vx=0}p.x+=p.vx*D;p.y+=p.vy*D;p.X1=p.X2=p.x;p.Y1=p.Y2=p.y}
-   let moto=p.y<FOSSA+30;
-   for(const b of P){if(!b||b.via)continue;if(b.vx||b.vy||b.w){const l=Math.sqrt(b.vx*b.vx+b.vy*b.vy),a=(b.k?b.x<-LX||b.x>LX?330:50:260)*D;if(l<=a)b.vx=b.vy=0;else{b.vx-=b.vx/l*a;b.vy-=b.vy/l*a}b.w-=b.w*1.6*D;if(b.w<.02&&b.w>-.02&&!b.vx&&!b.vy)b.w=0;b.x+=b.vx*D;b.y+=b.vy*D;moto=true}
-    if(b.k){if(b.k<1){b.kv+=9*D;b.k=Math.min(1,b.k+b.kv*D);moto=true}if(b.w){const u=b.dx-b.w*D*b.dy,v=b.dy+b.w*D*b.dx,l=Math.sqrt(u*u+v*v);b.dx=u/l;b.dy=v/l}}
-    if(b.x<-MURO){b.x=-MURO;b.vx=Math.abs(b.vx)*.62;ur.push([t,'m'])}else if(b.x>MURO){b.x=MURO;b.vx=-Math.abs(b.vx)*.62;ur.push([t,'m'])}
-    if(b.y>FOSSA){b.via=true;b.giu=true;continue}if(!b.k&&(b.x<-LX||b.x>LX))cade(b,9);estremi(b)}
-   if(!can)for(const b of P){if(!b||b.via)continue;const X=b.x-p.x,Y=b.y-p.y;if(X*X+Y*Y>300)continue;const j=urto(p,b,RP+RB-(b.k>.8?.5:0),.62);if(j){if(!imp){imp=t;primo=p.vx/p.vy}cade(b,j);ur.push([t,'b',j])}}
-   for(let i=0;i<10;i++){const a=P[i];if(!a||a.via)continue;for(let q=i+1;q<10;q++){const b=P[q];if(!b||b.via)continue;const X=b.x-a.x,Y=b.y-a.y;if(X*X+Y*Y>240)continue;const j=urto(a,b,2*RB+.3*(a.k+b.k),.78);if(j){cade(a,j);cade(b,j);if(j>6)ur.push([t,'u',j])}}}
-   t+=D;c++;if(film&&c%16===0)scatta();if(!moto){if(++fermi>300)break}else fermi=0}
-  return{su:P.map(b=>!!b&&!b.giu),ms:Math.round(t*1000),imp:Math.round(imp*1000),foto,urti:ur,can,ang:primo}};
+// ---- Bowling. Misure in pollici come in una pista vera: larga 41,5, primo birillo a 720, palla 8,5, birillo alto 15 col peso a 5,8 da terra
+const LX=20.75,PY=720,RP=4.25,MURO=29,BIR=[[0,0],[-6,1],[6,1],[-12,2],[0,2],[12,2],[-18,3],[-6,3],[6,3],[18,3]].map(([x,r])=>[x,PY+r*10.392]),
+ lancio=t=>{if(!Array.isArray(t)||t.length!==4||!t.every(Number.isFinite))return null;const c=(v,m)=>Math.max(-m,Math.min(m,v));return[c(t[0],15),c(t[1],.12),Math.max(0,Math.min(1,t[2])),c(t[3],1)]};
+// Palla: striscia, prende il legno e poi rotola. L'attrito spinge contro lo strisciamento tra palla e pista, da li' nasce la curva
+const FOND=784,PU=[[1.35,1.33],[2.9,2.05],[4.6,2.39],[6.2,2.12],[7.7,1.5],[9.2,1.02],[10.6,.95],[12.1,1.15],[13.7,1.28]].map(([h,r])=>[h-5.8,r]),G0=386,OLIO=.035,LEGNO=.21,
+ attr=y=>y<430?OLIO:y<500?OLIO+(LEGNO-OLIO)*(y-430)/70:LEGNO,GIRI=150,
+ gira=(q,x,y,z,D)=>{const[a,b,c,d]=q,h=D/2;q[0]+=h*(-x*b-y*c-z*d);q[1]+=h*(x*a+y*d-z*c);q[2]+=h*(y*a+z*b-x*d);q[3]+=h*(z*a+x*c-y*b);const l=1/Math.sqrt(q[0]*q[0]+q[1]*q[1]+q[2]*q[2]+q[3]*q[3]);q[0]*=l;q[1]*=l;q[2]*=l;q[3]*=l},
+ // Corpi rigidi veri: ogni birillo ha posizione, rotazione nello spazio, urti e attrito in tre dimensioni. Solo + - * / e radici, cosi' ogni telefono calcola lo stesso tiro
+ giu3=(b)=>{const[w,x,y,z]=b.q;b.ax=2*(x*z+w*y);b.ay=2*(y*z-w*x);b.az=1-2*(x*x+y*y)},
+ colpo=(A,B,px,py,pz,nx,ny,nz,e,mu)=>{// n va da A verso B; B puo' mancare (pavimento e pareti)
+  const ax=px-A.x,ay=py-A.y,az=pz-A.z,bx=B?px-B.x:0,by=B?py-B.y:0,bz=B?pz-B.z:0;let vx=-(A.vx+A.wy*az-A.wz*ay),vy=-(A.vy+A.wz*ax-A.wx*az),vz=-(A.vz+A.wx*ay-A.wy*ax);if(B){vx+=B.vx+B.wy*bz-B.wz*by;vy+=B.vy+B.wz*bx-B.wx*bz;vz+=B.vz+B.wx*by-B.wy*bx}
+  const vn=vx*nx+vy*ny+vz*nz;if(vn>=0)return 0;
+  const inv=(b,rx,ry,rz,ux,uy,uz)=>{const tx=ry*uz-rz*uy,ty=rz*ux-rx*uz,tz=rx*uy-ry*ux,d=b.ax*tx+b.ay*ty+b.az*tz;return b.im+(tx*tx+ty*ty+tz*tz)*b.ip+d*d*(b.ia-b.ip)},
+   dai=(b,rx,ry,rz,jx,jy,jz)=>{b.vx+=jx*b.im;b.vy+=jy*b.im;if(!b.palla)b.vz+=jz*b.im;const tx=ry*jz-rz*jy,ty=rz*jx-rx*jz,tz=rx*jy-ry*jx,d=(b.ax*tx+b.ay*ty+b.az*tz)*(b.ia-b.ip);b.wx+=tx*b.ip+b.ax*d;b.wy+=ty*b.ip+b.ay*d;b.wz+=tz*b.ip+b.az*d};
+  const J=-(1+(vn<-9?e:0))*vn/(inv(A,ax,ay,az,nx,ny,nz)+(B?inv(B,bx,by,bz,nx,ny,nz):0));let tx=vx-vn*nx,ty=vy-vn*ny,tz=vz-vn*nz,l=Math.sqrt(tx*tx+ty*ty+tz*tz),F=0;if(l>1e-4){tx/=l;ty/=l;tz/=l;F=l/(inv(A,ax,ay,az,tx,ty,tz)+(B?inv(B,bx,by,bz,tx,ty,tz):0));if(F>mu*J)F=mu*J}
+  const jx=J*nx-F*tx,jy=J*ny-F*ty,jz=J*nz-F*tz;dai(A,ax,ay,az,-jx,-jy,-jz);if(B)dai(B,bx,by,bz,jx,jy,jz);return J},
+ pav=(x,y)=>y>FOND?-16:x<-LX||x>LX?-3:0;
+let ult3={k:''};
+const strike=(t0,su)=>{const chi=t0.join()+su.map(Number).join('');if(ult3.k===chi)return ult3.r;const[x0,d,f,e]=t0,V=240+f*165,b={palla:1,x:x0,y:0,z:RP,vx:d*V,vy:V,vz:0,im:1/4.4,ip:1/(4.4*.36*RP*RP),ia:1/(4.4*.36*RP*RP),ax:0,ay:0,az:1,wx:-V*.3/RP,wy:e*GIRI/RP,wz:-e*9,q:[1,0,0,0]},
+  P=BIR.map(([x,y],i)=>su[i]?{x,y,z:5.8,vx:0,vy:0,vz:0,wx:0,wy:0,wz:0,q:[1,0,0,0],ax:0,ay:0,az:1,im:1,ip:1/15.5,ia:1/1.9,sv:false,fe:0,via:false}:null),ur=[],foto=[];let t=0,can=0,imp=0,ang=0;
+ const scatta=()=>foto.push({p:[b.x,b.y,can,...b.q],b:P.map(b=>b&&!b.via?[b.x,b.y,b.z,...b.q]:null)}),
+  corri=D=>{if(can){b.x+=(can*(LX+4.6)-b.x)*28*D;b.vx=0;b.vy-=b.vy*.12*D;b.wx=-b.vy/RP;b.wy*=1-2*D;b.wz*=1-2*D}else{const ux=b.vx-b.wy*RP,uy=b.vy+b.wx*RP,l=Math.sqrt(ux*ux+uy*uy);if(l>.6){const a=attr(b.y)*G0*D,k=Math.min(1,a*3.78/l)*l/3.78;b.vx-=k*ux/l;b.vy-=k*uy/l;b.wy+=k*ux/l/(.36*RP);b.wx-=k*uy/l/(.36*RP)}if(b.x<-LX||b.x>LX){can=b.x<0?-1:1;ur.push([t,'c'])}}b.x+=b.vx*D;b.y+=b.vy*D;gira(b.q,b.wx,b.wy,b.wz,D)};
+ scatta();let n=0;for(;b.y<700&&n<2400;){corri(1/240);t+=1/240;if(++n%4===0)scatta()}
+ const D=1/600;let c=0,quiete=0;for(;c<600*3.2;){let moto=false;if(b.y<FOND+40){corri(D);moto=true}
+  for(const o of P){if(!o||o.via||!o.sv)continue;moto=true;o.vz-=G0*D;const s=1-.5*D,r=1-1.1*D;o.vx*=s;o.vy*=s;o.wx*=r;o.wy*=r;o.wz*=r;o.x+=o.vx*D;o.y+=o.vy*D;o.z+=o.vz*D;gira(o.q,o.wx,o.wy,o.wz,D);giu3(o);
+   let alto=0,ax=0;for(const[h,r]of PU){const X=o.x+o.ax*h,Y=o.y+o.ay*h,Z=o.z+o.az*h,g=pav(X,Y),q=g+r-Z;if(q>0){if(q>1.7&&(g!==0||q>r+1))continue;colpo(o,null,X,Y,g,0,0,-1,.32,.24);if(q>alto)alto=q}if(X<-MURO+r){ax=Math.max(ax,-MURO+r-X);const j=colpo(o,null,-MURO,Y,Z,-1,0,0,.5,.2);if(j>14)ur.push([t,'m',j])}else if(X>MURO-r){ax=Math.min(ax,MURO-r-X);const j=colpo(o,null,MURO,Y,Z,1,0,0,.5,.2);if(j>14)ur.push([t,'m',j])}if(Y>FOND+36){o.vy=Math.min(o.vy,-4);o.y-=.2}}
+   // Bordo della base: il punto piu' basso del dischetto d'appoggio
+   {const h=-5.8,az=o.az,k=Math.sqrt(1-az*az);let lx=0,ly=0,lz=0;if(k>1e-3){lx=o.ax*az/k;ly=o.ay*az/k;lz=(az*az-1)/k}const m=k<.02?k*50:1,X=o.x+o.ax*h+lx*m,Y=o.y+o.ay*h+ly*m,Z=o.z+az*h+lz*m,g=pav(X,Y),q=g-Z;if(q>0&&q<1.7){colpo(o,null,X,Y,g,0,0,-1,.1,.3);if(q>alto)alto=q}}
+   o.z+=alto*.4;o.x+=ax;if(o.z<-9||o.y>FOND+44){o.via=true;continue}
+   const v=o.vx*o.vx+o.vy*o.vy+o.vz*o.vz,w=o.wx*o.wx+o.wy*o.wy+o.wz*o.wz;if(v<5&&w<.35){if(++o.fe>70){o.sv=false;o.vx=o.vy=o.vz=o.wx=o.wy=o.wz=0}}else o.fe=0}
+  if(!can&&b.y<FOND)for(const o of P){if(!o||o.via)continue;const X=o.x-b.x,Y=o.y-b.y;if(X*X+Y*Y>330)continue;let m=0,M=null;for(const[h,r]of PU){const x=o.x+o.ax*h-b.x,y=o.y+o.ay*h-b.y,z=o.z+o.az*h-b.z,l=Math.sqrt(x*x+y*y+z*z),q=r+RP-l;if(q>m){m=q;M=[x/l,y/l,z/l]}}if(M){const[x,y,z]=M;if(!o.sv){o.sv=true;o.fe=0}if(!imp){imp=t;ang=b.vx/b.vy}const j=colpo(b,o,b.x+x*RP,b.y+y*RP,b.z+z*RP,x,y,z,.62,.12);o.x+=x*m*.9;o.y+=y*m*.9;o.z+=z*m*.5;b.x-=x*m*.1;b.y-=y*m*.1;if(j>20)ur.push([t,'b',j])}}
+  for(let i=0;i<9;i++){const A=P[i];if(!A||A.via)continue;for(let k=i+1;k<10;k++){const B=P[k];if(!B||B.via||!A.sv&&!B.sv)continue;const X=B.x-A.x,Y=B.y-A.y,Z=B.z-A.z;if(X*X+Y*Y+Z*Z>262)continue;let m=0,M=null;for(const[h,r]of PU){const x=X-A.ax*h,y=Y-A.ay*h,z=Z-A.az*h;
+     // il punto dell'altro birillo piu' vicino a questa fetta, poi solo le fette li' attorno
+     let s=-(x*B.ax+y*B.ay+z*B.az);if(s<-6||s>9.5){if(s<-8||s>11.5)continue}for(const[u,v]of PU){if(u-s>1.7||s-u>1.7)continue;const a=x+B.ax*u,b=y+B.ay*u,c=z+B.az*u,R=r+v,l=a*a+b*b+c*c;if(l<R*R){const w=Math.sqrt(l)||1e-3;if(R-w>m){m=R-w;M=[a/w,b/w,c/w,A.x+A.ax*h+a/w*r,A.y+A.ay*h+b/w*r,A.z+A.az*h+c/w*r]}}}}
+    if(M){const[x,y,z,px,py,pz]=M,j=colpo(A,B,px,py,pz,x,y,z,.66,.14);A.x-=x*m*.4;A.y-=y*m*.4;A.z-=z*m*.4;B.x+=x*m*.4;B.y+=y*m*.4;B.z+=z*m*.4;if(j>1.5){for(const o of[A,B])if(!o.sv){o.sv=true;o.fe=0}}if(j>16)ur.push([t,'u',j])}}}
+  t+=D;c++;if(c%10===0)scatta();if(!moto){if(++quiete>90)break}else quiete=0}
+ const r={su:P.map(o=>!!o&&!o.via&&o.az>.9&&o.z>4.5),ms:Math.round(t*1000),imp:Math.round(imp*1000),foto,urti:ur,can,ang};ult3={k:chi,r};return r};
 
+// Dove passa la palla all'altezza dei birilli, a pista vuota
+const lim15=x=>x<-15?-15:x>15?15:x,NO10=Array(10).fill(false),arriva=t=>{const h=strike(t,NO10).foto.find(z=>z.p[1]>713);return h&&!h.p[2]?h.p[0]:null};
 // Punteggio come sul foglio: lo strike vale 10 piu' i due tiri dopo, lo spare 10 piu' il tiro dopo. t null = non ancora sicuro
 const foglio=(l,N)=>{const pi=l.flat(),r=[];let i=0,t=0;for(let f=0;f<l.length;f++){const a=l[f],u=f===N-1;let v=null;if(u){const fin=a.length===3||a.length===2&&a[0]<10&&a[0]+a[1]<10;if(fin)v=a.reduce((x,y)=>x+y,0)}else if(a[0]===10){if(pi.length>i+2)v=10+pi[i+1]+pi[i+2]}else if(a.length===2){if(a[0]+a[1]===10){if(pi.length>i+2)v=10+pi[i+2]}else v=a[0]+a[1]}i+=a.length;if(v===null||t===null){t=null;r.push(null)}else r.push(t+=v)}return r},
  parziale=l=>{const p=l.flat();let i=0,t=0;l.forEach((a,f)=>{const s=a.reduce((x,y)=>x+y,0);t+=s;if(f<l.length-1||a.length<3&&0){if(a[0]===10&&a.length===1)t+=(p[i+1]||0)+(p[i+2]||0);else if(a.length===2&&s===10)t+=p[i+2]||0}i+=a.length});return t},
  chiuso=(a,u)=>u?a.length===3||a.length===2&&a[0]<10&&a[0]+a[1]<10:a[0]===10||a.length===2;
-GAMES.bowling=board({name:'Bowling',cat:'azione',np:[2,3,4,5,6],open:true,to:()=>[10,5,3],toTitle:'Quanti turni?',toLabel:k=>k+' turni',LX,PY,RP,BIR,FOSSA,strike,lancio,foglio,parziale,chiuso,info:'Lancia la palla col dito e falla curvare con l\'effetto. Strike e spare valgono anche i tiri dopo, come nel bowling vero.',
+GAMES.bowling=board({name:'Bowling',cat:'azione',np:[2,3,4,5,6],open:true,to:()=>[10,5,3],toTitle:'Quanti turni?',toLabel:k=>k+' turni',LX,PY,RP,BIR,FOND,strike,lancio,foglio,parziale,chiuso,info:'Lancia la palla col dito e falla curvare con l\'effetto. Strike e spare valgono anche i tiri dopo, come nel bowling vero.',
  start(o){const{z,...s}=base('bowling',o);return Object.assign(s,{pts:zeri(s),tiri:s.names.map(()=>[]),su:Array(10).fill(true),pri:null,tiro:null,dur:0,imp:0,fila:zeri(s),ev:null,fs:null})},
  play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a)return null;const t=lancio(a.t);if(!t)return null;const s=clone(s0),N=+s.to,l=s.tiri[p];s.n++;s.last=null;s.fs=null;if(!l.length||chiuso(l.at(-1),l.length===N))l.push([]);
   const f=l.at(-1),u=l.length===N,r=strike(t,s.su),giu=s.su.filter((x,i)=>x&&!r.su[i]).length;s.pri=s.su;s.tiro=t;s.dur=r.ms;s.imp=r.imp;s.su=r.su;f.push(giu);
@@ -41,9 +54,9 @@ GAMES.bowling=board({name:'Bowling',cat:'azione',np:[2,3,4,5,6],open:true,to:()=
   s.fs=st?{n:s.n,k:'bostrike',p,v:s.fila[p]}:sp?{n:s.n,k:'bospare',p}:s.ev.can?{n:s.n,k:'bocanale',p}:null;if(!s.fs)delete s.fs;s.fs??=null;s.pts[p]=parziale(l);
   if(chiuso(f,u)){s.su=Array(10).fill(true);s.turn=(p+1)%s.np;if(s.tiri.every(x=>x.length===N&&chiuso(x.at(-1),true))){winOne(s,s.pts);const w=best(s.pts);s.fs={n:s.n,k:w<0?'bopari':'bofine',p:w<0?null:w,v:Math.max(...s.pts),fin:1}}}else if(tutti)s.su=Array(10).fill(true);return s},
  ritardo:s=>s.dur+500,pausa:s=>(s.dur||0)+(s.fs?3800:1700),
- // Il computer prova qualche lancio, sceglie il migliore e poi non riesce a rifarlo identico
- cpu(s,p){const pieni=s.su.every(Boolean),in_=s.su.map((x,i)=>x?i:-1).filter(i=>i>=0),v=s.pts[p]-Math.max(...s.pts.filter((_,q)=>q!==p));let b=null;for(let k=0;k<34;k++){const e=pieni?-(.45+Math.random()*.4):Math.random()<.5?0:-(Math.random()*.5),f=.35+Math.random()*.4,i=pickOne(in_),cx=pieni?2.8:BIR[i][0]+(Math.random()-.5)*5,x0=pieni?2+Math.random()*9:-10+Math.random()*20,V=230+f*170,curva=e*(EFF*(.5*((PY-450)/V)**2+.02)),t=[x0,(cx-x0-curva)/PY,f,e],r=strike(t,s.su),g=s.su.filter((q,j)=>q&&!r.su[j]).length+(r.su.some(Boolean)?0:3)+Math.random()*.4;if(!b||g>b.g)b={g,t};if(k>16&&b.g>12.5)break}
-  const m=v>15?2.7:v<-25?1.4:2.2,t=b.t;return{t:[T3(t[0]+gau()*.55*m),Math.round((t[1]+gau()*.0028*m)*1e5)/1e5,T3(Math.max(.05,Math.min(1,t[2]+gau()*.05*m))),T3(Math.max(-1,Math.min(1,t[3]+gau()*.05*m)))]}}});
+ // Il computer sceglie dove far entrare la palla, prova pochi lanci e poi non riesce a rifare il migliore identico
+ cpu(s,p){const pieni=s.su.every(Boolean),in_=s.su.map((x,i)=>x?i:-1).filter(i=>i>=0),v=s.pts[p]-Math.max(...s.pts.filter((_,q)=>q!==p));let b=null;for(let k=0;k<4;k++){const e=pieni?-(.35+Math.random()*.4):0,f=.35+Math.random()*.4,i=k?pickOne(in_):in_[0],cx=pieni?2.4+Math.random()*1.4:BIR[i][0]+(Math.random()-.5)*(k?6:2),x0=pieni?6+Math.random()*7:lim15(-cx*.6),t=[x0,(cx-x0)/PY,f,e],q=arriva([x0,t[1],f,e]);if(q!==null)t[1]+=(cx-q)/PY;const r=strike(t,s.su),g=s.su.filter((q,j)=>q&&!r.su[j]).length+(r.su.some(Boolean)?0:3);if(!b||g>b.g)b={g,t};if(b.g>=in_.length+3)break}
+  const m=v>15?4.2:v<-25?2.2:3.2,t=b.t;return{t:[T3(t[0]+gau()*.5*m),Math.round((t[1]+gau()*.0026*m)*1e5)/1e5,T3(Math.max(.05,Math.min(1,t[2]+gau()*.05*m))),T3(Math.max(-1,Math.min(1,t[3]+gau()*.05*m)))]}}});
 
 // ---- Freccette. Misure in millimetri dal centro, y verso l'alto
 const SET=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],RG={bb:6.8,b:16.5,t1:97,t2:108.5,d1:159.5,d2:171},
@@ -58,7 +71,7 @@ GAMES.freccette=board({name:'Freccette',cat:'azione',np:[2,3,4,5,6],open:true,to
   if(s.fre.length===3){if(tot===180)s.fs={n:s.n,k:'fr180',p};fine(false)}if(z.p===50&&!s.fs)s.fs={n:s.n,k:'frcentro',p};return s},
  ritardo:()=>900,pausa:s=>s.fs?3300:s.fre.length?1500:2300,
  cpu(s,p){const r=s.res[p],D=s.lun===2;let m;if(r>(D?62:60)||r>50&&D)m=r%2&&r<100?[19,3]:[20,3];else if(D)m=r===50?[25,2]:r<=40&&r%2===0?[r/2,2]:[r>40?r-40:Math.min(19,r%2?1:2),1];else m=r<=20?[r,1]:r===50?[25,2]:r===25?[25,1]:r%3===0&&r<=60?[r/3,3]:r<=40&&r%2===0?[r/2,2]:r<=40?[r-20,1]:[Math.min(20,r-20),1];
-  if(D&&r<=40&&r%2)m=[1,1];const[x,y]=centro(...m);return{t:[T3(x+gau()*13),T3(y+gau()*13)]}}});
+  if(D&&r<=40&&r%2)m=[1,1];const[x,y]=centro(...m);return{t:[T3(x+gau()*21),T3(y+gau()*21)]}}});
 
 // ---- Tombola: cartelle vere, tre file da cinque numeri, ogni colonna la sua decina
 const PREMI=[['Ambo',2,1],['Terno',3,2],['Quaterna',4,3],['Cinquina',5,4],['Tombola',15,8]],
