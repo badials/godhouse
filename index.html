@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-27-4"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-27-5"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -63,7 +63,7 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 #news{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--blue);border-radius:12px;padding:10px 14px}
 .me{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:18px}.me span{overflow:hidden;text-overflow:ellipsis}
 #tocca{position:fixed;z-index:10;left:50%;translate:-50% 0;bottom:max(14px,env(safe-area-inset-bottom));background:var(--gold);color:#26130c;font-weight:800;font-size:15px;text-align:center;border-radius:99px;padding:10px 18px;box-shadow:0 6px 20px #0008;pointer-events:none;width:max-content;max-width:92vw}
-#invito{position:fixed;z-index:11;top:max(12px,env(safe-area-inset-top));left:50%;translate:-50% 0;width:min(94vw,520px);background:var(--blue);color:#fff6e2;border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px #0009,0 0 0 3px var(--gold);display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;--a:52px;animation:invito .35s ease-out}#invito p{margin:0;font-weight:700;line-height:1.35}#invito p small{display:block;font-weight:400;font-size:15px}#invito>div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}@keyframes invito{from{transform:translateY(-130%)}}@media(prefers-reduced-motion:reduce){#invito{animation:none}}
+#invito{position:fixed;z-index:11;top:max(12px,env(safe-area-inset-top));left:50%;translate:-50% 0;width:min(94vw,520px);background:var(--blue);color:#fff6e2;border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px #0009,0 0 0 3px var(--gold);display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;--a:52px;animation:invito .35s ease-out}#invito p{margin:0;font-weight:700;line-height:1.35}#invito .ivg{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:21px;line-height:1.15;color:var(--gold)}#invito .ivg svg{width:34px;height:34px;flex:none}#invito p small{display:block;font-weight:400;font-size:15px}#invito>div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}@keyframes invito{from{transform:translateY(-130%)}}@media(prefers-reduced-motion:reduce){#invito{animation:none}}
 .lobby .folk{display:grid;gap:6px;text-align:left;max-height:34vh;overflow:auto;border-radius:10px}.lobby .folk>div{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:10px;padding:6px 6px 6px 12px;font-weight:700}.folk>div>span:nth-child(2){flex:1;min-width:0}.folk button{padding:8px 14px;font-size:15px;flex:none}.folk small{display:block;font-weight:400;font-size:13px}
 #tables{display:grid;gap:8px}#tables button{text-align:left;background:var(--bg);color:var(--ink)}#tables small{display:block;font-weight:400;font-size:14px}
 #rank{width:100%;border-collapse:collapse}#rank td,#rank th{padding:7px 4px;text-align:right;border-top:1px solid #2a0c1040}#rank{margin-top:14px;table-layout:fixed}#rank th:first-child{width:1.9em}#rank th{font-size:13px}#rank th:nth-child(3){width:3em}#rank th:nth-child(4){width:4.1em}#rank td button{display:flex;align-items:center;line-height:1.2;font-size:15px;overflow-wrap:anywhere;white-space:normal}#rank td .av{margin-right:7px}#rank td .nn{max-width:none!important}#rank td .tx{overflow:visible;white-space:normal;overflow-wrap:anywhere}#rank td .ms{flex:0 1 auto}#rank td .ms i{white-space:nowrap;font-size:11px}#rank td:nth-child(2),#rank th:nth-child(2){text-align:left;overflow-wrap:anywhere}#rank td:first-child{width:1.9em;text-align:left}#rank .io{font-weight:800;background:#fbf1d9}
@@ -464,8 +464,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="giochi.js?v=2026-12-27-4"></script>
-<script src="viste.js?v=2026-12-27-4"></script><script src="scala.js?v=2026-12-27-4"></script><script src="scala-viste.js?v=2026-12-27-4"></script><script src="tavolo.js?v=2026-12-27-4"></script><script src="parole.js?v=2026-12-27-4"></script><script src="tavolo-viste.js?v=2026-12-27-4"></script><script src="amici.js?v=2026-12-27-4"></script><script src="azione.js?v=2026-12-27-4"></script><script src="amici-viste.js?v=2026-12-27-4"></script><script src="jungo.js?v=2026-12-27-4"></script><script src="jungo-viste.js?v=2026-12-27-4"></script><script src="hockey.js?v=2026-12-27-4"></script><script src="hockey-viste.js?v=2026-12-27-4"></script><script src="sium.js?v=2026-12-27-4"></script>
+<script src="giochi.js?v=2026-12-27-5"></script>
+<script src="viste.js?v=2026-12-27-5"></script><script src="scala.js?v=2026-12-27-5"></script><script src="scala-viste.js?v=2026-12-27-5"></script><script src="tavolo.js?v=2026-12-27-5"></script><script src="parole.js?v=2026-12-27-5"></script><script src="tavolo-viste.js?v=2026-12-27-5"></script><script src="amici.js?v=2026-12-27-5"></script><script src="azione.js?v=2026-12-27-5"></script><script src="amici-viste.js?v=2026-12-27-5"></script><script src="jungo.js?v=2026-12-27-5"></script><script src="jungo-viste.js?v=2026-12-27-5"></script><script src="hockey.js?v=2026-12-27-5"></script><script src="hockey-viste.js?v=2026-12-27-5"></script><script src="sium.js?v=2026-12-27-5"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -862,7 +862,7 @@ $('rul').onclick=()=>S&&rules(S.game);
 // ---- Online: una stanza = un documento, scrive solo chi e' di turno
 function follow(){unsub?.();const room=code,stop=listen(room);const off=FB.watch(room,x=>{if(code!==room||!S||busy&&x.n===S.n)return;if(festeggia&&x.n>S.n){inCoda=x;return}const s=JSON.parse(x.j);if(s.n>S.n)take(s)},()=>say('Connessione persa. Esci e tocca Riprendi la partita.'));unsub=()=>{off();stop()}}
 const begin=s=>{let c=0;if(GAMES[s.game].min){const l=s.names.map((n,i)=>n?i:-1).filter(i=>i>=0);if(l.length<GAMES[s.game].min)return null;s={...s,np:l.length,names:l.map(i=>s.names[i]),ids:l.map(i=>s.ids[i])}}return GAMES[s.game].start({...s,names:s.names.map(n=>n||'CPU '+ ++c),bots:s.names.map(n=>!n),first:Math.random()*s.np|0})};
-const quando={},change=async a=>{if(a.startsWith('inv:'))for(let i=0;busy&&i<40;i++)await new Promise(f=>setTimeout(f,150));await cambia(a);if(a.startsWith('inv:')&&S&&typeof invited(S,a.slice(4))==='string')FB.avvisa?.(code,a.slice(4)).catch(()=>{})},cambia=a=>update(s=>{if(s.phase!=='wait')return null;if(a==='go')return begin(s);if(a.startsWith('inv:')){const u=a.slice(4);return s.names.includes(u)||invited(s,u)&&!pronto(s,u)?null:{...s,n:s.n+1,inv:{...s.inv,[u]:myName},...(invited(s,u)&&{sq2:{...s.sq2,[u]:(s.sq2?.[u]||0)+1}})}}const r=x=>[x[0],...x.slice(2),x[1]];return{...s,n:s.n+1,names:r(s.names),ids:r(s.ids)}});
+const quando={},change=async a=>{if(a.startsWith('inv:'))for(let i=0;busy&&i<40;i++)await new Promise(f=>setTimeout(f,150));await cambia(a);if(a.startsWith('inv:')&&S&&typeof invited(S,a.slice(4))==='string')FB.avvisa?.(code,a.slice(4)).catch(()=>{})},cambia=a=>update(s=>{if(s.phase!=='wait')return null;if(a==='go')return begin(s);if(a.startsWith('inv:')){const u=a.slice(4);return s.names.includes(u)||invited(s,u)&&!pronto(s,u)?null:{...s,n:s.n+1,inf:{g:GAMES[s.game].name,d:dettagli(s)},inv:{...s.inv,[u]:myName},...(invited(s,u)&&{sq2:{...s.sq2,[u]:(s.sq2?.[u]||0)+1}})}}const r=x=>[x[0],...x.slice(2),x[1]];return{...s,n:s.n+1,names:r(s.names),ids:r(s.ids)}});
 async function online(f){for(const b of['create','join','resume'])$(b).disabled=true;msg('Collegamento…');
  try{msg('');await f()}catch(e){msg(why(e).replace('Mossa non inviata','Collegamento non riuscito'))}
  finally{for(const b of['create','join','resume'])$(b).disabled=false}}
@@ -927,11 +927,13 @@ function showInvites(){const l=rooms.filter(x=>x.s.phase==='wait'&&typeof invite
  for(const k of told)if(!keys.includes(k)){told.delete(k);zitti.delete(k)}
  const gio=playing(),x=gio?l.find(x=>!zitti.has(chiama(x))):l[0];inviteNow=x||null;$('invito').hidden=!x;document.title=(x?'(1) ':'')+'Godhouse Games Arena';if(!x)return;$('invsi').textContent=gio?'Esci e vai':'Accetta';$('invno').textContent=gio?'Più tardi':'Rifiuta';
  if(gio){const k=chiama(x);if(zittoK!==k){zittoK=k;clearTimeout(zittoT);zittoT=setTimeout(()=>{zitti.add(k);zittoK='';if(playing())showInvites()},10000)}}
- const by=x.s.inv[myName],p=x.s.names.indexOf(by),t=`${GAMES[x.s.game].name}${x.s.np>2?' in '+(+x.s.np):''}${x.s.to?', '+toText({game:x.s.game,to:+x.s.to}):''}`;
- $('invt').innerHTML=`${nm(by)} ti invita a giocare<small>${t}</small>`;$('invito').querySelector('.av').outerHTML=avatar(folkAv[x.s.ids[p]]||'a0');
+ const by=x.s.inv[myName],p=x.s.names.indexOf(by),gn=GAMES[x.s.game].name,t=dettagli(x.s);
+ $('invt').innerHTML=`${nm(by)} ti invita a giocare a<b class="ivg">${icona(x.s.game)}${gn}</b>${t?`<small>${t}</small>`:''}`;$('invito').querySelector('.av').outerHTML=avatar(folkAv[x.s.ids[p]]||'a0');
  if(p>=0&&!folkAv[x.s.ids[p]]){const id=x.s.ids[p];folkAv[id]='a0';FB.person(id).then(u=>{if(u?.avatar){folkAv[id]=u.avatar;if(inviteNow)showInvites()}}).catch(()=>{})}
- if(!told.has(chiama(x))){told.add(chiama(x));Sound.ding();navigator.vibrate?.([120,80,120]);if(document.hidden)notify(by+' ti invita a giocare',t)}}
+ if(!told.has(chiama(x))){told.add(chiama(x));Sound.ding();navigator.vibrate?.([120,80,120]);if(document.hidden)notify(by+' ti invita: '+gn,t)}}
 const folkAv={};
+// «In 4, a 21 punti»: il nome del gioco va scritto a parte
+function dettagli(s){const t=[s.np>2?'in '+(+s.np):'',s.to?toText({game:s.game,to:+s.to}):''].filter(Boolean).join(', ');return t&&t[0].toUpperCase()+t.slice(1)}
 async function notify(title,body){if(!('Notification'in window)||Notification.permission!=='granted')return;const o={body,icon:'icona.png',tag:'invito'};
  try{const r=await navigator.serviceWorker?.getRegistration();if(r)return await r.showNotification(title,o);const n=new Notification(title,o);n.onclick=()=>{window.focus();n.close()}}catch(e){console.warn('avviso',e)}}
 const canAsk=()=>$('avvisi').hidden=!('Notification'in window)||Notification.permission!=='default';
@@ -955,7 +957,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-27-4';let newest='';
+const VERSION='2026-12-27-5';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -1027,5 +1029,5 @@ $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-27-4"></script>
+<script type="module" src="online.js?v=2026-12-27-5"></script>
 </body></html>

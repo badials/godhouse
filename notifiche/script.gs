@@ -51,6 +51,8 @@ function vapid_(k, origine) { var j = function (o) { return b64_(testo_(JSON.str
 // Solo i servizi di notifica dei browser, mai altri indirizzi
 function servizio_(u) { var m = /^(https:\/\/([a-z0-9.-]+))\//i.exec(u || ''); return m && /(^|\.)(googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/.test(m[2]) ? m[1] : null; }
 
+// Il nome del gioco lo scrive nella stanza chi invita
+function avviso_(s, da, codice) { var g = s.inf && typeof s.inf.g === 'string' ? s.inf.g.slice(0, 40) : '', d = s.inf && typeof s.inf.d === 'string' ? s.inf.d.slice(0, 60) : ''; return { t: g ? da + ' ti invita: ' + g : 'Invito da ' + da, b: (d ? d + '. ' : '') + 'Tocca per entrare.', c: codice }; }
 function dai_(x) { return ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON); }
 function doGet() { return dai_({ chiave: mia_().pub }); }
 function doPost(e) { var q; try { q = JSON.parse(e.postData.contents); } catch (x) { return dai_({ errore: 'richiesta' }); }
@@ -61,7 +63,7 @@ function doPost(e) { var q; try { q = JSON.parse(e.postData.contents); } catch (
   var s = JSON.parse(r.j.stringValue), da = s.inv && Object.prototype.hasOwnProperty.call(s.inv, q.a) ? s.inv[q.a] : null; if (s.phase !== 'wait' || typeof da !== 'string') return dai_({ errore: 'invito' });
   var n = doc('names/' + q.a), id = n && n.uid && n.uid.stringValue, p = id && doc('push/' + id), v = p && p.s && p.s.arrayValue && p.s.arrayValue.values || [], k = mia_(), esiti = [];
   v.slice(0, 4).forEach(function (x) { try { var o = JSON.parse(x.stringValue), or = servizio_(o.endpoint); if (!or) return;
-    esiti.push(UrlFetchApp.fetch(o.endpoint, { method: 'post', contentType: 'application/octet-stream', headers: { Authorization: vapid_(k, or), 'Content-Encoding': 'aes128gcm', TTL: '3600', Urgency: 'high' }, payload: s_(cifra_(JSON.stringify({ t: 'Invito da ' + da, b: 'Vieni a giocare? Tocca per entrare.', c: q.codice }), o.keys.p256dh, o.keys.auth)), muteHttpExceptions: true }).getResponseCode()); } catch (y) { esiti.push(0); } });
+    esiti.push(UrlFetchApp.fetch(o.endpoint, { method: 'post', contentType: 'application/octet-stream', headers: { Authorization: vapid_(k, or), 'Content-Encoding': 'aes128gcm', TTL: '3600', Urgency: 'high' }, payload: s_(cifra_(JSON.stringify(avviso_(s, da, q.codice)), o.keys.p256dh, o.keys.auth)), muteHttpExceptions: true }).getResponseCode()); } catch (y) { esiti.push(0); } });
   return dai_({ telefoni: esiti.length, arrivati: esiti.filter(function (x) { return x >= 200 && x < 300; }).length, esiti: esiti }); }
 // Controllo a mano: un telefono inventato. Se risponde 404 o 410 il servizio di Google ha accettato firma e messaggio
 function prova() { var k = mia_(), r = UrlFetchApp.fetch('https://fcm.googleapis.com/fcm/send/prova', { method: 'post', contentType: 'application/octet-stream', headers: { Authorization: vapid_(k, 'https://fcm.googleapis.com'), 'Content-Encoding': 'aes128gcm', TTL: '60', Urgency: 'high' }, payload: s_(cifra_('ciao', b64_(esce_(per_(privata_(), G))), b64_(caso_().slice(0, 16)))), muteHttpExceptions: true }); console.log(r.getResponseCode() + ' ' + r.getContentText().slice(0, 200)); }
