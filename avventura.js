@@ -1,4 +1,4 @@
-// ---- CO-OP, seconda parte: L'isola che affonda, Epidemia e Difendi la Godhouse. I disegni stanno in avventura-viste.js
+// ---- CO-OP, seconda parte: L'isola che affonda ed Epidemia. I disegni stanno in avventura-viste.js
 {
 const{esce,pronti,inizio,scaduto,coop,umani}=COOP,tutti=s=>s.names.map((_,i)=>i),conta=(l,x)=>l.filter(y=>y===x).length,togli=(l,x)=>{const i=l.indexOf(x);if(i>=0)l.splice(i,1);return i>=0};
 
@@ -94,33 +94,4 @@ GAMES.epidemia=coop({name:'Epidemia',cat:'tavolo',cpuNp:3,CITTA,ARCHI,PV,MAL,EV,
   const k2=s.c[q].findIndex(x=>x===2||x&&s.ruo[p]===0);if(k2>=0)return{c:k2};const g=s.c.map((x,i)=>[i,Math.max(...x)]).filter(([i,v])=>v>1||v&&D[i]<2).sort((a,b)=>(b[1]*3-D[b[0]])-(a[1]*3-D[a[0]]))[0];
   if(!s.lab.includes(q)&&s.lab.length<4&&(s.ruo[p]===3||m.includes(q)&&s.cure[colo(q)])&&s.lab.every(l=>this.dist(l)[q]>3))return{l:1};if(g){const r=verso(g[0]);if(r)return r}const k1=s.c[q].findIndex(Boolean);if(k1>=0)return{c:k1};return{f:1}},
  ritardo:s=>s.log?.length?800+s.log.length*380:450,pausa:s=>(s.log?.length?1400+s.log.length*400:1000)+(s.fs?2200:0)});
-
-// ================= Difendi la Godhouse. L'ondata e' una simulazione uguale per tutti: la rifa' ogni telefono per mostrarla
-const MAPPE=[[[1,0],[1,3],[6,3],[6,6],[2,6],[2,9],[5,9],[5,11]],[[6,0],[6,2],[1,2],[1,5],[4,5],[4,8],[1,8],[1,10],[6,10],[6,11]],[[3,0],[3,2],[6,2],[6,5],[1,5],[1,8],[6,8],[6,11]]],DW=8,DH=12,VEL=1.6,
- TORRI=[{n:'Arciere',c:40,d:6,r:2.4,v:.55},{n:'Cannone',c:70,d:13,r:2.3,v:1.6,a:1},{n:'Gelo',c:60,d:3,r:2.1,v:.9,g:.5},{n:'Fulmine',c:90,d:10,r:2.5,v:1.25,k:3},{n:'Tamburo',c:80,d:0,r:1.6,v:0,b:.3}],LIVT=[1,1.75,2.9],SU=[0,.9,1.5],
- MOSTRI=[{n:'Folletto',h:22,v:1.25,m:4,w:1},{n:'Lepre',h:15,v:2.3,m:4,w:1},{n:'Orco',h:95,v:.8,m:11,w:2},{n:'Guscio',h:46,v:1.1,m:8,w:1,c:2},{n:'Drago',h:520,v:.62,m:60,w:5}],
- celle=m=>{const l=[];MAPPE[m].slice(1).forEach(([x,y],i)=>{let[a,b]=MAPPE[m][i];if(!i)l.push([a,b]);while(a!==x||b!==y){a+=Math.sign(x-a);b+=Math.sign(y-b);l.push([a,b])}});return l},VIE=MAPPE.map((_,i)=>celle(i)),
- ondata=(o,tot)=>{const l=[],q=(k,n,d,t0)=>{for(let i=0;i<n;i++)l.push([t0+i*d,k])};const w=o+1;if(w===tot||w%8===0){q(4,1,1,1);q(0,6+w,.7,3)}else if(w%4===0){q(2,2+(w>>2),1.9,0);q(1,4+w,.45,3)}else if(w%4===3){q(3,3+(w>>1),1.1,0);q(0,4+w,.6,2)}else if(w%4===2){q(1,5+w,.5,0);q(0,4+w,.6,2)}else{q(0,6+w,.75,0);if(w>4)q(2,w>>2,2,2)}return l.sort((a,b)=>a[0]-b[0])},
- // Un quarantesimo di secondo alla volta. e: nemici, s: spari da disegnare
- lotta=(s,on)=>{const via=VIE[s.map],T=s.tor.map(t=>({...t,...TORRI[t.t],k0:0,mu:LIVT[t.l]})),coda=ondata(on,s.lun),hp=(1+on*.24+on*on*.036),S={t:0,e:[],sp:[],perse:0,mon:0,uccisi:0,fine:false,T};for(const t of T)if(t.t!==4){t.bo=1+T.filter(b=>b.t===4&&(b.x-t.x)**2+(b.y-t.y)**2<=b.r*b.r).reduce((a,b)=>a+b.b*b.mu/1.4,0);t.r2=(t.r+t.l*.25)**2}
-  const D=.025;S.passo=()=>{S.t+=D;S.sp=[];while(coda.length&&coda[0][0]<=S.t){const k=coda.shift()[1],m=MOSTRI[k];S.e.push({k,h:m.h*hp,H:m.h*hp,p:0,g:0,x:via[0][0],y:via[0][1]-.0,id:S.t})}
-   for(const e of S.e){const m=MOSTRI[e.k];e.p+=m.v*D*(e.g>S.t?.5:1);const i=e.p|0,f=e.p-i;if(i>=via.length-1){e.h=-1;e.via=1;S.perse+=m.w;continue}e.x=via[i][0]+(via[i+1][0]-via[i][0])*f;e.y=via[i][1]+(via[i+1][1]-via[i][1])*f}
-   S.e=S.e.filter(e=>!e.via);const male=(e,d)=>{e.h-=Math.max(1,d-(MOSTRI[e.k].c||0));if(e.h<=0&&!e.mo){e.mo=1;S.mon+=MOSTRI[e.k].m;S.uccisi++}};
-   for(const t of T){if(t.t===4||t.k0>S.t)continue;let b=null;for(const e of S.e)if(e.h>0&&(e.x-t.x)**2+(e.y-t.y)**2<=t.r2&&(!b||(t.t===2&&(b.g>S.t)!==(e.g>S.t)?b.g>S.t:e.p>b.p)))b=e;if(!b)continue;t.k0=S.t+t.v/t.bo;const d=t.d*t.mu;t.ax=b.x;t.ay=b.y;S.sp.push([t.t,t.x,t.y,b.x,b.y,t.l]);
-    if(t.t===1){for(const e of S.e)if(e.h>0&&(e.x-b.x)**2+(e.y-b.y)**2<=t.a*t.a)male(e,d)}else if(t.t===3){let c=b,l=[b];male(b,d);for(let i=1;i<t.k+t.l;i++){let n=null,v=2.9;for(const e of S.e)if(e.h>0&&!l.includes(e)){const q=(e.x-c.x)**2+(e.y-c.y)**2;if(q<v){v=q;n=e}}if(!n)break;S.sp.push([3,c.x,c.y,n.x,n.y,t.l]);l.push(n);male(n,d*.8);c=n}}else{male(b,d);if(t.t===2)b.g=S.t+1.1+t.l*.35}}
-   S.morti=S.e.filter(e=>e.h<=0);S.e=S.e.filter(e=>e.h>0);if(!S.e.length&&!coda.length||S.t>120)S.fine=true};return S};
-GAMES.difesa=coop({name:'Difendi la Godhouse',cat:'azione',cpuNp:2,MAPPE,VIE,DW,DH,TORRI,MOSTRI,SU,lotta,ondata,VITE:15,VEL,TEMPO:70,lun:[8,12,16],lunTitle:'Quante ondate?',lunBtn:k=>k+' ondate',lunLabel:k=>`${k} ondate da respingere`,info:'I mostri marciano verso la Godhouse. Ognuno ha le sue monete e le sue torri: decidete insieme dove metterle e respingete tutte le ondate.',
- start(o){const s=inizio('difesa',o,{lun:[8,12,16].includes(+o.lun)?+o.lun:8,map:rnd(3),on:0,vite:15,tor:[],film:null,fine:0,ucc:0}),n=s.np;s.mon=Array(n).fill(Math.round(180/n+(n>2?10:0)));const sp=mix([1,2,3,4]);s.tip=s.names.map((_,p)=>[0,...sp.filter((_,i)=>i%n===p)].sort());return s},
- libera:(s,x,y)=>x>=0&&x<DW&&y>=0&&y<DH-1&&!VIE[s.map].some(c=>c[0]===x&&c[1]===y)&&!s.tor.some(t=>t.x===x&&t.y===y),costo:t=>Math.round(TORRI[t.t].c*SU[t.l+1]),vale:t=>Math.round(TORRI[t.t].c*(1+(t.l>0?SU[1]:0)+(t.l>1?SU[2]:0))*.6),
- who:s=>s.phase!=='play'?[]:s.passo==='pronti'?umani(s).filter(p=>!s.ok[p]):tutti(s).filter(p=>!s.via[p]),
- parte(s){const S=lotta(s,s.on);while(!S.fine)S.passo();const pr=s.vite;s.vite=Math.max(0,s.vite-S.perse);s.ucc+=S.uccisi;const d=Math.round(S.t*1000);s.film={on:s.on,ms:d,tor:s.tor.map(t=>({...t})),vite:pr,mon:[...s.mon]};s.on++;s.ev={t:'ondata',perse:pr-s.vite};if(!s.vite)return esce(s,0,'dfpersa',{v:s.on});if(s.on>=s.lun)return esce(s,1,'dfvinta',{v:s.vite});const g=Math.round((S.mon+20+s.on*4)*(1+(s.np-2)*.06)/s.np);s.mon=s.mon.map(m=>m+g);s.gua=g;s.via=s.names.map(()=>0);s.fine=Date.now()+d/VEL+this.TEMPO*1000;return s},
- play(s0,p,a){if(s0.phase!=='play'||!a)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;if(s.passo==='pronti')return pronti(s,p,a,s=>{s.via=s.names.map(()=>0);s.fine=Date.now()+(this.TEMPO+20)*1000});
-  if(a.o!==undefined&&a.o!==s.on)return null;if(a.tempo)return scaduto(s)?this.parte(s):null;
-  if(a.go){if(s.via[p])return null;s.via[p]=1;s.ev={t:'pronta',p};return s.via.every(Boolean)?this.parte(s):s}
-  if(a.dona!==undefined){if(!(a.dona>=0&&a.dona<s.np)||a.dona===p||s.mon[p]<20)return null;s.mon[p]-=20;s.mon[a.dona]+=20;s.ev={t:'dona',p,q:a.dona};return s}
-  if(a.t!==undefined){if(!s.tip[p].includes(a.t)||!this.libera(s,a.x,a.y)||s.mon[p]<TORRI[a.t].c)return null;s.mon[p]-=TORRI[a.t].c;s.tor.push({t:a.t,x:a.x,y:a.y,l:0,p});s.ev={t:'torre',p,i:s.tor.length-1};return s}
-  const i=s.tor.findIndex(t=>t.x===a.x&&t.y===a.y),t=s.tor[i];if(!t)return null;if(a.u){if(t.l>1||s.mon[p]<this.costo(t))return null;s.mon[p]-=this.costo(t);t.l++;s.ev={t:'su',p,i};return s}if(a.z){if(t.p!==p&&!s.bots[t.p])return null;s.mon[p]+=this.vale(t);s.tor.splice(i,1);s.ev={t:'vende',p};return s}return null},
- cpu(s,p){if(s.passo==='pronti')return{ok:1};const via=VIE[s.map],m=s.mon[p],cop=(x,y,r)=>via.filter(c=>(c[0]-x)**2+(c[1]-y)**2<=r*r).length;const vende=s.tor.filter(t=>t.l<2&&m>=this.costo(t)&&t.t!==4).sort((a,b)=>cop(b.x,b.y,2.4)-cop(a.x,a.y,2.4));
-  if(vende.length&&s.tor.length>4+s.on*.6)return{o:s.on,u:1,x:vende[0].x,y:vende[0].y};const l=s.tip[p].filter(t=>TORRI[t].c<=m&&(t!==4||s.tor.length>5&&!s.tor.some(q=>q.t===4))&&(t!==2||s.tor.length>1));if(l.length&&s.tor.length<22){const caro=Math.max(...s.tip[p].map(t=>TORRI[t].c)),t=l.filter(x=>x).length&&Math.random()<.75?pickOne(l.filter(x=>x)):l[0];let b=null;for(let x=0;x<DW;x++)for(let y=0;y<DH-1;y++)if(this.libera(s,x,y)){const v=(t===4?s.tor.filter(q=>(q.x-x)**2+(q.y-y)**2<=2.6).length*3:cop(x,y,TORRI[t].r))+Math.random()*1.500;if(!b||v>b[0])b=[v,x,y]}if(b)return{o:s.on,t,x:b[1],y:b[2]}}return{o:s.on,go:1}},
- ritardo:s=>s.film&&s.ev?.t==='ondata'?s.film.ms/VEL+300:0,pausa:s=>(s.ev?.t==='ondata'?s.film.ms/VEL:0)+900+rnd(1200)});
 }
