@@ -384,3 +384,4 @@
 @container (min-aspect-ratio:1/1) and (max-height:520px){.dft{flex-wrap:wrap;gap:6px}.dfo{margin:0}.dfg{grid-auto-flow:row;grid-template-columns:1fr 1fr}.dfb{height:auto;max-height:190px;overflow:auto}.dfb .dfs{flex:1 1 100%;flex-wrap:wrap;overflow:visible;gap:9px 6px;touch-action:none}.dfs button{width:50px;height:66px;touch-action:none}.dfs canvas{width:50px;height:50px}.dfp{width:100%;min-height:38px!important}}
 .dfn.dx{left:auto;right:6px;justify-content:flex-end}.dfp{font-size:14.5px}
 @container (min-aspect-ratio:1/1) and (max-height:520px){.dfb:has(.dfs){padding-top:10px}}
+#solof.uno #solo{grid-column:1/-1;justify-self:stretch;width:100%;max-width:none}#oggi[hidden],.cok[hidden]{display:none}
