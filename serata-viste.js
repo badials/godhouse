@@ -206,6 +206,7 @@ VIEWS.trova={nochips:true,draw(V){const{s,F}=V,t=passati(V),N=s.lun,io=V.view,ce
  batti(V){clearInterval(batte);const f=()=>{const o=this.V,q=o.F.querySelector('.orl');if(!q||!o.viva())return clearInterval(batte);const r=resta();q.textContent=orol(r);q.classList.toggle('po',r<=15);if(r<=5&&r>0&&Q.b!==Math.ceil(r)){Q.b=Math.ceil(r);Sound.tic()}if(r<=0&&Date.now()-Q.man>3000&&o.quieto()){Q.man=Date.now();o.act({g:o.s.giro,r:Q.l})}};batte=setInterval(f,250);f()},
  click(b,V){if(via0(V,b))return;const d=b.dataset.do;if(d==='avanti')return V.act({via:V.s.giro});if(d==='fine')V.choose(`Consegni ${Q.l.length===1?'una parola':Q.l.length+' parole'}?`,'<button data-k="1">Sì, ho finito</button>',()=>{const o=att();if(o)o.act({g:V.s.giro,r:Q.l})})}};
 
+VIEWS.attrezzi={da_solo,tela,gente,mem,lim,via0};
 // ================= Feste, icone e regolamenti
 const FILA=['','STRIKE!','DOPPIO STRIKE!','TRE DI FILA!','QUATTRO DI FILA!','CINQUE DI FILA!','SEI DI FILA!'];
 Object.assign(VIEWS.feste,{bostrike:(s,n)=>[FILA[s.fs.v]||s.fs.v+' DI FILA!',n+(s.fs.v>2?' è inarrestabile':' li butta giù tutti'),'re'],bospare:(s,n)=>['SPARE!',n+' li finisce al secondo tiro','cav'],bocanale:(s,n)=>['CANALE!','Palla fuori per '+n,'nott'],bofine:(s,n)=>['HA VINTO!',`${n} chiude con ${s.fs.v} punti`,'re'],bopari:s=>['PARI!',s.fs.v+' punti a testa','cav'],
