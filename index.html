@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-29-6"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-29-7"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -461,20 +461,21 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="carte.js?v=2026-12-29-6"></script>
-<script src="giochi.js?v=2026-12-29-6"></script>
-<script src="viste.js?v=2026-12-29-6"></script><script src="scala.js?v=2026-12-29-6"></script><script src="scala-viste.js?v=2026-12-29-6"></script><script src="tavolo.js?v=2026-12-29-6"></script><script src="parole.js?v=2026-12-29-6"></script><script src="tavolo-viste.js?v=2026-12-29-6"></script><script src="amici.js?v=2026-12-29-6"></script><script src="azione.js?v=2026-12-29-6"></script><script src="amici-viste.js?v=2026-12-29-6"></script><script src="jungo.js?v=2026-12-29-6"></script><script src="jungo-viste.js?v=2026-12-29-6"></script><script src="hockey.js?v=2026-12-29-6"></script><script src="hockey-viste.js?v=2026-12-29-6"></script><script src="serata.js?v=2026-12-29-6"></script><script src="serata-viste.js?v=2026-12-29-6"></script><script src="coop.js?v=2026-12-29-6"></script><script src="coop-viste.js?v=2026-12-29-6"></script><script src="avventura.js?v=2026-12-29-6"></script><script src="avventura-viste.js?v=2026-12-29-6"></script><script src="difesa.js?v=2026-12-29-6"></script><script src="difesa-viste.js?v=2026-12-29-6"></script><script src="mente.js?v=2026-12-29-6"></script><script src="mente-viste.js?v=2026-12-29-6"></script><script src="sfide.js?v=2026-12-29-6"></script>
-<script src="sfide-viste.js?v=2026-12-29-6"></script>
-<script src="colpi.js?v=2026-12-29-6"></script>
-<script src="colpi-viste.js?v=2026-12-29-6"></script>
-<script src="mira.js?v=2026-12-29-6"></script>
-<script src="scalata.js?v=2026-12-29-6"></script>
-<script src="mira-viste.js?v=2026-12-29-6"></script>
-<script src="affari.js?v=2026-12-29-6"></script>
-<script src="affari-viste.js?v=2026-12-29-6"></script>
-<script src="detective.js?v=2026-12-29-6"></script>
-<script src="detective-viste.js?v=2026-12-29-6"></script>
-<script src="sium.js?v=2026-12-29-6"></script>
+<script src="carte.js?v=2026-12-29-7"></script>
+<script src="giochi.js?v=2026-12-29-7"></script>
+<script src="viste.js?v=2026-12-29-7"></script><script src="scala.js?v=2026-12-29-7"></script><script src="scala-viste.js?v=2026-12-29-7"></script><script src="tavolo.js?v=2026-12-29-7"></script><script src="parole.js?v=2026-12-29-7"></script><script src="tavolo-viste.js?v=2026-12-29-7"></script><script src="amici.js?v=2026-12-29-7"></script><script src="azione.js?v=2026-12-29-7"></script><script src="amici-viste.js?v=2026-12-29-7"></script><script src="jungo.js?v=2026-12-29-7"></script><script src="jungo-viste.js?v=2026-12-29-7"></script><script src="hockey.js?v=2026-12-29-7"></script><script src="hockey-viste.js?v=2026-12-29-7"></script><script src="serata.js?v=2026-12-29-7"></script><script src="serata-viste.js?v=2026-12-29-7"></script><script src="coop.js?v=2026-12-29-7"></script><script src="coop-viste.js?v=2026-12-29-7"></script><script src="avventura.js?v=2026-12-29-7"></script><script src="avventura-viste.js?v=2026-12-29-7"></script><script src="difesa.js?v=2026-12-29-7"></script><script src="difesa-viste.js?v=2026-12-29-7"></script><script src="mente.js?v=2026-12-29-7"></script><script src="mente-viste.js?v=2026-12-29-7"></script><script src="sfide.js?v=2026-12-29-7"></script>
+<script src="sfide-viste.js?v=2026-12-29-7"></script>
+<script src="colpi.js?v=2026-12-29-7"></script>
+<script src="colpi-viste.js?v=2026-12-29-7"></script>
+<script src="mira.js?v=2026-12-29-7"></script>
+<script src="scalata.js?v=2026-12-29-7"></script>
+<script src="mira-viste.js?v=2026-12-29-7"></script>
+<script src="affari.js?v=2026-12-29-7"></script>
+<script src="affari-viste.js?v=2026-12-29-7"></script>
+<script src="detective.js?v=2026-12-29-7"></script>
+<script src="detective-viste.js?v=2026-12-29-7"></script>
+<script src="icone.js?v=2026-12-29-7"></script>
+<script src="sium.js?v=2026-12-29-7"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -525,6 +526,7 @@ function card(c,dis){const s=suit(c),v=val(c);let g;
  else if(v>7){const h=`<g transform="translate(4 6.8) scale(.92)">${half(s,v)}</g>`;g=`${h}<g transform="rotate(180 50 85)">${h}</g><path d="M4 82.500h92v5H4z" fill="${Y}" ${ln}/><path d="M10 85h80" stroke="${R}" stroke-width="2" stroke-dasharray="2 4"/>`}
  else{const z=SIZE[s][v];g=GRID[v].map(p=>pip(s,p[0],p[1],z)).join('')+(v===7?pip(s,50,s>1?85:59,z):'')}
  return`<svg class="c" data-id="${c}" viewBox="0 0 100 170" role="img" aria-label="${label(c)}"><rect width="100" height="170" rx="7" fill="${P}"/>${g}<rect x="3.500" y="3.500" width="93" height="163" rx="4.500" fill="none" stroke="${K}" stroke-width="1.100"/></svg>`}
+VIEWS.disegno=c=>card(c,true);
 const back=`<svg class="c" viewBox="0 0 100 170" aria-hidden="true"><rect width="100" height="170" rx="7" fill="#fbf1d9"/><rect x="6" y="6" width="88" height="158" rx="4" fill="url(#bk)"/></svg>`;
 
 // ---- Avatar: 16 personaggi e simboli delle carte ("a0".."a15"), quelli buffi di VIEWS.avatari (da "a16") oppure una foto ridotta a 160x160
@@ -590,7 +592,7 @@ const F_=c=>VIEWS.pezzi.fcard(c,false),ICO={scala40:()=>F_(12),ramino:()=>F_(18)
  lupi:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#14203f" stroke="#26130c" stroke-width="3"/><circle cx="40" cy="20" r="11" fill="#f7e6a8"/><path d="M12 52c2-12 6-17 8-22l-3-12 10 7 7-1 9 5 8 1-2 5-10 3c1 6 4 10 5 14z" fill="#8d97a3" stroke="#26130c" stroke-width="2.500" stroke-linejoin="round"/><circle cx="33" cy="29" r="1.800" fill="#c5281f"/></svg>',
  white:()=>'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#23528f" stroke="#26130c" stroke-width="3"/><path d="M19 13h22v18H19z" fill="#fff6e2" stroke="#26130c" stroke-width="2.500"/><path d="M19 25h22v5H19z" fill="#c5281f"/><path d="M11 31h38v5H11z" fill="#fff6e2" stroke="#26130c" stroke-width="2.500"/><text x="30" y="53" font-size="17" font-weight="800" text-anchor="middle" fill="#f7c53f">?</text></svg>',
  nomi:()=>'<svg viewBox="0 0 60 60"><g stroke="#26130c" stroke-width="2.500"><rect x="5" y="8" width="24" height="20" rx="4" fill="#c5281f"/><rect x="32" y="8" width="24" height="20" rx="4" fill="#fbf0d6"/><rect x="5" y="32" width="24" height="20" rx="4" fill="#fbf0d6"/><rect x="32" y="32" width="24" height="20" rx="4" fill="#2a62a8"/></g></svg>'},
- icona=k=>ICO[k]?.()||'',quanti=G=>cat==='cruci'&&G.da1?'Da solo o insieme':G.cat==='cruci'?'Da solo o in sfida':G.da1?`1–${G.np[0]} giocatori`:G.min?`${G.min}–${G.np[0]} giocatori`:G.np.length<2?`${G.np[0]} giocatori`:G.np.length===2?`${G.np[0]} o ${G.np[1]} giocatori`:G.np.at(-1)-G.np[0]===G.np.length-1?`${G.np[0]}–${G.np.at(-1)} giocatori`:G.np.join(', ').replace(/, (\d+)$/,' o $1')+' giocatori';
+ icona=k=>(VIEWS.carteIco[k]||ICO[k])?.()||'',quanti=G=>cat==='cruci'&&G.da1?'Da solo o insieme':G.cat==='cruci'?'Da solo o in sfida':G.da1?`1–${G.np[0]} giocatori`:G.min?`${G.min}–${G.np[0]} giocatori`:G.np.length<2?`${G.np[0]} giocatori`:G.np.length===2?`${G.np[0]} o ${G.np[1]} giocatori`:G.np.at(-1)-G.np[0]===G.np.length-1?`${G.np[0]}–${G.np.at(-1)} giocatori`:G.np.join(', ').replace(/, (\d+)$/,' o $1')+' giocatori';
 // Il pannello si chiude anche con «indietro» del telefono
 function apri(g){const c0=cat,d1=!!GAMES[g].da1;pickGame(g);if(c0==='cruci'&&d1){cat=c0;showCat()}$('cpu').textContent=GAMES[g].coop?'Insieme al computer':'Contro il computer';$('avi').innerHTML=icona(g);$('avn').textContent=GAMES[g].name;const so=catOf(g)==='cruci'||d1,fa=so&&!d1&&VIEWS.solo.fatto(g);$('oggi').hidden=d1;$('solof').classList.toggle('uno',d1);$('solof').querySelector('h3').textContent=d1?'Insieme':'In sfida';$('solof').hidden=!so;$('avvia').classList.toggle('so',so);$('oggi').textContent=fa?'Fatto oggi ✓':'Puzzle del giorno';$('oggi').disabled=fa;$('avvia').hidden=false;$('avvia').querySelector('.avb').scrollTop=0;$(so?'solo':'create').focus({preventScroll:true});try{history.pushState({avvia:1},'')}catch{}}
 function chiudi(ind){if($('avvia').hidden)return;$('avvia').hidden=true;if(!ind)try{if(history.state?.avvia)history.back()}catch{}}
@@ -992,7 +994,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-29-6';let newest='';
+const VERSION='2026-12-29-7';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -1064,5 +1066,5 @@ $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-29-6"></script>
+<script type="module" src="online.js?v=2026-12-29-7"></script>
 </body></html>
