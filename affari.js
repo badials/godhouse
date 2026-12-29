@@ -1,0 +1,58 @@
+// ---- Affari ad Ancona: 28 caselle, dadi, vie da comprare, case, scambi. I disegni stanno in affari-viste.js
+{
+// t: via, treno (trasporti), imp (imprevisti), tassa, angoli. g: gruppo, c: prezzo, a: affitto base, k: costo di una casa
+const VIA=(n,b,g,c,a,k)=>({t:'via',n,b,g,c,a,k}),TR=(n,b)=>({t:'tr',n,b,c:200}),IMP={t:'imp',n:'Imprevisti',b:'?'},
+ CAS=[{t:'start',n:'Partenza',b:'VIA!'},VIA('Piano San Lazzaro','Piano',0,60,6,50),IMP,VIA('Tavernelle','Taver­nelle',0,80,8,50),TR('Stazione','Stazione'),VIA('Palombina','Palom­bina',1,100,10,50),VIA('Torrette','Torrette',1,120,12,50),{t:'fila',n:'Fila sull\'Asse',b:'In fila'},
+ VIA('Posatora','Posa­tora',2,140,14,80),{t:'tassa',n:'Bolletta della luce',b:'Bolletta',c:80},VIA('Brecce Bianche','Brecce',2,140,14,80),VIA('Vallemiano','Valle­miano',2,160,16,80),TR('Porto','Porto'),IMP,{t:'pausa',n:'Pausa brodetto',b:'Pausa'},
+ VIA('Corso Garibaldi','C.so Garib.',3,180,18,110),VIA('Corso Mazzini','C.so Mazz.',3,200,20,110),VIA('Piazza Roma','P.za Roma',3,220,22,110),TR('Aeroporto','Aerop.'),VIA('Piazza Cavour','P.za Cavour',4,260,26,140),VIA('Piazza del Papa','P.za Papa',4,280,28,140),{t:'vai',n:'Tutti in fila!',b:'Vai in fila'},
+ VIA('Viale della Vittoria','Viale',5,300,31,170),IMP,VIA('Il Passetto','Pas­setto',5,320,34,170),{t:'tassa',n:'Multa in ZTL',b:'Multa',c:120},VIA('Mezzavalle','Mezza­valle',6,360,40,200),VIA('Portonovo','Porto­novo',6,400,48,200)],
+ N=28,FILA=7,LIV=[1,4,9,16,24],GIRO=150,INIZIO=1000,
+ // Imprevisti: testo ed effetto (m soldi, v vai a, p passi, o ognuno ti da', f in fila, c a casa costruita)
+ CARTE=[['Hai trovato 50 euro nel cappotto dell\'anno scorso',{m:50}],['Vinci la gara di brodetto del quartiere',{m:100}],['Il gabbiano ti ruba il panino. Ne compri un altro',{m:-20}],['Ti rigano la macchina al parcheggio degli Archi',{m:-80}],['Rimborso delle tasse: per una volta va bene',{m:120}],['È il tuo compleanno: ognuno ti regala 30 euro',{o:30}],['Offri i moscioli a tutti: 25 euro a testa',{o:-25}],['Sbagli uscita e ti ritrovi in fila sull\'Asse',{f:1}],['Gita al mare: vai a Portonovo',{v:27}],['Hai un treno da prendere: vai alla Stazione',{v:4}],['Struscio in centro: vai in Corso Garibaldi',{v:15}],['Torna alla Partenza',{v:0}],['Hai dimenticato le chiavi: torna indietro di tre caselle',{p:-3}],['Vento a favore: avanti di due caselle',{p:2}],['Lavori sulla facciata: 30 euro per ogni casa',{c:30}],['Vendi la vecchia bici online',{m:60}],['Dentista. Non aggiungiamo altro',{m:-100}],['Gratta e vinci: hai grattato e hai vinto',{m:75}]];
+GAMES.affari=board({name:'Affari ad Ancona',cat:'tavolo',np:[6],min:2,online:true,cpuNp:4,CAS,CARTE,LIV,GIRO,INIZIO,lun:[12,20,30],lunDef:20,lunTitle:'Quanti turni a testa?',lunBtn:k=>k+' turni',lunLabel:k=>k+' turni a testa',info:'Gira per la città, compra vie e piazze, costruisci e fai pagare chi ci passa. Alla fine vince il più ricco.',
+ start(o){const{z,...s}=base('affari',o),r=v=>s.names.map(()=>v);return this.conta(Object.assign(s,{lun:[12,20,30].includes(+o.lun)?+o.lun:20,pos:r(0),sol:r(INIZIO),pr:CAS.map(()=>[-1,0]),fuori:r(0),fila:r(0),giro:1,dop:0,passo:'tira',maz:mix([...CARTE.keys()]),off:null,prop:0,mos:0,ev:null,log:[],fs:null,turn:s.first%s.np}))},
+ who:s=>s.phase!=='play'?[]:[s.passo==='scambio'?s.off.q:s.turn],
+ sue:(s,p)=>s.pr.map((x,i)=>x[0]===p?i:-1).filter(i=>i>=0),grup:g=>CAS.map((c,i)=>c.t==='via'&&c.g===g?i:-1).filter(i=>i>=0),
+ tutto(s,i){const c=CAS[i],p=s.pr[i][0];return p>=0&&c.t==='via'&&this.grup(c.g).every(j=>s.pr[j][0]===p)},
+ affitto(s,i){const c=CAS[i],[p,l]=s.pr[i];if(p<0)return 0;if(c.t==='tr')return 40*2**(CAS.filter((x,j)=>x.t==='tr'&&s.pr[j][0]===p).length-1);return c.a*LIV[l]*(l===0&&this.tutto(s,i)?2:1)},
+ valore(s,p){return s.fuori[p]?0:s.sol[p]+this.sue(s,p).reduce((a,i)=>a+CAS[i].c+(CAS[i].k||0)*s.pr[i][1],0)},conta(s){s.pts=s.names.map((_,p)=>this.valore(s,p));return s},
+ // Si costruisce sul gruppo completo quando si vuole, un piano alla volta; altrimenti solo dove ci si e' fermati
+ puo(s,p,i,qui){const c=CAS[i];if(c.t!=='via'||s.pr[i][0]!==p||s.pr[i][1]>=4||s.sol[p]<c.k)return false;if(this.tutto(s,i))return this.grup(c.g).every(j=>s.pr[j][1]>=s.pr[i][1]);return!!qui&&s.pr[i][1]<2},
+ edif(s,p){return this.sue(s,p).filter(i=>this.puo(s,p,i))},
+ dici(s,x){s.log.push(x)},
+ // Paga; se non basta la banca ricompra a meta' prezzo, dalle cose che valgono meno
+ paga(s,p,v,q){const N1=s.names[p];s.sol[p]-=v;const vend=[];while(s.sol[p]<0){const l=this.sue(s,p);if(!l.length)break;const c=l.filter(i=>s.pr[i][1]).sort((a,b)=>CAS[a].k-CAS[b].k);if(c.length){const m=Math.max(...c.map(i=>s.pr[i][1])),i=c.find(i=>s.pr[i][1]===m);s.pr[i][1]--;s.sol[p]+=CAS[i].k/2;vend.push('una casa in '+CAS[i].n)}else{const i=l.sort((a,b)=>CAS[a].c-CAS[b].c)[0];s.pr[i]=[-1,0];s.sol[p]+=CAS[i].c/2;vend.push(CAS[i].n)}}
+  const manca=Math.max(0,-s.sol[p]);if(q>=0)s.sol[q]+=v-manca;if(vend.length)this.dici(s,`${N1} deve vendere ${vend.slice(0,3).join(', ')}${vend.length>3?' e altro':''}`);
+  if(manca){s.sol[p]=0;s.fuori[p]=1;this.sue(s,p).forEach(i=>s.pr[i]=[-1,0]);this.dici(s,N1+' è al verde ed esce dal gioco');s.fs={n:s.n,k:'afverde',p}}},
+ muovi(s,p,k,ind){const da=s.pos[p],v=[];let c=da;for(let i=0;i<Math.abs(k);i++){c=(c+(k>0?1:N-1))%N;v.push(c);if(c===0&&k>0&&!ind){s.sol[p]+=GIRO;this.dici(s,`${s.names[p]} passa dalla Partenza: +${GIRO} €`)}}s.pos[p]=c;s.ev.via.push(v)},
+ inFila(s,p){s.pos[p]=FILA;s.fila[p]=1;s.dop=0;s.ev.via.push([FILA]);this.dici(s,s.names[p]+' finisce in fila sull\'Asse')},
+ // Cosa succede sulla casella d'arrivo. Restituisce true se bisogna decidere qualcosa
+ arriva(s,p,vol=0){const i=s.pos[p],c=CAS[i],N1=s.names[p];if(c.t==='via'||c.t==='tr'){const q=s.pr[i][0];if(q<0){if(s.sol[p]>=c.c){s.passo='compra';return true}this.dici(s,`${c.n} costa ${c.c} €: troppo per ${N1}`);return false}if(q===p){if(this.puo(s,p,i,1)&&!this.tutto(s,i)){s.passo='costr';return true}return false}const a=this.affitto(s,i);this.dici(s,`${N1} paga ${a} € a ${s.names[q]} per ${c.n}`);s.ev.pag={p,q,v:a};this.paga(s,p,a,q);return false}
+  if(c.t==='tassa'){this.dici(s,`${c.n}: ${N1} paga ${c.c} €`);this.paga(s,p,c.c,-1)}else if(c.t==='vai')this.inFila(s,p);
+  else if(c.t==='imp'&&vol<3){if(!s.maz.length)s.maz=mix([...CARTE.keys()]);const k=s.maz.pop(),[,e]=CARTE[k];s.ev.carta=k;if(e.m>0)s.sol[p]+=e.m;else if(e.m)this.paga(s,p,-e.m,-1);if(e.f)this.inFila(s,p);if(e.c){const n=this.sue(s,p).reduce((a,i)=>a+s.pr[i][1],0);if(n)this.paga(s,p,n*e.c,-1)}
+   if(e.o){for(let q=0;q<s.np;q++)if(q!==p&&!s.fuori[q]&&!s.fuori[p]){if(e.o>0){const v=Math.min(e.o,s.sol[q]);s.sol[q]-=v;s.sol[p]+=v}else this.paga(s,p,-e.o,q)}}
+   if(e.v!==undefined){this.muovi(s,p,(e.v-i+N)%N);return this.arriva(s,p,vol+1)}if(e.p){this.muovi(s,p,e.p);return this.arriva(s,p,vol+1)}}return false},
+ vivi:s=>s.names.map((_,p)=>p).filter(p=>!s.fuori[p]),
+ passa(s){const v=this.vivi(s),p=s.turn;if(v.length<2)return this.fine(s);s.passo='tira';s.prop=0;if(s.dop&&!s.fuori[p]&&!s.fila[p])return this.conta(s);s.dop=0;let q=p;do{q=(q+1)%s.np;if(q===s.first%s.np){if(s.giro>=s.lun)return this.fine(s);s.giro++}}while(s.fuori[q]);s.turn=q;return this.conta(s)},
+ fine(s){this.conta(s);const v=[...s.pts];winOne(s,v);const m=Math.max(...v),c=v.filter(x=>x===m).length;s.fs={n:s.n,k:c>1?'afpari':'afvinta',p:c>1?null:v.indexOf(m),v:m,fin:1};return s},
+ lecito(s,p,o){const l=x=>Array.isArray(x)&&x.length<=3&&x.every(i=>CAS[i]);if(!o||!Number.isInteger(o.q)||o.q===p||s.fuori[o.q]||!(o.q in s.names)||!l(o.do)||!l(o.vo)||!Number.isInteger(o.so)||!o.do.length&&!o.vo.length)return false;const lib=(i,q)=>s.pr[i][0]===q&&(CAS[i].t==='tr'||this.grup(CAS[i].g).every(j=>!s.pr[j][1]));return o.do.every(i=>lib(i,p))&&o.vo.every(i=>lib(i,o.q))&&(o.so>0?s.sol[p]>=o.so:s.sol[o.q]>=-o.so)},
+ play(s0,p,a){if(s0.phase!=='play'||!a||!this.who(s0).includes(p))return null;const s=clone(s0),N1=s.names[p];s.n++;s.last=null;s.fs=null;s.log=[];s.ev=null;
+  if(s.passo==='scambio'){const o=s.off;if(a.si!==0&&a.si!==1)return null;s.off=null;s.passo='tira';if(a.si&&this.lecito(s,o.p,o)){o.do.forEach(i=>s.pr[i][0]=p);o.vo.forEach(i=>s.pr[i][0]=o.p);s.sol[o.p]-=o.so;s.sol[p]+=o.so;this.dici(s,`Affare fatto tra ${s.names[o.p]} e ${N1}`);s.ev={t:'affare'};s.fs={n:s.n,k:'afscambio',p}}else this.dici(s,N1+' rifiuta lo scambio');return this.conta(s)}
+  if(a.casa!==undefined){const i=a.casa,qui=s.passo==='costr'&&i===s.pos[p];if(!CAS[i]||s.passo==='compra'||s.passo==='costr'&&!qui||!this.puo(s,p,i,qui))return null;s.pr[i][1]++;s.sol[p]-=CAS[i].k;this.dici(s,`${N1} costruisce ${s.pr[i][1]===4?'una villa':'una casa'} in ${CAS[i].n}`);s.ev={t:'casa',i};return qui?this.passa(s):this.conta(s)}
+  if(s.passo==='costr'){if(!a.no)return null;return this.passa(s)}
+  if(s.passo==='compra'){const i=s.pos[p],c=CAS[i];if(a.compra===1){s.pr[i]=[p,0];s.sol[p]-=c.c;s.ev={t:'compra',i,p};this.dici(s,`${N1} compra ${c.n} per ${c.c} €`);if(this.tutto(s,i))s.fs={n:s.n,k:'afgruppo',p}}else if(a.compra===0)this.dici(s,`${N1} non compra ${c.n}`);else return null;return this.passa(s)}
+  if(a.sc){if(s.prop>=2||s.fila[p]&&0||!this.lecito(s,p,a.sc))return null;const{q,so}=a.sc;s.off={p,q,do:[...new Set(a.sc.do)],vo:[...new Set(a.sc.vo)],so};s.prop++;s.passo='scambio';this.dici(s,`${N1} propone uno scambio a ${s.names[q]}`);return s}
+  if(a.esci){if(!s.fila[p]||s.sol[p]<50)return null;s.sol[p]-=50;s.fila[p]=0;this.dici(s,N1+' paga 50 € e salta la fila');return this.conta(s)}
+  if(!a.tira)return null;const d=[1+rnd(6),1+rnd(6)],dd=d[0]===d[1];s.mos++;s.prima=[...s.sol];s.ev={t:'dadi',p,d,da:s.pos[p],via:[]};if(s.fila[p]){if(!dd&&s.fila[p]<3){s.fila[p]++;this.dici(s,N1+' resta in fila: serviva un doppio');s.dop=0;return this.passa(s)}if(!dd){this.dici(s,N1+' paga 50 € ed esce dalla fila');this.paga(s,p,50,-1);if(s.fuori[p])return this.passa(s)}else this.dici(s,N1+' esce dalla fila con un doppio');s.fila[p]=0;s.dop=0}
+  else if(dd){s.dop++;if(s.dop>2){this.dici(s,'Terzo doppio di fila: troppo veloce!');this.inFila(s,p);return this.passa(s)}}else s.dop=0;
+  this.muovi(s,p,d[0]+d[1]);if(this.arriva(s,p))return this.conta(s);return this.passa(s)},
+ // Quanto vale una casella per p
+ stima(s,i,p){const c=CAS[i];if(c.t==='tr')return 200+60*this.sue(s,p).filter(j=>CAS[j].t==='tr'&&j!==i).length;const g=this.grup(c.g).filter(j=>j!==i),m=g.filter(j=>s.pr[j][0]===p).length;return c.c*(m===g.length?2.500:1+.35*m)},
+ cpu(s,p){const S=s.sol[p];if(s.passo==='scambio'){const o=s.off,pr=o.do.reduce((a,i)=>a+this.stima(s,i,p),0)+o.so,da=o.vo.reduce((a,i)=>a+this.stima(s,i,p)+(this.stima(s,i,o.p)>CAS[i].c*2?CAS[i].c*.9:0),0);return{si:+(pr>=da*1.080)}}
+  if(s.passo==='compra'){const i=s.pos[p],c=CAS[i];return{compra:+(S-c.c>=(this.stima(s,i,p)>c.c*1.200?20:60)||s.giro<4)}}if(s.passo==='costr')return S-CAS[s.pos[p]].k>160?{casa:s.pos[p]}:{no:1};
+  const e=this.edif(s,p).filter(i=>S-CAS[i].k>170);if(e.length)return{casa:e.sort((a,b)=>CAS[b].a-CAS[a].a)[0]};if(s.fila[p]&&S>300&&s.giro<s.lun*.6)return{esci:1};
+  if(!s.prop&&rnd(5)===0&&S>250){for(let g=0;g<7;g++){const l=this.grup(g),m=l.filter(i=>s.pr[i][0]!==p),i=m[0];if(m.length!==1||s.pr[i][0]<0||l.some(j=>s.pr[j][1]))continue;const so=Math.min(S-120,Math.round(CAS[i].c*(1.500+Math.random()*.9)/10)*10),o={q:s.pr[i][0],do:[],vo:[i],so};if(so>=CAS[i].c*1.100&&this.lecito(s,p,o))return{sc:o}}}return{tira:1}},
+ // Tempo dell'animazione: dadi, passi, carta
+ durata:s=>s.ev?.t==='dadi'?750+s.ev.via.reduce((a,v)=>a+(v.length<2?500:v.length*170)+150,0)+(s.ev.carta!==undefined?1700:0):s.ev?500:0,
+ ritardo(s){return this.durata(s)},pausa(s){return this.durata(s)+(s.passo==='scambio'?2600:1300)+(s.fs?1900:0)}});
+}
