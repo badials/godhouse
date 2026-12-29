@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-29-4"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-29-5"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -32,8 +32,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 
 <style>
 #home{max-width:1040px;margin:auto;padding:20px 16px 40px;display:grid;gap:24px}
-.fan{margin:0 -6px}.fan svg{display:block;width:100%;max-height:300px;overflow:visible;filter:drop-shadow(0 4px 8px #0005)}.fan svg svg{width:auto;max-height:none;filter:none}
-#home h1{font-size:clamp(34px,10vw,52px)}
+.copert{container-type:inline-size;margin-bottom:18px;text-align:center}.fan{border-radius:16px;overflow:hidden;box-shadow:0 4px 12px #0006}.fan>svg{display:block;width:100%;height:auto}.copert h1{margin:10px 0 0}.copert h1 span,.copert h1 small{display:block}.copert h1 span{font-size:min(17cqw,112px);line-height:1}.copert h1 small{font-size:min(7.600cqw,50px);font-weight:400;color:var(--gold);line-height:1.15;margin-top:2px}
 .panel{background:var(--deep);border-radius:16px;padding:18px;display:grid;gap:12px;align-content:start}
 .panel button.alt{background:var(--bg)}
 .row{display:flex;gap:10px}.row>*{flex:1}
@@ -44,13 +43,11 @@ label{font-weight:700;display:grid;gap:4px}
 .games button[aria-pressed=true]{background:var(--gold);color:var(--dark)}
 h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 #info{min-height:7.5em;margin:12px 0 0}
-@media(min-width:680px){#home{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start}#home{grid-template-rows:auto auto 1fr}#home>div:has(#fan){grid-row:span 2}#home>#king{grid-column:2}#home:has(#news:not([hidden])){grid-template-rows:auto auto auto 1fr}#home h1{font-size:clamp(32px,5vw,52px)}}
-@media(min-width:1000px){#home{gap:48px;padding-top:40px}.fan svg{max-height:380px}}
+@media(min-width:680px){#home{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start}#home{grid-template-rows:auto auto 1fr}#home>div:has(#fan){grid-row:span 2}#home>#king{grid-column:2}#home:has(#news:not([hidden])){grid-template-rows:auto auto auto 1fr}}
+@media(min-width:1000px){#home{gap:48px;padding-top:40px}}
 @media(min-width:1200px){#home{max-width:none;margin:0;padding:22px clamp(28px,3.5vw,72px) 40px;gap:26px clamp(28px,3vw,56px);grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr) minmax(320px,1fr);grid-template-rows:auto auto!important;min-height:100vh;align-content:start}
- #home>div:has(#fan){grid-row:auto;display:grid;grid-template-columns:1fr 1.05fr;align-content:start;column-gap:24px}#home>div:has(#fan)>*{grid-column:1/-1}#home h1{grid-column:1!important;grid-row:1;align-self:end;font-size:clamp(40px,4.2vw,72px)}#home h1+p{grid-column:1!important;grid-row:2;font-size:19px}
- #fan{grid-column:2!important;grid-row:1/3;margin:0;align-self:center}
+ #home>div:has(#fan){grid-row:auto;display:grid;grid-template-columns:1fr 1.05fr;align-content:start;column-gap:24px}#home>div:has(#fan)>*{grid-column:1/-1}
  #home>#king{grid-column:3}.games button{font-size:19px;padding:12px 24px}#info{font-size:18px;max-width:62ch}}
-@media(max-height:520px){.fan svg{max-height:200px}}
 </style>
 <style>
 #auth{max-width:420px;margin:auto;padding:20px 16px 40px;display:grid;gap:16px}#auth h1{font-size:clamp(34px,10vw,48px)}
@@ -90,7 +87,7 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 <main id="home" hidden>
  <header class="me" id="top"><button id="mine"><span class="av"></span><span><span class="wel">Benvenuto, <b id="hello"></b></span><u>Account</u></span></button><button style="margin-left:auto" class="aud alt"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></header>
  <div id="news" role="status" hidden><b>Nuova versione disponibile</b><button id="reload">Aggiorna</button></div>
- <div><div class="fan" id="fan"></div><h1>Godhouse Games Arena</h1><p>Carte, giochi da tavolo, dadi e giochi di gruppo con gli amici della Godhouse.</p>
+ <div><div class="copert"><div class="fan" id="fan"></div><h1><span>Godhouse</span> <small>Games Arena</small></h1></div>
  <div id="subito"><button id="resume" hidden>Riprendi la partita</button><h2 id="th" hidden>Tavoli aperti</h2><div id="tables"></div></div>
  <h2>A cosa giochiamo?</h2><div id="cats" role="group" aria-label="Categoria"></div><div id="games"></div></div>
  <div class="panel">
@@ -464,20 +461,20 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="carte.js?v=2026-12-29-4"></script>
-<script src="giochi.js?v=2026-12-29-4"></script>
-<script src="viste.js?v=2026-12-29-4"></script><script src="scala.js?v=2026-12-29-4"></script><script src="scala-viste.js?v=2026-12-29-4"></script><script src="tavolo.js?v=2026-12-29-4"></script><script src="parole.js?v=2026-12-29-4"></script><script src="tavolo-viste.js?v=2026-12-29-4"></script><script src="amici.js?v=2026-12-29-4"></script><script src="azione.js?v=2026-12-29-4"></script><script src="amici-viste.js?v=2026-12-29-4"></script><script src="jungo.js?v=2026-12-29-4"></script><script src="jungo-viste.js?v=2026-12-29-4"></script><script src="hockey.js?v=2026-12-29-4"></script><script src="hockey-viste.js?v=2026-12-29-4"></script><script src="serata.js?v=2026-12-29-4"></script><script src="serata-viste.js?v=2026-12-29-4"></script><script src="coop.js?v=2026-12-29-4"></script><script src="coop-viste.js?v=2026-12-29-4"></script><script src="avventura.js?v=2026-12-29-4"></script><script src="avventura-viste.js?v=2026-12-29-4"></script><script src="difesa.js?v=2026-12-29-4"></script><script src="difesa-viste.js?v=2026-12-29-4"></script><script src="mente.js?v=2026-12-29-4"></script><script src="mente-viste.js?v=2026-12-29-4"></script><script src="sfide.js?v=2026-12-29-4"></script>
-<script src="sfide-viste.js?v=2026-12-29-4"></script>
-<script src="colpi.js?v=2026-12-29-4"></script>
-<script src="colpi-viste.js?v=2026-12-29-4"></script>
-<script src="mira.js?v=2026-12-29-4"></script>
-<script src="scalata.js?v=2026-12-29-4"></script>
-<script src="mira-viste.js?v=2026-12-29-4"></script>
-<script src="affari.js?v=2026-12-29-4"></script>
-<script src="affari-viste.js?v=2026-12-29-4"></script>
-<script src="detective.js?v=2026-12-29-4"></script>
-<script src="detective-viste.js?v=2026-12-29-4"></script>
-<script src="sium.js?v=2026-12-29-4"></script>
+<script src="carte.js?v=2026-12-29-5"></script>
+<script src="giochi.js?v=2026-12-29-5"></script>
+<script src="viste.js?v=2026-12-29-5"></script><script src="scala.js?v=2026-12-29-5"></script><script src="scala-viste.js?v=2026-12-29-5"></script><script src="tavolo.js?v=2026-12-29-5"></script><script src="parole.js?v=2026-12-29-5"></script><script src="tavolo-viste.js?v=2026-12-29-5"></script><script src="amici.js?v=2026-12-29-5"></script><script src="azione.js?v=2026-12-29-5"></script><script src="amici-viste.js?v=2026-12-29-5"></script><script src="jungo.js?v=2026-12-29-5"></script><script src="jungo-viste.js?v=2026-12-29-5"></script><script src="hockey.js?v=2026-12-29-5"></script><script src="hockey-viste.js?v=2026-12-29-5"></script><script src="serata.js?v=2026-12-29-5"></script><script src="serata-viste.js?v=2026-12-29-5"></script><script src="coop.js?v=2026-12-29-5"></script><script src="coop-viste.js?v=2026-12-29-5"></script><script src="avventura.js?v=2026-12-29-5"></script><script src="avventura-viste.js?v=2026-12-29-5"></script><script src="difesa.js?v=2026-12-29-5"></script><script src="difesa-viste.js?v=2026-12-29-5"></script><script src="mente.js?v=2026-12-29-5"></script><script src="mente-viste.js?v=2026-12-29-5"></script><script src="sfide.js?v=2026-12-29-5"></script>
+<script src="sfide-viste.js?v=2026-12-29-5"></script>
+<script src="colpi.js?v=2026-12-29-5"></script>
+<script src="colpi-viste.js?v=2026-12-29-5"></script>
+<script src="mira.js?v=2026-12-29-5"></script>
+<script src="scalata.js?v=2026-12-29-5"></script>
+<script src="mira-viste.js?v=2026-12-29-5"></script>
+<script src="affari.js?v=2026-12-29-5"></script>
+<script src="affari-viste.js?v=2026-12-29-5"></script>
+<script src="detective.js?v=2026-12-29-5"></script>
+<script src="detective-viste.js?v=2026-12-29-5"></script>
+<script src="sium.js?v=2026-12-29-5"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -546,13 +543,37 @@ function pic(p){const id=S.ids?.[p];if(mode==='same')return p?avatar('a'+(3+p*5)
 // ---- Tavolo
 const $=i=>document.getElementById(i),store={get(k){try{return JSON.parse(localStorage.getItem('tp-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('tp-'+k,JSON.stringify(v))}catch{}}};
 let S=null,mode='',seat=0,code='',view=0,showing=false,busy=false,seen=0,unsub=null,FB=null,timer=0,cput=0,idle=0,myId='',myName='',myAv='a0';
+// Copertina della pagina iniziale: il castello della Godhouse, le carte e un simbolo per ogni famiglia di giochi
+function copertina(at,carta,ics,oo,P){const k='stroke="#26130c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"',M='#f3dfb4',O='#d9bb80',
+ finestra=(x,y,w=16,h=30)=>`<path d="M${x-w/2} ${y+h}v${-h+w/2}a${w/2} ${w/2} 0 0 1 ${w} 0v${h-w/2}z" fill="#f7c53f" ${k} stroke-width="3"/>`,
+ merli=(x,y,w,n,h=15)=>{const a=w/(2*n-1);let d=`M${x} ${y+h+12}V${y}`;for(let i=0;i<n;i++)d+=`h${a}`+(i<n-1?`v${h}h${a}v${-h}`:'');return d+`V${y+h+12}z`},
+ bandiera=(x,y,l,f)=>`<path d="M${x} ${y}v-34" ${k}/><path d="M${x} ${y-34}q${l*.5} -9 ${l} 1q${-l*.25} 7 ${-l*.1} 15q${-l*.5} -8 ${-l*.9} 1z" fill="${f}" ${k} stroke-width="3"/>`,
+ torre=(x,y,w,h,tetto,f,b)=>`${bandiera(x,y-tetto+4,34,b)}<path d="M${x-w/2} ${y}h${w}v${h}h${-w}z" fill="${M}" ${k}/><path d="M${x+w*.18} ${y+2}h${w*.32-2}v${h-4}h${-w*.32+2}z" fill="${O}"/><path d="M${x-w/2-9} ${y-2}h${w+18}v18h${-w-18}z" fill="${M}" ${k}/><path d="M${x} ${y-tetto}L${x+w/2+13} ${y}q${-w/2-13} 9 ${-w-26} 0z" fill="${f}" ${k}/><path d="M${x} ${y-tetto+8}L${x+w/2+5} ${y-1}q-${w*.25} 4 -${w*.38} 4z" fill="#26130c" opacity=".2"/>`,
+ raggi=Array.from({length:18},(_,i)=>{const a=i*20*Math.PI/180,b=a+.175,r=900;return`M500 200L${500+r*Math.cos(a)|0} ${200+r*Math.sin(a)|0}L${500+r*Math.cos(b)|0} ${200+r*Math.sin(b)|0}z`}).join(''),
+ nuvola=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-52 18c-22 0-22-26-2-27 2-24 36-28 44-9 14-14 40-4 36 14 22-2 26 22 4 22z" fill="#fbf0d6" ${k}/>`,
+ birillo=(x,y,s,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0-150c16 0 21 14 18 28-3 13-6 20 2 38 14 30 12 58 2 84h-44c-10-26-12-54 2-84 8-18 5-25 2-38-3-14 2-28 18-28z" fill="#fffaf0" ${k} stroke-width="5"/><path d="M-14.500-108q14.500 5 29 0l-1.500 9q-13 4-26 0zM-15-91q15 5 30 0l3 9q-18 5-36 0z" fill="#c5281f"/><path d="M13-80c13 28 11 54 3 78" stroke="#d8c7a4" stroke-width="7" fill="none" stroke-linecap="round"/></g>`,
+ palla=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#23528f" ${k} stroke-width="5"/><path d="M${x-r*.68} ${y-r*.1}a${r*.7} ${r*.7} 0 0 1 ${r*.5} ${-r*.6}" stroke="#8fb8e0" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#26130c"><circle cx="${x+r*.12}" cy="${y-r*.42}" r="${r*.13}"/><circle cx="${x+r*.48}" cy="${y-r*.3}" r="${r*.13}"/><circle cx="${x+r*.2}" cy="${y-r*.04}" r="${r*.13}"/></g>`,
+ fetta=(r1,r2,c,o)=>Array.from({length:10},(_,i)=>{const a=(i*36+o)*Math.PI/180,b=a+Math.PI/10,p=(r,t)=>`${(r*Math.cos(t)).toFixed(1)} ${(r*Math.sin(t)).toFixed(1)}`;return`<path d="M${p(r1,a)}L${p(r2,a)}A${r2} ${r2} 0 0 1 ${p(r2,b)}L${p(r1,b)}z" fill="${c}"/>`}).join(''),
+ bersaglio=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="98" fill="#26130c"/><circle r="84" fill="#fbf0d6"/>${fetta(0,84,'#3a2418',9)}${fetta(74,84,'#c5281f',9)}${fetta(74,84,'#2f7d43',27)}${fetta(44,53,'#c5281f',9)}${fetta(44,53,'#2f7d43',27)}<circle r="84" fill="none" stroke="#f7c53f" stroke-width="4"/><circle r="17" fill="#2f7d43" ${k}/><circle r="8" fill="#c5281f"/>
+  <g transform="rotate(-38)"><path d="M2 0h34" stroke="#26130c" stroke-width="7" stroke-linecap="round"/><path d="M4 0h32" stroke="#dfe6ee" stroke-width="3"/><path d="M34-8h42l6 4v8l-6 4H34z" fill="#f7c53f" ${k}/><path d="M46-8v16M56-8v16M66-8v16" stroke="#26130c" stroke-width="2.500"/><path d="M82 0h32" stroke="#26130c" stroke-width="7"/><path d="M108 0l16-24h34l-14 24 14 24h-34z" fill="#c5281f" ${k}/><path d="M108 0h36" ${k} stroke-width="3"/></g></g>`;
+ return`<svg viewBox="0 -28 1000 440" role="img" aria-label="Il castello della Godhouse con carte, dadi, pedine, bowling e freccette"><rect y="-30" width="1000" height="450" fill="#2c67ad"/><path d="${raggi}" fill="#3b7cc6"/><circle cx="500" cy="200" r="205" fill="#f7c53f"/><circle cx="500" cy="200" r="178" fill="#fbd873"/>${nuvola(118,78,1.05)}${nuvola(872,92,1.2)}${nuvola(275,44,.62)}
+ <path d="M-10 330Q110 238 260 270T520 262T760 268T1010 318V430H-10z" fill="#3f9455" ${k}/>
+ ${torre(238,168,52,210,74,'#23528f','#c5281f')}${torre(762,168,52,210,74,'#23528f','#c5281f')}
+ <path d="${merli(264,206,472,16)}V350H264z" fill="${M}" ${k}/>
+ ${torre(338,122,72,210,92,'#c5281f','#f7c53f')}${torre(662,122,72,210,92,'#c5281f','#f7c53f')}
+ <path d="M408 330V112h184v218z" fill="${M}" ${k}/><path d="M560 114h30v214h-30z" fill="${O}"/><path d="${merli(398,96,204,6)}" fill="${M}" ${k}/>${torre(500,88,74,24,68,'#c5281f','#f7c53f')}
+ ${finestra(338,154,20,36)}${finestra(662,154,20,36)}${finestra(238,196,14,26)}${finestra(762,196,14,26)}${finestra(446,140,18,32)}${finestra(554,140,18,32)}${finestra(500,134,24,42)}
+ <path d="M-10 372Q240 322 500 338T1010 366V430H-10z" fill="#2f7d43" ${k}/>
+ ${bersaglio(118,284,1)}${birillo(806,356,1.02,-5)}${birillo(938,356,1.02,6)}${birillo(872,366,1.16)}${palla(806,362,45)}
+ ${[9,20,17,30,8].map((c,i)=>carta(c,(i-2)*17,500,462,100)).join('')}
+ ${ics(258,352,.78)}${at(P.token(0),334,360,84)}${at(P.die(5),420,366,80,-10)}${at(P.die(3),506,370,80,8)}${at(P.token(1),594,362,84)}${oo(682,354,.78)}</svg>`}
 // Logo: carte, dadi, gettoni e tris in un solo disegno. icona=true: versione quadrata per l'icona dell'app
 function logo(icona){const at=(svg,x,y,w,r=0,k=1)=>`<g transform="translate(${x} ${y}) rotate(${r})">${svg.replace(/<svg([^>]*?)>/,(_,a)=>`<svg${a.replace(/ class="\w+"/,'')} x="${-w/2}" y="${-w*k/2}" width="${w}" height="${w*k}">`)}</g>`,
   carta=(c,a,x,y,w)=>`<g transform="translate(${x} ${y}) rotate(${a}) translate(0 ${-w*1.95})">${at(card(c,true),0,0,w,0,1.7)}</g>`,P=VIEWS.pezzi,
   ics=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke-linecap="round"><path d="M-26-26L26 26M26-26L-26 26" stroke="#26130c" stroke-width="29"/><path d="M-26-26L26 26M26-26L-26 26" stroke="#fbf0d6" stroke-width="23"/><path d="M-26-26L26 26M26-26L-26 26" stroke="#c5281f" stroke-width="13"/></g>`,
   oo=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="none"><circle r="27" stroke="#26130c" stroke-width="29"/><circle r="27" stroke="#fbf0d6" stroke-width="23"/><circle r="27" stroke="#23528f" stroke-width="13"/></g>`;
  return icona?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#8c1c24"/>${carta(20,-17,232,502,160)}${carta(9,17,280,502,160)}${carta(17,0,256,490,160)}${ics(74,292,1.15)}${oo(438,292,1.1)}${at(P.token(0),108,410,138)}${at(P.token(1),404,410,138)}${at(P.die(5),256,416,140,-9)}</svg>`
-  :`<svg viewBox="0 0 440 268" role="img" aria-label="Carte, dadi, gettoni e tris">${[9,20,17,30,8].map((c,i)=>carta(c,(i-2)*17,220,318,104)).join('')}${ics(38,196,.82)}${at(P.token(0),102,222,82)}${at(P.die(5),180,224,76,-10)}${at(P.die(3),258,226,76,9)}${at(P.token(1),338,222,82)}${oo(402,196,.8)}</svg>`}
+  :copertina(at,carta,ics,oo,P)}
 $('fan').innerHTML=logo();
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let game=GAMES[store.get('game')]?store.get('game'):'briscola',np=store.get('np')||2,to;
@@ -971,7 +992,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-29-4';let newest='';
+const VERSION='2026-12-29-5';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -1043,5 +1064,5 @@ $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-29-4"></script>
+<script type="module" src="online.js?v=2026-12-29-5"></script>
 </body></html>
