@@ -63,6 +63,11 @@ try{
    // Testa a testa per gioco: w = ho vinto io, l = ha vinto lui (se vince un terzo non conta per nessuno dei due)
    const vg={...s.vg};for(const n of x.vs||[]){const k='c_'+n,v=vg[k]?.[game]||{p:0,w:0,l:0};vg[k]={...vg[k],[game]:{p:v.p+1,w:v.w+won,l:v.l+(x.pl?.[n]||0)}}}
    const st={scope:(s.scope||0)+(x.scope||0),goal:(s.goal||0)+(x.goal||0),cur,max:Math.max(s.max||0,cur),vs,vg};t.set(r,{...u,last:key,played:u.played+1,won:u.won+won,games:{...u.games,[game]:{p:g.p+1,w:g.w+won}},st})}),
+  // Sala giochi: record personali (ar) e sfida del giorno (gi: data, gioco, punti, giorni di fila), dentro la propria scheda
+  arcade:(id,p,giorno)=>F.runTransaction(db,async t=>{const r=F.doc(db,'users',auth.currentUser.uid),u=wrap(await t.get(r));if(!u)return;p=Math.round(+p)||0;const n={...u};
+   if(giorno){const g=u.gi||{};if(g.d===giorno&&(+g.p||0)>=p)return;const ieri=new Date(giorno+'T12:00');ieri.setDate(ieri.getDate()-1);const k=`${ieri.getFullYear()}-${String(ieri.getMonth()+1).padStart(2,'0')}-${String(ieri.getDate()).padStart(2,'0')}`;
+    n.gi=g.d===giorno?{...g,p}:{d:giorno,g:id,p,s:g.d===k?(+g.s||0)+1:1,m:Math.max(+g.m||0,g.d===k?(+g.s||0)+1:1),t:(+g.t||0)+1}}
+   if((+u.ar?.[id]||0)<p)n.ar={...u.ar,[id]:p};else if(!giorno)return;t.set(r,n)}),
   ranking:async()=>(await F.getDocs(F.collection(db,'users'))).docs.map(d=>d.data()),
   async clean(){const s=await F.getDocs(F.query(F.collection(db,'rooms'),F.where('at','<',Date.now()-3*864e5),F.limit(20)));await Promise.all(s.docs.map(d=>F.deleteDoc(d.ref)))}
  };
