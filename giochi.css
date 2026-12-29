@@ -502,3 +502,4 @@ body.gioca[data-tav=tavolo] #felt,body.gioca[data-tav=dadi] #felt,body.gioca[dat
 .cons{animation:cons 1s ease-in-out infinite;border-radius:10px;position:relative;z-index:2}@keyframes cons{0%,100%{box-shadow:0 0 0 3px #f7c53f}50%{box-shadow:0 0 0 7px #f7c53f88}}
 
 .sfg.sfse{background:linear-gradient(100deg,#5b2a8c,#8c1c5a)}.sert{width:min(100%,460px)}.sert small{opacity:.8;font:700 13px/1 "Nunito Sans",sans-serif;margin-right:8px;color:var(--ink)}#ok.lungo{font-size:clamp(18px,5.4vw,28px)!important}
+@media(max-width:1199px){#lato{display:none}}

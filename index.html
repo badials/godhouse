@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=4aefb93f"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=3286d8e6"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -45,9 +45,9 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 #info{min-height:7.5em;margin:12px 0 0}
 @media(min-width:680px){#home{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start}#home{grid-template-rows:auto auto 1fr}#home>div:has(#fan){grid-row:span 2}#home>#king{grid-column:2}#home:has(#news:not([hidden])){grid-template-rows:auto auto auto 1fr}}
 @media(min-width:1000px){#home{gap:48px;padding-top:40px}}
-@media(min-width:1200px){#home{max-width:none;margin:0;padding:22px clamp(28px,3.5vw,72px) 40px;gap:26px clamp(28px,3vw,56px);grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr) minmax(320px,1fr);grid-template-rows:auto auto!important;min-height:100vh;align-content:start}
- #home>div:has(#fan){grid-row:auto;display:grid;grid-template-columns:1fr 1.05fr;align-content:start;column-gap:24px}#home>div:has(#fan)>*{grid-column:1/-1}
- #home>#king{grid-column:3}.games button{font-size:19px;padding:12px 24px}#info{font-size:18px;max-width:62ch}}
+@media(min-width:1200px){#home{max-width:none;margin:0;padding:22px clamp(28px,3.5vw,72px) 40px;gap:26px clamp(28px,3vw,56px);gap:0 clamp(24px,2.4vw,48px);grid-template-columns:minmax(280px,1fr) minmax(0,1.75fr) minmax(310px,1fr);grid-template-rows:auto auto auto auto auto 1fr!important;min-height:100vh;align-content:start}
+ /* Su PC: copertina e codice a sinistra, giochi al centro, classifica a destra */
+ #home>div:has(#fan){display:contents}#top{grid-row:1;margin-bottom:20px}#home>.demo{grid-row:2;margin-bottom:16px}#news{grid-row:3;margin-bottom:16px}#home .copert{grid-area:4/1;margin-bottom:22px}#home>.panel{grid-area:5/1}#home>#lato{grid-area:6/1;display:grid;gap:12px;margin-top:16px;align-self:start}#games .sfg{display:none}#lato .sfg{grid-template-columns:auto minmax(0,1fr);padding:12px}#lato .sfg button{grid-column:1/-1}#home .scelta{grid-area:4/2/span 3;min-width:0}#home>#king{grid-area:4/3/span 3;align-self:start}.games button{font-size:19px;padding:12px 24px}#info{font-size:18px;max-width:62ch}}
 </style>
 <style>
 #auth{max-width:420px;margin:auto;padding:20px 16px 40px;display:grid;gap:16px}#auth h1{font-size:clamp(34px,10vw,48px)}
@@ -88,14 +88,15 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
  <header class="me" id="top"><button id="mine"><span class="av"></span><span><span class="wel">Benvenuto, <b id="hello"></b></span><u>Account</u></span></button><button style="margin-left:auto" class="aud alt"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></header>
  <div id="news" role="status" hidden><b>Nuova versione disponibile</b><button id="reload">Aggiorna</button></div>
  <div><div class="copert"><div class="fan" id="fan"></div><h1><span>Godhouse</span> <small>Games Arena</small></h1></div>
- <div id="subito"><button id="resume" hidden>Riprendi la partita</button><h2 id="th" hidden>Tavoli aperti</h2><div id="tables"></div></div>
- <div class="cosa"><h2>A cosa giochiamo?</h2><button class="alt ic" id="cercb" aria-label="Cerca un gioco"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21"/></svg></button></div><input id="cerca" type="search" autocomplete="off" placeholder="Cerca tra tutti i giochi" aria-label="Cerca un gioco" hidden><div id="cats" role="group" aria-label="Categoria"></div><div id="games"></div></div>
+ <div class="scelta"><div id="subito"><button id="resume" hidden>Riprendi la partita</button><h2 id="th" hidden>Tavoli aperti</h2><div id="tables"></div></div>
+ <div class="cosa"><h2>A cosa giochiamo?</h2><button class="alt ic" id="cercb" aria-label="Cerca un gioco"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21"/></svg></button></div><input id="cerca" type="search" autocomplete="off" placeholder="Cerca tra tutti i giochi" aria-label="Cerca un gioco" hidden><div id="cats" role="group" aria-label="Categoria"></div><div id="games"></div></div></div>
  <div class="panel">
   
   <h2>Ti hanno dato un codice?</h2>
   <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Codice della stanza" placeholder="Codice"><button id="join">Entra</button></div>
   <p class="msg" id="msg" role="status" hidden></p>
  </div>
+ <div id="lato"></div>
  <section id="king"><h2>RE DELLA GODHOUSE</h2><div id="throne"></div><div id="quando" role="group" aria-label="Periodo"></div><table id="rank"></table><p id="exre" hidden></p><div class="dueb"><button id="mystats">Le tue statistiche</button><button id="miei">Obiettivi e premi</button></div><p>Una vittoria vale da 1 a 3 punti: di più nei giochi lunghi. Contano solo le partite online vinte contro altri giocatori, non quelle contro il computer e non i giochi CO-OP.</p></section>
 </main>
 
@@ -623,7 +624,8 @@ const giornoG=()=>{const l=['serpe','duemila','flipper','mine','blocchi','fantas
 function sfida(){if(typeof SALA==='undefined')return'';const g=giornoG(),l=classGiorno(),i=l.findIndex(x=>x[0]===myName),fatta=i>=0||store.get('giorno-'+myId)===SALA.oggi(),pos=i>=0?1+l.findIndex(x=>x[1]===l[i][1]):0,s=ranked.find(x=>x.name===myName)?.gi;
  return`<div class="sfg"><span class="ico">${icona(g)}</span><div><b>Sfida del giorno: ${nomeDi(g)}</b><small>${i>=0?`<em>${SALA.mille(l[i][1])} punti</em>, sei ${pos}º su ${l.length}${+s?.s>1?`. ${+s.s} giorni di fila`:''}`:fatta?'Già giocata':l.length?`In testa ${nm(l[0][0])} con <em>${SALA.mille(l[0][1])}</em>`:'Un tentativo solo, uguale per tutti'}</small></div><button data-sf="${fatta?'c':'g'}" class="${fatta?'alt':''}">${fatta?'Classifica':'Gioca'}</button></div>`}
 const striscia=()=>`<div class="sfg sfse"><span class="ico">${icona('serata')}</span><div><b>Serata Godhouse</b><small>Giochi a sorpresa di fila, da 2 a 8 amici, un solo campione</small></div><button data-g="serata">Apri</button></div>`;
-function showCat(){const l=Object.entries(GAMES).filter(([k,G])=>catOf(k)===cat||cat==='cruci'&&G.da1),gio=l=>l.map(([k])=>mattonella(k)).join(''),co=l.filter(([,G])=>G.coop),tit=(a,b)=>`<h3 class="coh"><b>${a}</b><span>${b}</span></h3>`;
+function latoPc(){$('lato').innerHTML=sfida()+striscia()}
+function showCat(){latoPc();const l=Object.entries(GAMES).filter(([k,G])=>catOf(k)===cat||cat==='cruci'&&G.da1),gio=l=>l.map(([k])=>mattonella(k)).join(''),co=l.filter(([,G])=>G.coop),tit=(a,b)=>`<h3 class="coh"><b>${a}</b><span>${b}</span></h3>`;
  $('cats').innerHTML=Object.entries(CATS).map(([k,t])=>`<button data-c="${k}" aria-pressed="${k===cat&&!cercato}">${t}</button>`).join('');
  if(cercato){const q=liscio(cercato),t=[...Object.keys(GAMES),...Object.keys(ARC)].filter(k=>liscio(nomeDi(k)).includes(q)||q.length>2&&(ARC[k]?.alias||'').split(' ').some(a=>a.startsWith(q))).sort((a,b)=>liscio(nomeDi(a)).indexOf(q)-liscio(nomeDi(b)).indexOf(q));$('games').innerHTML=t.length?t.map(mattonella).join(''):'<p class="vuoto">Nessun gioco con questo nome.</p>'}
  else if(cat==='pref'){const p=preferiti(),r=recenti().filter(k=>!p.includes(k)).slice(0,9);$('games').innerHTML=sfida()+striscia()+(p.length?p.map(mattonella).join(''):'<p class="vuoto">Apri un gioco e tocca la stella: lo ritrovi qui.</p>')+(r.length?tit('ULTIMI GIOCATI','')+r.map(mattonella).join(''):'')}
@@ -632,6 +634,7 @@ function showCat(){const l=Object.entries(GAMES).filter(([k,G])=>catOf(k)===cat|
  opzioni()}
 // Le scelte del pannello seguono il gioco aperto
 function opzioni(){const fz=FORZE?.has(game),dv=store.get('dif-'+game)??1;$('forh').hidden=$('fors').hidden=!fz;$('fors').innerHTML=['Facile','Normale','Difficile'].map((t,i)=>`<button data-k="${i}" aria-pressed="${i===dv}">${t}</button>`).join('');$('impara').hidden=!GUIDE?.[game];$('impara').classList.toggle('nuova',!store.get('guida-'+game));const n=GAMES[game].np.length<2;$('nh').hidden=$('nums').hidden=n;$('info').hidden=false;for(const b of['same','cpu'])$(b).hidden=!!GAMES[game].online&&!(b==='cpu'&&GAMES[game].cpuNp)}
+$('lato').onclick=e=>$('games').onclick(e);
 $('cercb').onclick=()=>{const c=$('cerca');c.hidden=!c.hidden;if(c.hidden){cercato=c.value='';showCat()}else c.focus()};
 $('cerca').oninput=()=>{cercato=$('cerca').value.trim();showCat()};
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;cercato=$('cerca').value='';$('cerca').hidden=true;showCat()};
@@ -1024,7 +1027,7 @@ function stats(name){const u=ranked.find(x=>x.name===name);if(!u)return;const am
 $('rank').onclick=e=>{const b=e.target.closest('button');if(b)stats(b.dataset.u)};$('mystats').onclick=()=>stats(myName);
 let periodo=store.get('periodo')==='s'?'s':'m';
 async function ranking(){try{ranked=(await FB.ranking());if(S&&!$('game').hidden)duel();if(!$('home').hidden&&!cercato&&['pref','arcade','soli'].includes(cat))showCat();podio();nuoviPremi()}catch(e){console.warn('classifica',e)}}
-function podio(){const P=PREMI,k=P.mese(),f=periodo==='m'?u=>P.delMese(u,k):P.punti,r=ranked.map(u=>[u,f(u)]).sort((a,b)=>b[1]-a[1]||b[0].won-a[0].won||a[0].played-b[0].played||a[0].name.localeCompare(b[0].name)),top=r[0]?.[1]||0,kings=r.filter(x=>top&&x[1]===top).map(x=>x[0]);let pos=0;
+function podio(){latoPc();const P=PREMI,k=P.mese(),f=periodo==='m'?u=>P.delMese(u,k):P.punti,r=ranked.map(u=>[u,f(u)]).sort((a,b)=>b[1]-a[1]||b[0].won-a[0].won||a[0].played-b[0].played||a[0].name.localeCompare(b[0].name)),top=r[0]?.[1]||0,kings=r.filter(x=>top&&x[1]===top).map(x=>x[0]);let pos=0;
  $('quando').innerHTML=[['m',P.nomeMese(k)[0].toUpperCase()+P.nomeMese(k).slice(1)],['s','Sempre']].map(([q,t])=>`<button data-q="${q}" aria-pressed="${periodo===q}">${t}</button>`).join('');
  $('throne').innerHTML=`<svg viewBox="0 0 100 62" aria-hidden="true"><path d="M8 54L2 14l24 16L50 3l24 27 24-16-6 40z" fill="#c5281f" stroke="#2a0c10" stroke-width="3" stroke-linejoin="round"/><path d="M8 48h84v11H8z" fill="#23528f" stroke="#2a0c10" stroke-width="3"/><g fill="#fbf0d6" stroke="#2a0c10" stroke-width="2"><circle cx="50" cy="35" r="6"/><circle cx="27" cy="39" r="4"/><circle cx="73" cy="39" r="4"/></g></svg>`
   +(kings.length?`<div class="tr">${kings.map(u=>`<div style="--f:${(93/((kings.length<3?sum(kings.map(x=>x.name.length)):2*Math.max(...kings.map(x=>x.name.length)))*.7+(kings.length>1?1:0))).toFixed(2)}cqw">${avatar(u.avatar||'a0')}<b>${nm(u.name)}</b></div>`).join('')}</div><span>${top===1?'1 punto':top+' punti'}${periodo==='m'?' a '+P.nomeMese(k):''}</span>`:'<b>Trono vuoto</b><span>Il primo che vince se lo prende</span>');
@@ -1077,7 +1080,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-29-11';let newest='';
+const VERSION='2026-12-29-12';let newest='';
 const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
