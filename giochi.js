@@ -1,3 +1,5 @@
+// Forza del computer: 0 facile, 1 normale, 2 difficile. Vale solo nelle partite contro il computer; ERR allarga o stringe i suoi errori
+var DIFF=1,ERR=()=>[2,1,.45][DIFF];
 // ---- Giochi da tavolo, dadi e giochi di gruppo. Stesso schema delle carte: start(o) e play(stato, giocatore, azione) -> nuovo stato, oppure null se non vale
 // kind 'board': disegno in viste.js. solo: ognuno per se'. who(s): chi deve agire adesso. min: la stanza parte quando sono almeno in tanti
 // Con un seme i numeri a caso sono uguali per tutti: serve al puzzle del giorno
@@ -18,7 +20,7 @@ GAMES.tris=board({name:'Tris',cat:'tavolo',np:[2],open:true,games:true,to:()=>[3
  play(s0,p,i){if(s0.phase!=='play'||s0.turn!==p||s0.b[i]!==null)return null;const s=clone(s0);s.n++;s.last=null;s.b[i]=p;s.at=i;const l=this.line(s.b,p);
   if(l){s.line=l;closeGame(s,p)}else if(s.b.every(x=>x!==null))closeGame(s,-1);else s.turn=1-p;return s},
  // Il computer gioca bene ma ogni tanto si distrae, altrimenti non si vincerebbe mai
- cpu(s,p){const free=s.b.map((x,i)=>x===null?i:-1).filter(i=>i>=0);if(rnd(5)===0)return pickOne(free);
+ cpu(s,p){const free=s.b.map((x,i)=>x===null?i:-1).filter(i=>i>=0);if(DIFF<2&&rnd(DIFF?5:2)===0)return pickOne(free);
   const go=(b,q)=>{if(this.line(b,1-q))return-1;const f=b.map((x,i)=>x===null?i:-1).filter(i=>i>=0);if(!f.length)return 0;return Math.max(...f.map(i=>{b[i]=q;const v=-go(b,1-q);b[i]=null;return v}))};
   const b=[...s.b],v=free.map(i=>{b[i]=p;const x=-go(b,1-p);b[i]=null;return x}),m=Math.max(...v);return pickOne(free.filter((_,k)=>v[k]===m))}});
 
@@ -33,7 +35,7 @@ GAMES.quattro=board({name:'Forza 4',cat:'tavolo',np:[2],open:true,games:true,to:
  cpu(s,p){const b=[...s.b],ORD=[3,2,4,1,5,0,6];
   const score=q=>{let v=0;for(const l of LINES4){let a=0,o=0;for(const i of l)b[i]===q?a++:b[i]!==null&&o++;if(!o)v+=[0,1,5,22,0][a];if(!a)v-=[0,1,5,24,0][o]}return v};
   const go=(q,d,A,B)=>{let any=false;for(const c of ORD){const i=this.drop(b,c);if(i<0)continue;any=true;b[i]=q;let v=L4[i].some(l=>l.every(k=>b[k]===q))?1e4+d:d?-go(1-q,d-1,-B,-A):score(q);b[i]=null;if(v>A)A=v;if(A>=B)break}return any?A:0};
-  let best=[-1e9,3];for(const c of ORD){const i=this.drop(b,c);if(i<0)continue;b[i]=p;const v=(L4[i].some(l=>l.every(k=>b[k]===p))?1e5:-go(1-p,3,-1e6,1e6))+rnd(7);b[i]=null;if(v>best[0])best=[v,c]}return best[1]}});
+  let best=[-1e9,3];for(const c of ORD){const i=this.drop(b,c);if(i<0)continue;b[i]=p;const v=(L4[i].some(l=>l.every(k=>b[k]===p))?1e5:-go(1-p,[0,3,6][DIFF],-1e6,1e6))+rnd([26,7,2][DIFF]);b[i]=null;if(v>best[0])best=[v,c]}return best[1]}});
 
 // ---- Battaglia navale: 10x10. f[p]: le 5 navi (celle). shots[p]: i colpi SPARATI da p, 0 niente 1 acqua 2 colpito
 const FLEET=[5,4,3,3,2],SHIPN=['Portaerei','Corazzata','Incrociatore','Sottomarino','Cacciatorpediniere'],
@@ -54,8 +56,9 @@ GAMES.navale=board({name:'Battaglia navale',cat:'tavolo',np:[2],games:true,to:()
   return s},
  cpu(s,p){if(s.step==='pos')return{f:randomFleet()};const t=s.shots[p],sk=this.sunk(s,p),open=[];s.f[1-p].forEach((c,k)=>{if(!sk[k])open.push(...c.filter(i=>t[i]===2))});
   if(open.length){const ln=open.length>1?(open[1]-open[0])%10===0?10:1:0,c=[];for(const i of open)for(const d of ln?[ln,-ln]:[1,-1,10,-10]){const j=i+d;if(j<0||j>99||Math.abs(d)===1&&(j/10|0)!==(i/10|0)||t[j])continue;c.push(j)}if(c.length)return{x:pickOne(c)}}
+  if(!DIFF&&rnd(3)){const v=t.map((x,i)=>x?-1:i).filter(i=>i>=0);return{x:pickOne(v)}}
   const l=Math.min(...FLEET.filter((_,k)=>!sk[k])),w=t.map((x,i)=>{if(x)return-1;let v=0;for(const d of[0,1])for(let k=0;k<l;k++){const r=i/10|0,c=i%10,h=d?r-k:c-k;if(h<0)continue;const q=shipAt(d?i-k*10:i-k,l,d);if(q&&q.every(j=>!t[j]))v++}return v}),m=Math.max(...w);
-  return{x:pickOne(w.map((v,i)=>v>=m-1&&v>=0?i:-1).filter(i=>i>=0))}}});
+  return{x:pickOne(w.map((v,i)=>v>=m-(DIFF>1?0:1)&&v>=0?i:-1).filter(i=>i>=0))}}});
 
 // ---- Cinque dadi (15 caselle). Coppia e doppia coppia sono in fondo alla lista: le partite iniziate prima ne hanno 13 e continuano cosi'
 const YC=[['Uno','la somma degli uno'],['Due','la somma dei due'],['Tre','la somma dei tre'],['Quattro','la somma dei quattro'],['Cinque','la somma dei cinque'],['Sei','la somma dei sei'],['Tris','tre uguali: somma di tutti'],['Poker','quattro uguali: somma di tutti'],['Full','tre e due uguali: 25'],['Scala piccola','quattro in fila: 30'],['Scala grande','cinque in fila: 40'],['Yatzee','cinque uguali: 50'],['Chance','somma di tutti'],['Coppia','due uguali: 10'],['Doppia coppia','due coppie diverse: 20']],
@@ -70,7 +73,7 @@ GAMES.dadi=board({name:'Yatzee',cat:'dadi',np:[2,3,4,5,6],open:true,info:'Tre la
   if(!s.d||!(a.c>=0&&a.c<s.sheet[p].length)||a.c%1||s.sheet[p][a.c]!==null)return null;const v=yscore(s.d,a.c);s.sheet[p][a.c]=v;s.pts[p]=ytot(s.sheet[p]);s.ev={p,t:'segna',c:a.c,v};s.d=null;s.left=3;s.keep=null;
   s.turn=(p+1)%s.np;if(s.sheet.every(r=>r.every(x=>x!==null))){s.last={n:s.n};winOne(s,s.pts)}return s},
  cpu(s,p){const r=s.sheet[p],open=YC.map((_,i)=>i).filter(i=>r[i]===null),val=d=>Math.max(...open.map(c=>yscore(d,c)-YPAR[c]));if(!s.d)return{r:Array(5).fill(false)};
-  if(s.left){let best=[val(s.d),null];for(let m=0;m<31;m++){let t=0;for(let k=0;k<50;k++)t+=val(s.d.map((x,i)=>m>>i&1?x:Math.random()*6+1|0));if(t/50>best[0])best=[t/50,m]}if(best[1]!==null)return{r:s.d.map((_,i)=>!!(best[1]>>i&1))}}
+  if(s.left){let best=[val(s.d),null];for(let m=0;m<31;m++){let t=0;const NK=[2,50,140][DIFF];for(let k=0;k<NK;k++)t+=val(s.d.map((x,i)=>m>>i&1?x:Math.random()*6+1|0));if(t/NK>best[0])best=[t/NK,m]}if(best[1]!==null)return{r:s.d.map((_,i)=>!!(best[1]>>i&1))}}
   return{c:open.reduce((b,c)=>yscore(s.d,c)-YPAR[c]>yscore(s.d,b)-YPAR[b]?c:b)}}});
 
 // ---- Ultima carta: 108 carte. 0-99: colore*25+k; 100-103 jolly; 104-107 jolly +4

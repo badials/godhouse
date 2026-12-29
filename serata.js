@@ -56,7 +56,7 @@ GAMES.bowling=board({name:'Bowling',cat:'azione',np:[2,3,4,5,6],open:true,to:()=
  ritardo:s=>s.dur+500,pausa:s=>(s.dur||0)+(s.fs?3800:1700),
  // Il computer sceglie dove far entrare la palla, prova pochi lanci e poi non riesce a rifare il migliore identico
  cpu(s,p){const pieni=s.su.every(Boolean),in_=s.su.map((x,i)=>x?i:-1).filter(i=>i>=0),v=s.pts[p]-Math.max(...s.pts.filter((_,q)=>q!==p));let b=null;for(let k=0;k<4;k++){const e=pieni?-(.35+Math.random()*.4):0,f=.35+Math.random()*.4,i=k?pickOne(in_):in_[0],cx=pieni?2.4+Math.random()*1.4:BIR[i][0]+(Math.random()-.5)*(k?6:2),x0=pieni?6+Math.random()*7:lim15(-cx*.6),t=[x0,(cx-x0)/PY,f,e],q=arriva([x0,t[1],f,e]);if(q!==null)t[1]+=(cx-q)/PY;const r=strike(t,s.su),g=s.su.filter((q,j)=>q&&!r.su[j]).length+(r.su.some(Boolean)?0:3);if(!b||g>b.g)b={g,t};if(b.g>=in_.length+3)break}
-  const m=v>15?4.2:v<-25?2.2:3.2,t=b.t;return{t:[T3(t[0]+gau()*.5*m),Math.round((t[1]+gau()*.0026*m)*1e5)/1e5,T3(Math.max(.05,Math.min(1,t[2]+gau()*.05*m))),T3(Math.max(-1,Math.min(1,t[3]+gau()*.05*m)))]}}});
+  const m=(v>15?4.2:v<-25?2.2:3.2)*[1.7,1,.5][DIFF],t=b.t;return{t:[T3(t[0]+gau()*.5*m),Math.round((t[1]+gau()*.0026*m)*1e5)/1e5,T3(Math.max(.05,Math.min(1,t[2]+gau()*.05*m))),T3(Math.max(-1,Math.min(1,t[3]+gau()*.05*m)))]}}});
 
 // ---- Freccette. Misure in millimetri dal centro, y verso l'alto
 const SET=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],RG={bb:6.8,b:16.5,t1:97,t2:108.5,d1:159.5,d2:171},
@@ -71,7 +71,7 @@ GAMES.freccette=board({name:'Freccette',cat:'azione',np:[2,3,4,5,6],open:true,to
   if(s.fre.length===3){if(tot===180)s.fs={n:s.n,k:'fr180',p};fine(false)}if(z.p===50&&!s.fs)s.fs={n:s.n,k:'frcentro',p};return s},
  ritardo:()=>900,pausa:s=>s.fs?3300:s.fre.length?1500:2300,
  cpu(s,p){const r=s.res[p],D=s.lun===2;let m;if(r>(D?62:60)||r>50&&D)m=r%2&&r<100?[19,3]:[20,3];else if(D)m=r===50?[25,2]:r<=40&&r%2===0?[r/2,2]:[r>40?r-40:Math.min(19,r%2?1:2),1];else m=r<=20?[r,1]:r===50?[25,2]:r===25?[25,1]:r%3===0&&r<=60?[r/3,3]:r<=40&&r%2===0?[r/2,2]:r<=40?[r-20,1]:[Math.min(20,r-20),1];
-  if(D&&r<=40&&r%2)m=[1,1];const[x,y]=centro(...m);return{t:[T3(x+gau()*21),T3(y+gau()*21)]}}});
+  if(D&&r<=40&&r%2)m=[1,1];const[x,y]=centro(...m);return{t:[T3(x+gau()*[34,21,11][DIFF]),T3(y+gau()*[34,21,11][DIFF])]}}});
 
 // ---- Tombola: cartelle vere, tre file da cinque numeri, ogni colonna la sua decina
 const PREMI=[['Ambo',2,1],['Terno',3,2],['Quaterna',4,3],['Cinquina',5,4],['Tombola',15,8]],

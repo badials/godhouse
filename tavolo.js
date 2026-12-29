@@ -29,9 +29,9 @@ GAMES.dama=board({name:'Dama',cat:'tavolo',np:[2],open:true,games:true,to:()=>[1
   else if(s.quiete>=80||ripetuta(s,b.join('')+s.turn))chiudi(s,-1,{k:'patta',v:s.quiete>=80?'40 mosse senza mangiare':'Stessa posizione per tre volte'});
   else if(nuova)s.fs={n:s.n,k:'dama',p};else if(m.g.length>2)s.fs={n:s.n,k:'mangia',p,v:m.g.length};return s},
  durata:s=>s.mossa?(s.mossa.p.length-1)*(s.mossa.g.length?430:330)+150:0,ritardo(s){return this.durata(s)+(s.fs?.fin?700:150)},pausa(s){return this.durata(s)+700},
- cpu(s,p){const c=col(s,p),fine=performance.now()+260,l=mix(this.mosse(s));if(l.length<2)return{p:l[0].p};
+ cpu(s,p){const c=col(s,p),fine=performance.now()+[60,260,900][DIFF],l=mix(this.mosse(s));if(l.length<2)return{p:l[0].p};
   const go=(b,t,d,A,B)=>{const m=mosseDama(b,t);if(!m.length)return-9000-d;if(d<=0&&!m[0].g.length)return valDama(b,t);if(performance.now()>fine)throw 0;for(const x of m){const v=-go(faiDama(b,x),1-t,d-1,-B,-A);if(v>A)A=v;if(A>=B)break}return A};
-  let r=l[0];try{for(let d=1;d<7;d++){let A=-1e6,q=null;for(const x of l){const v=-go(faiDama(s.b,x),1-c,d-1,-1e6,-A+12)+rnd(12);if(v>A){A=v;q=x}}r=q}}catch(e){if(e)throw e}return{p:r.p}}});
+  let r=l[0];try{for(let d=1;d<[2,7,12][DIFF];d++){let A=-1e6,q=null;for(const x of l){const v=-go(faiDama(s.b,x),1-c,d-1,-1e6,-A+[60,12,3][DIFF])+rnd([60,12,3][DIFF]);if(v>A){A=v;q=x}}r=q}}catch(e){if(e)throw e}return{p:r.p}}});
 
 // ---- Scacchi. Pezzi: 1 pedone 2 cavallo 3 alfiere 4 torre 5 donna 6 re, +6 se neri. ca: arrocchi ancora possibili (1 e 2 bianco corto e lungo, 4 e 8 nero)
 const sc=x=>x>6?1:0,st=x=>x>6?x-6:x,HOP=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],RET=[[1,0],[-1,0],[0,1],[0,-1]],OGN=[...RET,...DD],
@@ -61,10 +61,10 @@ GAMES.scacchi=board({name:'Scacchi',cat:'tavolo',np:[2],open:true,games:true,to:
   const no=!this.mosse(s).length;if(no&&s.scacco)chiudi(s,p,{k:'matto',p});else if(no)chiudi(s,-1,{k:'patta',v:'Stallo: '+s.names[1-p]+' non può muovere'});else if(pochi(s.b))chiudi(s,-1,{k:'patta',v:'Nessuno può più dare matto'});else if(s.quiete>=100)chiudi(s,-1,{k:'patta',v:'50 mosse senza mangiare né muovere pedoni'});
   else if(ripetuta(s,s.b.map(y=>y.toString(16)).join('')+s.turn+s.ca+s.ep))chiudi(s,-1,{k:'patta',v:'Stessa posizione per tre volte'});else if(pr)s.fs={n:s.n,k:'promosso',p,v:['','','cavallo','alfiere','torre','donna'][pr]};return s},
  durata:s=>s.mossa?520:0,ritardo(s){return this.durata(s)+(s.fs?.fin?900:150)},pausa:()=>1000,
- cpu(s,p){const c=col(s,p),fine=performance.now()+380,ord=(P,l)=>l.map(m=>[m,(P.b[m[1]]?VAL[st(P.b[m[1]])]*8-VAL[st(P.b[m[0]])]+5000:0)+(m[2]?9e3:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);let nodi=0;
+ cpu(s,p){const c=col(s,p),fine=performance.now()+[80,380,1500][DIFF],ord=(P,l)=>l.map(m=>[m,(P.b[m[1]]?VAL[st(P.b[m[1]])]*8-VAL[st(P.b[m[0]])]+5000:0)+(m[2]?9e3:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);let nodi=0;
   const quieta=(P,t,A,B,d)=>{const v=valScacchi(P.b,t);if(v>=B)return v;if(v>A)A=v;if(d>5)return A;for(const m of ord(P,grezze(P,t,true))){if(st(P.b[m[1]])===6)return 5e4;const w=-quieta(muovi(P,m),1-t,-B,-A,d+1);if(w>A)A=w;if(A>=B)break}return A},
    go=(P,t,d,A,B)=>{if(!(++nodi&63)&&performance.now()>fine)throw 0;if(d<=0)return quieta(P,t,A,B,0);let any=false;for(const m of ord(P,grezze(P,t))){const Q=muovi(P,m);if(inScacco(Q.b,t))continue;any=true;const v=-go(Q,1-t,d-1,-B,-A);if(v>A)A=v;if(A>=B)break}return any?A:inScacco(P.b,t)?-2e4-d:0};
-  let l=ord(s,mix(this.mosse(s))),r=l[0];try{for(let d=1;d<4;d++){let A=-1e6;const v=[];for(const m of l){const Q=muovi(s,m),w=-go(Q,1-c,d-1,-1e6,-A+18)+rnd(18);v.push([m,w]);if(w>A)A=w}v.sort((a,b)=>b[1]-a[1]);l=v.map(x=>x[0]);r=l[0]}}catch(e){if(e)throw e}return{m:r}}});
+  let l=ord(s,mix(this.mosse(s))),r=l[0];try{for(let d=1;d<[2,4,6][DIFF];d++){let A=-1e6;const v=[];for(const m of l){const Q=muovi(s,m),w=-go(Q,1-c,d-1,-1e6,-A+[170,18,5][DIFF])+rnd([170,18,5][DIFF]);v.push([m,w]);if(w>A)A=w}v.sort((a,b)=>b[1]-a[1]);l=v.map(x=>x[0]);r=l[0]}}catch(e){if(e)throw e}return{m:r}}});
 
 // ---- Gioco dell'oca. pos 0 = partenza. Il lancio decide tutto: ev.via dice tutte le caselle toccate, per l'animazione
 const OCHE=[5,9,14,18,23,27,32,36,41,45,50,54,59],SPEC={6:'ponte',16:'sium',19:'osteria',25:'sberla',31:'pozzo',35:'cavallo',40:'bastoni',42:'labirinto',48:'re',52:'prigione',58:'scheletro',63:'fine'};
@@ -112,7 +112,7 @@ GAMES.memory=board({name:'Memory',cat:'carte',np:[2,3,4,5,6],open:true,to:()=>[1
   else{s.ev={p,t:'no'};s.fila=0;s.turn=(p+1)%s.np}return s},
  ritardo:()=>1100,pausa:s=>s.ev?.t==='no'?2300:s.ev?.t==='coppia'?1500:1000,
  // Il computer si ricorda solo le ultime carte viste, e non sempre
- cpu(s,p){const lib=s.c.map((_,i)=>i).filter(i=>s.di[i]===null),me=s.visti.filter(i=>s.di[i]===null).slice(0,7).filter((i,k)=>(i*7+s.n+k)%6>0),ign=l=>{const n=l.filter(i=>!s.visti.includes(i));return pickOne(n.length?n:l)};
+ cpu(s,p){const lib=s.c.map((_,i)=>i).filter(i=>s.di[i]===null),me=s.visti.filter(i=>s.di[i]===null).slice(0,[2,7,30][DIFF]).filter((i,k)=>DIFF>1||(i*7+s.n+k)%(DIFF?6:2)>0),ign=l=>{const n=l.filter(i=>!s.visti.includes(i));return pickOne(n.length?n:l)};
   if(s.g.length===1){const f=s.g[0],m=me.find(i=>i!==f&&s.c[i]===s.c[f]);return{i:m??ign(lib.filter(i=>i!==f))}}
   const x=me.find((i,k)=>me.some((j,h)=>h>k&&s.c[j]===s.c[i]));return{i:x??ign(lib)}}});
 
@@ -544,7 +544,7 @@ GAMES.codice=board({name:'Indovina il codice',cat:'tavolo',np:[2],games:true,to:
   // Chi comincia ha un tentativo in piu': l'altro puo' sempre pareggiare i turni
   if(p!==s.first){const ok=[0,1].map(q=>s.ten[q].at(-1)?.[1]===LUN);if(ok[0]||ok[1]){const w=ok[0]&&ok[1]?-1:+ok[1];closeGame(s,w);s.last=null;s.fs={n:s.n,k:w<0?'codpari':'codice',p:w<0?null:w,v:'L\'hanno trovato tutti e due',fin:1}}else if(s.ten[p].length>=this.MAX){closeGame(s,-1);s.last=null;s.fs={n:s.n,k:'codpari',v:'Tentativi finiti',fin:1}}}return s},
  ritardo:()=>1500,pausa:()=>1700,
- cpu(s,p){if(s.passo==='scegli')return{g:pickOne(TUTTI6)};const ma=s.nostre&&s.ten[p].map(([g])=>segni(s.cod[1-p],g)),l=TUTTI6.filter(c=>s.ten[p].every(([g,n,b],i)=>{if(s.nostre){const m=segni(c,g);return m.every((x,j)=>x===ma[i][j])}const r=giudica(c,g);return r[0]===n&&r[1]===b}));return{g:s.ten[p].length&&s.ten[p].length<4&&!rnd(s.nostre?2:3)?pickOne(TUTTI6):pickOne(l)}}});
+ cpu(s,p){if(s.passo==='scegli')return{g:pickOne(TUTTI6)};const ma=s.nostre&&s.ten[p].map(([g])=>segni(s.cod[1-p],g)),l=TUTTI6.filter(c=>s.ten[p].every(([g,n,b],i)=>{if(s.nostre){const m=segni(c,g);return m.every((x,j)=>x===ma[i][j])}const r=giudica(c,g);return r[0]===n&&r[1]===b}));if(DIFF>1&&!s.nostre&&l.length>2){const S=mix(l).slice(0,140),C=[...S.slice(0,40),...fill(30,()=>pickOne(TUTTI6))];let m=null;for(const g of s.ten[p].length?C:[[0,1,2,3]]){const k={};for(const c of S){const r=giudica(c,g).slice(0,2).join();k[r]=(k[r]||0)+1}const v=Object.values(k).reduce((t,x)=>t+x*x,0);if(!m||v<m[0])m=[v,g]}return{g:m[1]}}return{g:s.ten[p].length&&s.ten[p].length<[7,4,0][DIFF]&&!rnd(DIFF?s.nostre?2:3:2)?pickOne(TUTTI6):pickOne(l)}}});
 }
 
 // ---- 13 indizi: ognuno vede il caso degli altri ma non il suo. Carta = tipo*10+colore (0 persona, 1 luogo, 2 arma)

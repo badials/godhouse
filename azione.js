@@ -59,7 +59,7 @@ GAMES.biliardo=board({name:'Biliardo',cat:'azione',np:[2],open:true,games:true,t
   for(const i of leg)for(const[bx,by]of BUCHE){const q=s.b[i],x=Math.max(1.5,Math.min(BW-1.5,bx))-q[0],y=Math.max(1.5,Math.min(BH-1.5,by))-q[1],d=radq(x*x+y*y),gx=q[0]-x/d*2*BR,gy=q[1]-y/d*2*BR,vx=gx-C[0],vy=gy-C[1],e=radq(vx*vx+vy*vy)||1,cos=(vx*x+vy*y)/(e*d);if(cos<.28||!via(C[0],C[1],gx,gy,[0,i])||!via(q[0],q[1],q[0]+x,q[1]+y,[0,i]))continue;if(Math.abs(bx-50)>51&&Math.abs(x)/d<.35)continue;l.push({v:cos*1.5-(d+e)/260,t:[vx/e,vy/e,Math.min(.95,.24+radq(d/cos+e*.7)/28)]})}
   l.sort((a,b)=>b.v-a.v);let t=null;for(const x of l.slice(0,5)){const r=bil(s.b,x.t);if(!r.buche.includes(0)&&leg.includes(r.prima)&&r.buche.some(i=>leg.includes(i))){t=x.t;break}}
   if(!t){let m=null;for(let k=0;k<26;k++){const i=pickOne(leg),q=s.b[i],a=(Math.random()-.5)*.08,x=q[0]-C[0],y=q[1]-C[1],e=radq(x*x+y*y)||1,u=k<13?[x/e-a*y/e,y/e+a*x/e,.35+Math.random()*.4]:[Math.random()-.5,Math.random()-.5,.6],h=radq(u[0]**2+u[1]**2);u[0]/=h;u[1]/=h;const r=bil(s.b,u),v=(leg.includes(r.prima)?2:0)-(r.buche.includes(0)?3:0)-(r.buche.includes(8)&&leg[0]!==8?9:0)+Math.random()*.3;if(!m||v>m.v)m={v,t:u}}t=m.t}
-  const e=(Math.random()+Math.random()+Math.random()-1.5)*.028;return{t:[T3(t[0]-e*t[1]),T3(t[1]+e*t[0]),T3(t[2])]}}});
+  const e=ERR()*(Math.random()+Math.random()+Math.random()-1.5)*.028;return{t:[T3(t[0]-e*t[1]),T3(t[1]+e*t[0]),T3(t[2])]}}});
 
 // ---- Minigolf. Campo 100x160. Ogni buca: t partenza, b buca, q muri (x,y,larghezza,altezza), s sabbia, a acqua, f frecce che spingono (x,y,l,h,dx,dy), r funghi che rimbalzano (x,y,raggio)
 const GW=100,GH=160,GR=2.3,GB=3.9,VG=205,AG=42,SABB=170,SPINTA=190,MAXC=8,
@@ -102,5 +102,5 @@ GAMES.minigolf=board({name:'Minigolf',cat:'azione',np:[2,3,4,5,6],CAMPI,GW,GH,GR
   if(s.ok.every(Boolean))s.passo='carta';return s},
  ritardo:s=>s.ev?.t==='tiro'&&s.tiri[s.ev.p]?s.tiri[s.ev.p].ms+150:100,pausa(s){const l=this.who(s).filter(p=>s.bots[p]);return 800+rnd(700)+Math.max(0,...l.map(p=>(s.tiri[p]?.ms||0)*(l.length>1?.45:1)))},
  cpu(s,p){const i=s.buche[s.giro-1],c=CAMPI[i],da=s.palla[p],m=strada(i);let b=null;const x=c.b[0]-da[0],y=c.b[1]-da[1],l=radq(x*x+y*y)||1;for(let k=0;k<46;k++){const a=Math.random()*6.2832,t=k<8?[x/l+(k-4)*.012*y/l,y/l-(k-4)*.012*x/l,Math.min(1,.25+l/170+k*.02)]:[Math.cos(a),Math.sin(a),.25+Math.random()*.75],r=golf(c,da,colpo(t)),v=r.es==='buca'?-50:r.es==='acqua'?900:m(r.q);if(!b||v<b.v)b={v,t}}
-  const e=(Math.random()+Math.random()-1)*.05,t=b.t;return{g:s.giro,k:s.col[p],t:[T3(t[0]-e*t[1]),T3(t[1]+e*t[0]),T3(Math.min(1,t[2]*(1+(Math.random()-.5)*.08)))]}}});
+  const e=ERR()*(Math.random()+Math.random()-1)*.05,t=b.t;return{g:s.giro,k:s.col[p],t:[T3(t[0]-e*t[1]),T3(t[1]+e*t[0]),T3(Math.min(1,t[2]*(1+(Math.random()-.5)*.08)))]}}});
 }

@@ -24,7 +24,7 @@ GAMES.pong=board({name:'Ping pong',cat:'azione',np:[2],online:true,L,LX,RE,R,FZ,
   if(V.e!=='ok')return this.punto(s,1-p,V.e);s.srv=0;s.palla={x:-V.h.x,y:V.h.y,z:-V.h.z};s.colpo.th=Math.round(V.th*1000*SL);s.turn=1-p;return s},
  // Un colpo pulito verso x,d con la forza voluta (0-1), senza mandarlo in rete
  colpo(b,x,d,f,s,srv){const a={x,d,s,k:0,v:0};a.v=srv?4.600+f*2.300:lim(4.200+f*10,3.600,Math.min(16,vmax(b,a)*.97));if(srv){for(let i=0;i<9&&volo(b,a,1).e==='rete';i++)a.v-=.35}return a},
- cpu(s,p){if(s.srv){const a=this.colpo(s.palla,ga()*.5,.75+Math.random()*.4,Math.random()*.8,Math.random()*.5,1);a.k=ga()*.4;return{c:a}}const c=s.colpo.c,b=s.palla,gap=s.pts[p]-s.pts[1-p],pm=.080+Math.max(0,c.v-6)*.032+Math.max(0,Math.abs(b.x)-.25)*.16+Math.abs(c.k)*.05+Math.max(0,c.d-1.150)*.3+gap*.007+s.sc*.006;if(Math.random()<pm)return{m:1};
+ cpu(s,p){if(s.srv){const a=this.colpo(s.palla,ga()*.5,.75+Math.random()*.4,Math.random()*.8,Math.random()*.5,1);a.k=ga()*.4;return{c:a}}const c=s.colpo.c,b=s.palla,gap=s.pts[p]-s.pts[1-p],pm=.080+Math.max(0,c.v-6)*.032+Math.max(0,Math.abs(b.x)-.25)*.16+Math.abs(c.k)*.05+Math.max(0,c.d-1.150)*.3+gap*.007+s.sc*.006;if(Math.random()<pm*[1.9,1,.5][DIFF])return{m:1};
   const alta=b.y>.300,a=this.colpo(b,lim(ga()*.85,-.7,.7),.7+Math.random()*.42,alta?.55+Math.random()*.35:Math.random()*.55,alta?.2:Math.random()<.2?-.5:.25+Math.random()*.5);a.x+=ga()*.13;a.d+=ga()*.13;a.k=Math.random()<.25?ga()*.6:0;a.v*=1+ga()*.03;return{c:a}},
  dopo:s=>s.colpo?(s.fine?s.colpo.ms+650:s.colpo.th):0,
  ritardo(s){return s.fine?s.colpo.ms+300:0},pausa(s){return s.colpo&&!s.fine?Math.max(120,s.colpo.th-20):this.dopo(s)+1500+(s.fs?1900:0)}});
@@ -37,5 +37,5 @@ GAMES.arco=board({name:'Tiro con l\'arco',cat:'azione',np:[2,3,4,5,6],open:true,
  play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!Array.isArray(a?.t)||a.t.length!==2||!a.t.every(x=>num(x)&&Math.abs(x)<9))return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;const[x,y]=a.t.map(r3),v=anello(x,y);if(!s.fre.length)s.pre=null;s.fre.push([x,y,v]);s.pts[p]+=v;const cx=Math.hypot(x,y)<=.055;if(cx)s.x[p]++;s.ev={p,x,y,v,i:s.fre.length-1,g:s.serie};if(cx)s.fs={n:s.n,k:'arx',p};
   if(s.fre.length===3){const t=s.fre.reduce((a,f)=>a+f[2],0);s.sto[p].push(t);if(t===30)s.fs={n:s.n,k:'ar30',p};s.pre={p,fre:s.fre,t,g:s.serie};s.fre=[];s.turn=(p+1)%s.np;if(++s.fatti%s.np===0){s.serie++;if(s.serie>=s.lun){// a pari punti decidono i centri perfetti
      const w=s.pts.map((v,q)=>v*100+s.x[q]),m=Math.max(...w),c=w.filter(v=>v===m).length;winOne(s,w);s.fs={n:s.n,k:c>1?'arpari':'arvinta',p:c>1?null:w.indexOf(m),v:Math.max(...s.pts),fin:1}}}}return s},
- cpu(s,p){const g=this.gara(s),e=.300*(g.d/50)**.6*(g.m?1.450:1);return{t:[ga()*e*1.500,ga()*e*1.500]}},ritardo:()=>1150,pausa:s=>(s.ev?1500:0)+(s.fs?2100:0)+1500+rnd(500)});
+ cpu(s,p){const g=this.gara(s),e=.300*[1.5,1,.62][DIFF]*(g.d/50)**.6*(g.m?1.450:1);return{t:[ga()*e*1.500,ga()*e*1.500]}},ritardo:()=>1150,pausa:s=>(s.ev?1500:0)+(s.fs?2100:0)+1500+rnd(500)});
 }

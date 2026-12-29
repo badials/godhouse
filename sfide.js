@@ -30,7 +30,7 @@ GAMES.carri=board({name:'Duello di carri',cat:'azione',np:[2],open:true,games:tr
   const m=s.vita.map(v=>v<=0);if(m[0]||m[1])chiudi(s,m[0]&&m[1]?-1:m[0]?1:0,m[0]&&m[1]?{k:'carpari'}:{k:'carvinta',p:m[0]?1:0,v:s.vita[m[0]?1:0]});else if(s.giri>=50){const w=s.vita[0]===s.vita[1]?-1:s.vita[0]>s.vita[1]?0:1;chiudi(s,w,w<0?{k:'carpari'}:{k:'carvinta',p:w,v:s.vita[w]})}
   else{s.turn=1-p;s.vento=lim(s.vento+rnd(7)-3,-10,10)}return s},
  cpu(s,p){const o=s.pos[1-p],Y=alt(s.h,o)+8,x0=s.pos[p],y0=alt(s.h,x0)+11;let b=null;for(let i=0;i<900;i++){const su=20+Math.random()*68,an=o>x0?su:180-su,po=25+Math.random()*75,a=an*Math.PI/180;let x=x0+Math.cos(a)*24,y=y0+Math.sin(a)*24,vx=Math.cos(a)*po*4.100,vy=Math.sin(a)*po*4.100,m=1e9;for(let k=0;k<420;k++){vy-=CG/60;vx+=s.vento*4/60;x+=vx/60;y+=vy/60;m=Math.min(m,Math.hypot(x-o,y-Y));if(x<0||x>CW||y<alt(s.h,x)){break}}if(!b||m<b.m)b={m,an,po}}
-  const e=Math.max(.5,2.100-s.giri*.13),l=s.armi[p].map((q,i)=>q&&i&&i<5?i:-1).filter(i=>i>0),w=b.m<18&&l.length&&rnd(5)<2?pickOne(l):0;return{an:lim(b.an+ga()*3*e,0,180),po:lim(b.po+ga()*4*e,5,100),x:x0,w}},
+  const e=ERR()*Math.max(.5,2.100-s.giri*.13),l=s.armi[p].map((q,i)=>q&&i&&i<5?i:-1).filter(i=>i>0),w=b.m<18&&l.length&&rnd(5)<2?pickOne(l):0;return{an:lim(b.an+ga()*3*e,0,180),po:lim(b.po+ga()*4*e,5,100),x:x0,w}},
  ritardo:s=>(s.tiro?.ms||0)+(s.fs?.fin?1300:0),pausa:s=>(s.tiro?.ms||0)+2600});
 
 // ================= Bocce. Metri: x di lato, y lontano da chi tira. Campo 4 x 18, sponde ai lati e in fondo
@@ -57,7 +57,7 @@ GAMES.bocce=board({name:'Bocce',cat:'azione',np:[2],open:true,BX,BL,BR,PR,BA,lan
   const c=[0,1].map(q=>s.b.filter(b=>b[2]===q).length),o=this.punto(s);if(!s.res[0]&&!s.res[1]){s.passo='conta';if(o.w>=0){s.pts[o.w]+=o.v;s.apre=o.w;if(s.pts[o.w]>=s.lun){winOne(s,oneHot(2,o.w));s.fs={n:s.n,k:'bocvinta',p:o.w,v:s.pts.join(' a '),fin:1};return s}s.fs={n:s.n,k:'bocmano',p:o.w,v:o.v}}return s}
   let q=!c[1-p]?1-p:o.w<0?1-p:1-o.w;if(!s.res[q])q=1-q;s.turn=q;return s},
  ferme:s=>s.pal?[[...s.pal,PR,.12],...s.b.map(b=>[b[0],b[1],BR,1])]:[],
- cpu(s,p){const er=(x,e)=>x+ga()*e;if(s.passo==='pallino')return{d:er(0,.06),f:.3+Math.random()*.35,al:0};const F=this.ferme(s),val=t=>{const r=lancia(F,{...t,pal:0}),S={pal:r.b[0],b:[...s.b.map((b,i)=>[...r.b[i+1],b[2]]),[...r.b.at(-1),p]]},o=this.punto(S);const mie=S.b.filter(b=>b[2]===p).map(b=>dis(S,b));return(o.w===p?o.v:-o.v)*2-Math.min(...mie)*.6},[X,Y]=s.pal,D=Math.hypot(X,Y),d0=Math.atan2(X,Y);let b=null;
+ cpu(s,p){const er=(x,e)=>x+ga()*e*ERR();if(s.passo==='pallino')return{d:er(0,.06),f:.3+Math.random()*.35,al:0};const F=this.ferme(s),val=t=>{const r=lancia(F,{...t,pal:0}),S={pal:r.b[0],b:[...s.b.map((b,i)=>[...r.b[i+1],b[2]]),[...r.b.at(-1),p]]},o=this.punto(S);const mie=S.b.filter(b=>b[2]===p).map(b=>dis(S,b));return(o.w===p?o.v:-o.v)*2-Math.min(...mie)*.6},[X,Y]=s.pal,D=Math.hypot(X,Y),d0=Math.atan2(X,Y);let b=null;
   const pr=[];for(let i=0;i<26;i++)pr.push({d:d0+ga()*.09,f:lim((D-1.200+ga()*1.300)/18.300,0,1),al:0});for(const q of s.b)if(q[2]!==p)for(let i=0;i<4;i++)pr.push({d:Math.atan2(q[0],q[1])+ga()*.02,f:lim((Math.hypot(q[0],q[1])-.25-1.200+ga()*.2)/18.300,0,1),al:1});for(const t of pr){const v=val(t);if(!b||v>b.v)b={v,t}}return{d:lim(er(b.t.d,.016),-.5,.5),f:lim(er(b.t.f,.028),0,1),al:b.t.al}},
  ritardo:s=>(s.tiro?.ms||0)+500,pausa:s=>(s.tiro?.ms||0)+1900+(s.fs?1500:0)});
 
@@ -82,7 +82,7 @@ GAMES.basket=board({name:'Basket',cat:'azione',np:[2],online:true,POSTI,KH,KR,KB
   if(s.passo==='tempo'){if(a.tempo)return Date.now()>=s.fine-900?this.fine(s):null;if(a.c!==2&&a.c!==3||Date.now()>s.fine+2500||Date.now()<s.ini)return null;s.pts[p]+=a.c;s.fatti[p]++;s.ev={t:'punto',p,v:a.c};return s}
   if(s.turn!==p||!Array.isArray(a.t)||!num(...a.t)||Math.abs(a.t[0])>.5||Math.abs(a.t[1])>.6)return null;const k=this.posto(s),t=a.t.map(x=>Math.round(x*1e4)/1e4),r=tira(k,t),v=r.ok?POSTI[k][2]:0;s.tiro={p,k,t,ok:r.ok,te:Math.round(r.te),ms:Math.round(r.ms)};s.fatti[p]++;s.pts[p]+=v;s.sto[p].push(v);if(v&&r.pul)s.fs={n:s.n,k:'baspul',p,v};s.turn=1-p;
   const[A,B]=s.fatti;if(A===B&&A>=s.lun){if(s.pts[0]!==s.pts[1]||A>=s.lun+10)return this.fine(s);if(A===s.lun)s.fs={n:s.n,k:'basoltre',p:null}}return s},
- cpu(s,p){if(s.passo==='pronti')return{ok:1};if(s.passo==='tempo')return{c:rnd(4)?2:3};return{t:[ga()*.034,ga()*.034]}},
+ cpu(s,p){if(s.passo==='pronti')return{ok:1};if(s.passo==='tempo')return{c:rnd(4)?2:3};return{t:[ga()*.034*[1.5,1,.7][DIFF],ga()*.034*[1.5,1,.7][DIFF]]}},
  ritardo:s=>s.tiro?(s.fs?.k==='baspul'?s.tiro.te+350:s.tiro.ms+250):0,pausa:s=>s.passo==='tempo'?Math.max(0,s.ini-Date.now())+2300+rnd(3300):(s.tiro?.ms||0)+2300+(s.fs?1700:0)});
 
 // ================= Braccio di ferro. Tre prove di 3-4 secondi che si alternano; ognuno manda la sua forza (0-100) e il braccio si sposta. pos>0: vince il giocatore 0
@@ -92,5 +92,5 @@ GAMES.braccio=board({name:'Braccio di ferro',cat:'azione',np:[2],online:true,gam
  who:s=>s.phase==='play'?[0,1].filter(p=>s.f[p]===null):[],
  play(s0,p,a){if(s0.phase!=='play'||!a||a.g!==s0.giro||!num(a.f)||a.f<0||a.f>100||s0.f[p]!==null)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;s.f[p]=Math.round(a.f);if(s.f.some(x=>x===null))return s;
   const da=s.pos,d=(s.f[0]-s.f[1])*(.85+s.giro*.09);s.pos=lim(Math.round(s.pos+d),-100,100);s.ult={f:s.f,da,n:s.n,pr:s.prove[s.giro%15]};s.f=[null,null];s.giro++;if(Math.abs(s.pos)>=100||s.giro>=12){const w=s.pos===0?-1:s.pos>0?0:1;s.giu=+(Math.abs(s.pos)>=100);chiudi(s,w,w<0?{k:'brpari'}:{k:'brvinta',p:w,v:s.giu})}return s},
- cpu:(s,p)=>({g:s.giro,f:lim(58+ga()*30,20,96)}),ritardo:s=>s.fs?.fin?1900:0,pausa:s=>s.ult?.n===s.n?7000+rnd(900):5600});
+ cpu:(s,p)=>({g:s.giro,f:lim([44,58,72][DIFF]+ga()*30,20,96)}),ritardo:s=>s.fs?.fin?1900:0,pausa:s=>s.ult?.n===s.n?7000+rnd(900):5600});
 }

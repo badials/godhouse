@@ -39,7 +39,7 @@ const idg=s=>s.wins.reduce((a,b)=>a+b,0)*1000+(s.tot?s.tot[0]+s.tot[1]:0)*100+s.
   // Collegamento saltato: tutto fermo finche' non torna
   if(!vivo&&a.via>ora-1e9&&a.via)a.via+=a.via>ora?dt*1000:0;a.vivo=vivo;const corre=gioca&&a.via&&ora>=a.via&&vivo&&a.gol<0;if(!corre)a.lato+=dt*1000;
   if(!loc&&a.rem){const r=a.rem,m=d.m[1-a.mia],e=Math.min(.08,r.lat+(ora-r.t)/1000);m.tx=r.x+r.u*e;m.ty=r.y+r.v*e;m.max=2500}
-  [0,1].forEach(q=>{if(!cpu(a,q))return;const u=s.pts[1-q]-s.pts[q];if(corre)G.ia(d,q,Math.max(0,Math.min(5,2+u*.6)),ora/1000,a.mem[q]);else{d.m[q].tx=W/2;d.m[q].ty=q?22:H-22;d.m[q].max=160}});
+  [0,1].forEach(q=>{if(!cpu(a,q))return;const u=s.pts[1-q]-s.pts[q];if(corre)G.ia(d,q,Math.max(0,Math.min(5,2+u*.6+(DIFF-1)*1.7)),ora/1000,a.mem[q]);else{d.m[q].tx=W/2;d.m[q].ty=q?22:H-22;d.m[q].max=160}});
   a.acc=Math.min(.12,a.acc+dt);const ev=[];while(a.acc>=DT){a.acc-=DT;const r=G.passo(d,ev,!corre||a.gol>=0);if(!corre)continue;
    if(r>=0){if(loc||a.own===a.mia&&r===a.mia){gol(a,r,ora);break}d.p[1]=r?-PR:H+PR;d.p[2]=d.p[3]=0;continue}
    const l=altroLato(d.p[1]);if(l!==a.own&&Math.abs(d.p[1]-H/2)>1&&(l?d.p[3]<0:d.p[3]>0)){a.own=l;a.ep++;a.lato=ora}}
