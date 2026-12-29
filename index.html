@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=2026-12-29-7"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=2026-12-29-8"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -461,21 +461,21 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
  cpu(s){if(s.h==null)return[-1];const m=this.moves(s),R=this.road(s,s.turn,s.h),k=m.filter(i=>s.up[i]);if(R&&s.path.every((i,d)=>R[d]===i)&&m.includes(R[s.path.length]))return[R[s.path.length]];const a=k.length?k:m;return[a[Math.random()*a.length|0]]}
 };
 </script>
-<script src="carte.js?v=2026-12-29-7"></script>
-<script src="giochi.js?v=2026-12-29-7"></script>
-<script src="viste.js?v=2026-12-29-7"></script><script src="scala.js?v=2026-12-29-7"></script><script src="scala-viste.js?v=2026-12-29-7"></script><script src="tavolo.js?v=2026-12-29-7"></script><script src="parole.js?v=2026-12-29-7"></script><script src="tavolo-viste.js?v=2026-12-29-7"></script><script src="amici.js?v=2026-12-29-7"></script><script src="azione.js?v=2026-12-29-7"></script><script src="amici-viste.js?v=2026-12-29-7"></script><script src="jungo.js?v=2026-12-29-7"></script><script src="jungo-viste.js?v=2026-12-29-7"></script><script src="hockey.js?v=2026-12-29-7"></script><script src="hockey-viste.js?v=2026-12-29-7"></script><script src="serata.js?v=2026-12-29-7"></script><script src="serata-viste.js?v=2026-12-29-7"></script><script src="coop.js?v=2026-12-29-7"></script><script src="coop-viste.js?v=2026-12-29-7"></script><script src="avventura.js?v=2026-12-29-7"></script><script src="avventura-viste.js?v=2026-12-29-7"></script><script src="difesa.js?v=2026-12-29-7"></script><script src="difesa-viste.js?v=2026-12-29-7"></script><script src="mente.js?v=2026-12-29-7"></script><script src="mente-viste.js?v=2026-12-29-7"></script><script src="sfide.js?v=2026-12-29-7"></script>
-<script src="sfide-viste.js?v=2026-12-29-7"></script>
-<script src="colpi.js?v=2026-12-29-7"></script>
-<script src="colpi-viste.js?v=2026-12-29-7"></script>
-<script src="mira.js?v=2026-12-29-7"></script>
-<script src="scalata.js?v=2026-12-29-7"></script>
-<script src="mira-viste.js?v=2026-12-29-7"></script>
-<script src="affari.js?v=2026-12-29-7"></script>
-<script src="affari-viste.js?v=2026-12-29-7"></script>
-<script src="detective.js?v=2026-12-29-7"></script>
-<script src="detective-viste.js?v=2026-12-29-7"></script>
-<script src="icone.js?v=2026-12-29-7"></script>
-<script src="sium.js?v=2026-12-29-7"></script>
+<script src="carte.js?v=2026-12-29-8"></script>
+<script src="giochi.js?v=2026-12-29-8"></script>
+<script src="viste.js?v=2026-12-29-8"></script><script src="scala.js?v=2026-12-29-8"></script><script src="scala-viste.js?v=2026-12-29-8"></script><script src="tavolo.js?v=2026-12-29-8"></script><script src="parole.js?v=2026-12-29-8"></script><script src="tavolo-viste.js?v=2026-12-29-8"></script><script src="amici.js?v=2026-12-29-8"></script><script src="azione.js?v=2026-12-29-8"></script><script src="amici-viste.js?v=2026-12-29-8"></script><script src="jungo.js?v=2026-12-29-8"></script><script src="jungo-viste.js?v=2026-12-29-8"></script><script src="hockey.js?v=2026-12-29-8"></script><script src="hockey-viste.js?v=2026-12-29-8"></script><script src="serata.js?v=2026-12-29-8"></script><script src="serata-viste.js?v=2026-12-29-8"></script><script src="coop.js?v=2026-12-29-8"></script><script src="coop-viste.js?v=2026-12-29-8"></script><script src="avventura.js?v=2026-12-29-8"></script><script src="avventura-viste.js?v=2026-12-29-8"></script><script src="difesa.js?v=2026-12-29-8"></script><script src="difesa-viste.js?v=2026-12-29-8"></script><script src="mente.js?v=2026-12-29-8"></script><script src="mente-viste.js?v=2026-12-29-8"></script><script src="sfide.js?v=2026-12-29-8"></script>
+<script src="sfide-viste.js?v=2026-12-29-8"></script>
+<script src="colpi.js?v=2026-12-29-8"></script>
+<script src="colpi-viste.js?v=2026-12-29-8"></script>
+<script src="mira.js?v=2026-12-29-8"></script>
+<script src="scalata.js?v=2026-12-29-8"></script>
+<script src="mira-viste.js?v=2026-12-29-8"></script>
+<script src="affari.js?v=2026-12-29-8"></script>
+<script src="affari-viste.js?v=2026-12-29-8"></script>
+<script src="detective.js?v=2026-12-29-8"></script>
+<script src="detective-viste.js?v=2026-12-29-8"></script>
+<script src="icone.js?v=2026-12-29-8"></script>
+<script src="sium.js?v=2026-12-29-8"></script>
 <script>
 {
 // ---- Disegno delle carte
@@ -519,9 +519,18 @@ const ACE=[
  `<path d="M18 34h64c0 30-9 49-24 56v12h-16V90C27 83 18 64 18 34z" fill="${R}" ${ln}/><path d="M19 45h62l-2 13H21z" fill="${Y}" ${ln}/><path d="M24 48l5 7 5-7 5 7 5-7 6 7 5-7 5 7 5-7 5 7 5-7" stroke="${B}" stroke-width="2" fill="none"/><path d="M50 63q9 8 0 22-9-14 0-22z" fill="${Y}" ${ln}/><path d="M34 64q8 6 6 17M66 64q-8 6-6 17" stroke="${Y}" stroke-width="2.500" fill="none"/><ellipse cx="50" cy="34" rx="32" ry="7" fill="${B}" ${ln}/><path d="M24 34q26 9 52 0" stroke="${P}" fill="none"/><path d="M18 42C4 38 4 62 23 66M82 42c14-4 14 20-5 24" fill="none" stroke="${K}" stroke-width="5"/><path d="M18 42C4 38 4 62 23 66M82 42c14-4 14 20-5 24" fill="none" stroke="${Y}" stroke-width="2.800"/><ellipse cx="50" cy="104" rx="14" ry="6" fill="${B}" ${ln}/><path d="M43 109h14l3 14h-20z" fill="${Y}" ${ln}/><path d="M22 142q3-19 28-19t28 19z" fill="${R}" ${ln}/><path d="M20 142h60v7H20z" fill="${B}" ${ln}/>${dots([[33,136],[42,133],[50,132],[58,133],[67,136]],Y,2)}${leaf(42,27,-30,V)}${leaf(50,27,0,V)}${leaf(58,27,30,V)}${dots([[50,22]],R,3)}`,
  `${leaf(34,64,-60,V)}${leaf(32,86,-70,V)}${leaf(66,64,45,V)}${leaf(68,86,60,V)}<path d="M50 9l9 15v80H41V24z" fill="#79aede" ${ln}/><path d="M50 9l9 15v80h-9z" fill="${B}" ${ln}/><path d="M50 18v80" stroke="${P}" stroke-width="1.500"/><path d="M22 104c-6-1-8 7-2 9 14 2 46 2 60 0 6-2 4-10-2-9q-28 5-56 0z" fill="${Y}" ${ln}/><path d="M43 113h14v28H43z" fill="${R}" ${ln}/><path d="M43 119l14 5M43 126l14 5M43 133l14 5" stroke="${Y}" stroke-width="2.200"/><circle cx="50" cy="149" r="8" fill="${Y}" ${ln}/><circle cx="50" cy="149" r="3.500" fill="${R}"/><path d="M41 62C22 66 22 80 41 80h18c19 0 19-14 0-18" fill="none" stroke="${K}" stroke-width="7"/><path d="M41 62C22 66 22 80 41 80h18c19 0 19-14 0-18" fill="none" stroke="${R}" stroke-width="4.600"/>`,
  `${leaf(35,56,-50,'#7db85a')}${leaf(66,78,45,'#7db85a')}${leaf(37,104,-65,'#7db85a')}<path d="M37 18c5-9 21-9 26 0 4 8 1 16 0 25l7-3-2 12-6 3-2 25 6-1-2 9-5 2-3 54c-2 7-10 7-12 0l-3-40-6-3-1-10 6 3-2-30-7-5 1-11 6 4c-1-13-5-20-1-29z" fill="${V}" ${ln}/><path d="M50 16c-4 40 2 80 0 124M44 22q-1 20 2 38M57 24q0 24-2 44M46 90l1 32" stroke="#93cc83" stroke-width="1.500" fill="none"/><ellipse cx="66" cy="46" rx="3" ry="4.500" fill="${Y}" ${ln}/><ellipse cx="34" cy="54" rx="3" ry="4.500" fill="${Y}" ${ln}/><ellipse cx="36" cy="93" rx="2.500" ry="4" fill="${Y}" ${ln}/><ellipse cx="50" cy="13" rx="8" ry="3.500" fill="${Y}" ${ln}/><path d="M40 116q10 7 21 0l1 9q-11 7-21 0z" fill="${R}" ${ln}/><path d="M41 121l-19 12 9 1 1 9 14-17M60 121l19 12-9 1-1 9-14-17" fill="${R}" ${ln}/>`];
-function card(c,dis){const s=suit(c),v=val(c);let g;
+// Mazzo scelto da chi gioca, su questo dispositivo: 'pia' (scansione piacentina) o 'noi' (i nostri disegni)
+let mazzo='pia';try{if(localStorage.getItem('tp-mazzo')==='"noi"')mazzo='noi'}catch{}
+const PIACE='briscola tressette scopa bazziga goal salta scalda nero memory dubito sette ruba scopone chiamata corsa'.split(' ');
+function sceltaMazzo(){if(typeof CARTE==='undefined'||!CARTE)return'';const b=(k,t)=>`<button type="button" data-mazp="${k}" aria-pressed="${mazzo===k}"><span>${card(9,k==='noi',k)}${card(20,k==='noi',k)}</span>${t}</button>`;
+ return`<div class="mazp" role="group" aria-label="Mazzo di carte"><b>Scegli il mazzo</b>${b('pia','Piacentine')}${b('noi','Le nostre')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mazp]');if(!b||b.dataset.mazp===mazzo)return;mazzo=b.dataset.mazp;store.set('mazzo',mazzo);
+ for(const x of document.querySelectorAll('[data-mazp]'))x.setAttribute('aria-pressed',x.dataset.mazp===mazzo);
+ // cambia subito anche le carte gia' in tavola
+ const d=document.createElement('div');for(const x of document.querySelectorAll('svg.c[data-id]'))if(!x.closest('.mazp')){d.innerHTML=card(+x.dataset.id);x.innerHTML=d.firstChild.innerHTML}});
+function card(c,dis,forza){const s=suit(c),v=val(c);let g;
  // Le carte vere (carte.js); il disegno resta per l'icona dell'app e se le immagini non si caricano
- if(!dis&&typeof CARTE!=='undefined'&&CARTE)return`<svg class="c" data-id="${c}" viewBox="0 0 100 170" role="img" aria-label="${label(c)}"><rect width="100" height="170" rx="7" fill="#fffefb"/><image href="${CARTE[s*10+v-1]}" x="9.500" y="5.500" width="81" height="159" preserveAspectRatio="none"/><rect x="9.500" y="5.500" width="81" height="159" fill="none" stroke="#1a1414" stroke-width=".8"/></svg>`;
+ if(!dis&&(forza||mazzo)==='pia'&&typeof CARTE!=='undefined'&&CARTE)return`<svg class="c" data-id="${c}" viewBox="0 0 100 170" role="img" aria-label="${label(c)}"><rect width="100" height="170" rx="7" fill="#fffefb"/><image href="${CARTE[s*10+v-1]}" x="9.500" y="5.500" width="81" height="159" preserveAspectRatio="none"/><rect x="9.500" y="5.500" width="81" height="159" fill="none" stroke="#1a1414" stroke-width=".8"/></svg>`;
  if(v===1)g=ACE[s];
  else if(v>7){const h=`<g transform="translate(4 6.8) scale(.92)">${half(s,v)}</g>`;g=`${h}<g transform="rotate(180 50 85)">${h}</g><path d="M4 82.500h92v5H4z" fill="${Y}" ${ln}/><path d="M10 85h80" stroke="${R}" stroke-width="2" stroke-dasharray="2 4"/>`}
  else{const z=SIZE[s][v];g=GRID[v].map(p=>pip(s,p[0],p[1],z)).join('')+(v===7?pip(s,50,s>1?85:59,z):'')}
@@ -599,12 +608,12 @@ function chiudi(ind){if($('avvia').hidden)return;$('avvia').hidden=true;if(!ind)
 addEventListener('popstate',()=>{chiudi(true);conto(false,true)});$('avx').onclick=()=>chiudi();$('avvia').onclick=e=>{if(e.target===$('avvia'))chiudi()};$('avr').onclick=()=>rules(game);
 function showCat(){const l=Object.entries(GAMES).filter(([k,G])=>catOf(k)===cat||cat==='cruci'&&G.da1);
  $('cats').innerHTML=Object.entries(CATS).map(([k,t])=>`<button data-c="${k}" aria-pressed="${k===cat}">${t}</button>`).join('');
- const gio=l=>l.map(([k,G])=>`<div class="gio${cat==='cruci'&&VIEWS.solo.fatto(k)?' pz-gf':''}"><button data-g="${k}"><span class="ico">${icona(k)}</span><b>${G.name}</b><small>${quanti(G)}</small></button><button class="reg" data-r="${k}" aria-label="Regolamento di ${G.name}" title="Regolamento">?</button></div>`).join(''),co=l.filter(([,G])=>G.coop);$('games').innerHTML=(cat==='cruci'?VIEWS.solo.banda(l.filter(([,G])=>!G.da1).map(([k])=>k)):'')+gio(cat==='cruci'?l:l.filter(([,G])=>!G.coop))+(co.length&&cat!=='cruci'?`<h3 class="coh"><b>CO-OP</b><span>Si vince o si perde insieme</span></h3>${gio(co)}`:'');
+ const gio=l=>l.map(([k,G])=>`<div class="gio${cat==='cruci'&&VIEWS.solo.fatto(k)?' pz-gf':''}"><button data-g="${k}"><span class="ico">${icona(k)}</span><b>${G.name}</b><small>${quanti(G)}</small></button><button class="reg" data-r="${k}" aria-label="Regolamento di ${G.name}" title="Regolamento">?</button></div>`).join(''),co=l.filter(([,G])=>G.coop);$('games').innerHTML=(cat==='carte'?sceltaMazzo():'')+(cat==='cruci'?VIEWS.solo.banda(l.filter(([,G])=>!G.da1).map(([k])=>k)):'')+gio(cat==='cruci'?l:l.filter(([,G])=>!G.coop))+(co.length&&cat!=='cruci'?`<h3 class="coh"><b>CO-OP</b><span>Si vince o si perde insieme</span></h3>${gio(co)}`:'');
  const has=cat===catOf(game);for(const e of document.querySelectorAll('#nh,#nums,#info'))e.hidden=!has||e.id!=='info'&&GAMES[game].np.length<2;if(!has)$('toh').hidden=$('tos').hidden=$('casa').hidden=true;for(const b of['same','cpu'])$(b).hidden=!!GAMES[game].online&&!(b==='cpu'&&GAMES[game].cpuNp)}
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;const f=Object.keys(GAMES).find(k=>catOf(k)===cat);if(cat===catOf(game))pickGame(game);else if(f)pickGame(f);else showCat()};
 function pickTo(k){const l=goals(game,np);to=l.includes(k)?k:l[0];$('toh').hidden=$('tos').hidden=l.length<2;$('toh').textContent=GAMES[game].toTitle||(GAMES[game].games?'Quante partite?':'A quanti punti si vince?');$('tos').innerHTML=[...l].sort((a,b)=>a-b).map(k=>`<button data-k="${k}" aria-pressed="${k===to}">${GAMES[game].toLabel?.(k)||(GAMES[game].games?k===1?'Partita secca':'A '+k+' vittorie':k+' punti')}</button>`).join('')}
 $('tos').onclick=e=>{const b=e.target.closest('button');if(b){store.set('to-'+game+np,b.dataset.k);pickTo(+b.dataset.k)}};
-$('games').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.r?rules(b.dataset.r):apri(b.dataset.g)};$('nums').onclick=e=>{const b=e.target.closest('button');if(b)pickGame(game,+b.dataset.k)};pickGame(game);
+$('games').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.r?rules(b.dataset.r):b.dataset.g&&apri(b.dataset.g)};$('nums').onclick=e=>{const b=e.target.closest('button');if(b)pickGame(game,+b.dataset.k)};pickGame(game);
 const tab=(...r)=>`<table>${r.map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>`,ul=(...l)=>`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 const RULES={
 briscola:`<h3>Scopo</h3><p>Fare più punti degli altri con le carte prese. In tutto sono 120: la partita è di chi ne fa almeno 61. Sul 60 pari non vince nessuno. La sfida è di chi arriva primo a <b>3 vittorie</b>.</p>
@@ -893,7 +902,7 @@ let back0=null;
 function sheet(t,b){back0=document.activeElement;$('sht').innerHTML=t;$('shb').innerHTML=b;$('sheet').hidden=false;$('sheet').scrollTop=0;$('shx').focus({preventScroll:true})}
 $('shx').onclick=()=>{$('sheet').hidden=true;back0?.focus?.({preventScroll:true})};$('sheet').onclick=e=>{if(e.target===$('sheet'))$('shx').click()};
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('sheet').hidden)$('shx').click();else if(!$('avd').hidden)$('avno').click();else{chiudi();conto()}});
-const rules=g=>sheet(GAMES[g].name,`<div class="rego"><p>${GAMES[g].cat==='cruci'?'Da solo contro il tempo, oppure in sfida da 2 a 8, ognuno dal suo dispositivo.':GAMES[g].min?`Si gioca da ${GAMES[g].min} a ${GAMES[g].np[0]}, ognuno dal suo dispositivo.`:GAMES[g].np.length>1?'Si gioca in '+GAMES[g].np.join(', ').replace(/, (\d)$/,' o $1')+'.':'Si gioca in 2.'}</p>`+(GAMES[g].rules||RULES[g])+'</div>');
+const rules=g=>sheet(GAMES[g].name,(PIACE.includes(g)?sceltaMazzo():'')+`<div class="rego"><p>${GAMES[g].cat==='cruci'?'Da solo contro il tempo, oppure in sfida da 2 a 8, ognuno dal suo dispositivo.':GAMES[g].min?`Si gioca da ${GAMES[g].min} a ${GAMES[g].np[0]}, ognuno dal suo dispositivo.`:GAMES[g].np.length>1?'Si gioca in '+GAMES[g].np.join(', ').replace(/, (\d)$/,' o $1')+'.':'Si gioca in 2.'}</p>`+(GAMES[g].rules||RULES[g])+'</div>');
 $('rul').onclick=()=>S&&rules(S.game);
 
 // ---- Online: una stanza = un documento, scrive solo chi e' di turno
@@ -994,7 +1003,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-29-7';let newest='';
+const VERSION='2026-12-29-8';let newest='';
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -1066,5 +1075,5 @@ $('logout').onclick=()=>{conto();FB.logout()};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script type="module" src="online.js?v=2026-12-29-7"></script>
+<script type="module" src="online.js?v=2026-12-29-8"></script>
 </body></html>
