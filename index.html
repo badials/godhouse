@@ -235,14 +235,16 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht" hidden><div><header><h2 id="sht"></h2><button id="shx">Chiudi</button></header><div id="shb"></div></div></div>
 
 <script id="sound">
-// ---- Musica (swing.mp3 e tarantella.mp3, brani originali fatti per questo gioco) ed effetti
+// ---- Musica (sette file mp3, brani originali fatti per questo gioco) ed effetti
 const Sound=(()=>{
- const AC=window.AudioContext||window.webkitAudioContext,SONGS=['swing.mp3','tarantella.mp3'],VOL=.34;
- let ac=null,el=null,k=Math.random()*2|0,on=true;
+ const AC=window.AudioContext||window.webkitAudioContext,SONGS=['swing','tarantella','valzer','polka','saltarello','bossa','passeggio'].map(x=>x+'.mp3'),VOL=.34;
+ // Un brano a caso tra quelli che non si sentono da piu' tempo, anche dopo aver ricaricato la pagina
+ const scegli=()=>{let u=[];try{u=JSON.parse(localStorage.getItem('tp-brani'))||[]}catch{}u=u.filter(x=>SONGS.includes(x)).slice(-4);const l=SONGS.filter(x=>!u.includes(x)),c=l[Math.random()*l.length|0];try{localStorage.setItem('tp-brani',JSON.stringify([...u,c]))}catch{}return c};
+ let ac=null,el=null,on=true;
  try{on=localStorage.getItem('tp-audio')!=='0'}catch{}
  // La musica usa un lettore audio semplice; AudioContext serve solo per gli effetti, cosi' un suo blocco non la ferma
  function start(){if(!on)return;try{if(!ac&&AC)ac=new AC();if(ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})}catch(e){console.warn('effetti',e)}
-  if(!el){el=new Audio();el.volume=VOL;el.preload='auto';el.src=SONGS[k];el.onended=()=>{k=(k+1)%SONGS.length;el.src=SONGS[k];setTimeout(()=>on&&!document.hidden&&play(),1200)};el.onerror=()=>{console.warn('musica',el.error?.message);el=null;if(fails++<5)setTimeout(start,3000)}}
+  if(!el){el=new Audio();el.volume=VOL;el.preload='auto';el.src=scegli();el.onended=()=>{el.src=scegli();setTimeout(()=>on&&!document.hidden&&play(),1200)};el.onerror=()=>{console.warn('musica',el.error?.message);el=null;if(fails++<5)setTimeout(start,3000)}}
   if(el.paused&&!el.ended&&!document.hidden)play()}
  // Il browser puo' bloccare la musica fino al primo tocco: in quel caso compare l'avviso #tocca
  let blocked=false,fails=0;const hint=b=>{blocked=b;document.getElementById('tocca').hidden=!b};
@@ -1144,7 +1146,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2027-01-01-21';let newest='';
+const VERSION='2027-01-01-22';let newest='';
 const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c','schede':'ee442dbe'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('segnap').onclick=()=>carica('schede').then(()=>SCHEDE.apri()).catch(()=>msg('Non riesco ad aprire le schede: controlla la connessione'));$('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
