@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=ecc58845"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=93d5db16"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -88,7 +88,7 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
  <header class="me" id="top"><button id="mine"><span class="av"></span><span><span class="wel">Benvenuto, <b id="hello"></b></span><u>Account</u></span></button><button style="margin-left:auto" class="aud alt"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></header>
  <div id="news" role="status" hidden><b>Nuova versione disponibile</b><button id="reload">Aggiorna</button></div>
  <div><div class="copert"><div class="fan" id="fan"></div><h1><span>Godhouse</span> <small>Games Arena</small></h1></div>
- <div class="scelta"><div id="subito"><button id="chice"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><g stroke="#26130c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 26h12l24-14v38L20 38H8z" fill="#c5281f"/><path d="M14 38l4 15h9l-4-14" fill="#fff6e2"/><path d="M51 22l7-5M53 32h8M51 42l7 5" fill="none"/></g></svg><span>Chi c'è per giocare?<small>Chiedi a tutti gli amici in un colpo solo</small></span></button><button id="resume" hidden>Riprendi la partita</button><h2 id="th" hidden>Tavoli aperti</h2><div id="tables"></div></div>
+ <div class="scelta"><div id="subito"><button id="chice"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><g stroke="#26130c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 26h12l24-14v38L20 38H8z" fill="#c5281f"/><path d="M14 38l4 15h9l-4-14" fill="#fff6e2"/><path d="M51 22l7-5M53 32h8M51 42l7 5" fill="none"/></g></svg><span>Chi c'è per giocare?<small>Chiedi a tutti gli amici in un colpo solo</small></span></button><button id="segnap" class="alt"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><g stroke="#26130c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6h34v52H12z" fill="#fff6e2"/><path d="M20 20h18M20 31h18M20 42h10" fill="none"/><path d="M34 46 54 22l7 6-20 24-9 3z" fill="#f7c53f"/></g></svg><span>Schede punteggi<small>Giocate dal vivo? I punti si segnano qui</small></span></button><button id="resume" hidden>Riprendi la partita</button><h2 id="th" hidden>Tavoli aperti</h2><div id="tables"></div></div>
  <div class="cosa"><h2>A cosa giochiamo?</h2><button class="alt ic" id="cercb" aria-label="Cerca un gioco"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21"/></svg></button></div><input id="cerca" type="search" autocomplete="off" placeholder="Cerca tra tutti i giochi" aria-label="Cerca un gioco" hidden><div id="cats" role="group" aria-label="Categoria"></div><div id="games"></div></div></div>
  <div class="panel">
   
@@ -683,7 +683,7 @@ function leave(){hush();dealt='';festeggia=false;inCoda=null;clearTimeout(peekT)
  document.addEventListener('touchmove',e=>{if(e.touches.length>1)fer(e)},{passive:false});
  new MutationObserver(()=>{vp.content=inGioco()?base+',maximum-scale=1':base}).observe($('home'),{attributes:true,attributeFilter:['hidden']});
  let t=0;window.visualViewport?.addEventListener('resize',()=>{clearTimeout(t);if(visualViewport.scale>1.02&&inGioco())t=setTimeout(()=>{vp.content=base;requestAnimationFrame(()=>{vp.content=base+',maximum-scale=1,minimum-scale=1'})},250)})}
-function enter(){chiudi();document.body.classList.add('gioca');$('home').hidden=true;$('game').hidden=false;msg('')}
+function enter(){chiudi();window.SCHEDE?.esci(true,true);document.body.classList.add('gioca');$('home').hidden=true;$('game').hidden=false;msg('')}
 // Nuovo stato: se c'e' una presa appena fatta la mostra per un attimo
 let talking=false,bubs={},cheer=0,lit=-1;
 // Fumetti: ognuno esce accanto al nome di chi parla, i miei sopra le mie carte
@@ -1128,10 +1128,10 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2027-01-01-9';let newest='';
-const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c'};window.IMPRONTE=IMPRONTE;
+const VERSION='2027-01-01-10';let newest='';
+const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c','schede':'4b4718f8'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
-$('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
+$('segnap').onclick=()=>carica('schede').then(()=>SCHEDE.apri()).catch(()=>msg('Non riesco ad aprire le schede: controlla la connessione'));$('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
 let step='in',offTables=null,working=false,regAv='a'+(AVC+Math.random()*PREMI.DA|0);
 // Scelta dell'avatar: personaggi pronti o foto da centrare e ingrandire. La foto viene ridotta qui, sul telefono
@@ -1204,5 +1204,5 @@ window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
 <script src="sala.js?v=3d8dcb1a"></script>
-<script type="module" src="online.js?v=b95c1aa4"></script>
+<script type="module" src="online.js?v=d56dcb33"></script>
 </body></html>

@@ -50,6 +50,8 @@ try{
   async togliPush(){if(!api.notifiche)return;const s=await(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();if(!s)return;const r=F.doc(db,'push',auth.currentUser.uid),l=wrap(await F.getDoc(r))?.s||[];await F.setDoc(r,{s:l.filter(x=>!x.includes(s.endpoint))})},
   async avvisa(codice,a){if(!NOTI)return;await fetch(NOTI,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({gettone:await auth.currentUser.getIdToken(),codice,a})})},
   // Richieste a tutti: chi le spegne non le riceve (gli inviti fatti proprio a lui arrivano sempre)
+  // Schede dei punteggi dal vivo: un testo solo, riunito a quello gia' salvato
+  schede:fai=>F.runTransaction(db,async t=>{const r=F.doc(db,'users',auth.currentUser.uid),u=wrap(await t.get(r));if(!u)throw new Error('scheda utente');const s=fai(u.sp);t.update(r,{sp:s});return s}),
   richieste:spente=>F.updateDoc(F.doc(db,'users',auth.currentUser.uid),{nr:spente}),
   setAvatar:avatar=>F.updateDoc(F.doc(db,'users',auth.currentUser.uid),{avatar}),
   person:async id=>wrap(await F.getDoc(F.doc(db,'users',id))),
