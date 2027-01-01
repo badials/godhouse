@@ -75,6 +75,8 @@ try{
   // Partita perfetta a bowling: la data resta per sempre nella propria scheda, e quindi sulla parete
   // Crediti del casino'. k: la partita, per non contarla due volte se si ricarica la pagina
   crediti:(fai,k)=>F.runTransaction(db,async t=>{const r=F.doc(db,'users',auth.currentUser.uid),u=wrap(await t.get(r));if(!u||u.cr?.k?.includes(k))return;t.update(r,{cr:{...fai(u.cr),k:[...(u.cr?.k||[]),k].slice(-6)}})}),
+  // Conti personali (media del bowling). k: la partita, per non contarla due volte
+  segna:(fai,k)=>F.runTransaction(db,async t=>{const r=F.doc(db,'users',auth.currentUser.uid),u=wrap(await t.get(r));if(!u||u.cu?.k?.includes(k))return;t.update(r,{cu:{...fai(u.cu||{}),k:[...(u.cu?.k||[]),k].slice(-8)}})}),
   perfetto:(k,d,c)=>F.runTransaction(db,async t=>{const r=F.doc(db,'users',auth.currentUser.uid),u=wrap(await t.get(r));if(!u||(u.t3||[]).some(x=>x.k===k))return;t.update(r,{t3:[...(u.t3||[]),c?{d,k,c}:{d,k}]})}),
   ranking:async()=>(await F.getDocs(F.collection(db,'users'))).docs.map(d=>d.data()),
   async clean(){const s=await F.getDocs(F.query(F.collection(db,'rooms'),F.where('at','<',Date.now()-3*864e5),F.limit(20)));await Promise.all(s.docs.map(d=>F.deleteDoc(d.ref)))}

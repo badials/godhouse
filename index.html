@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=660c75fa"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=e99f4f72"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -414,14 +414,14 @@ function scopa(id,o){return{kind:'scopa',...o,
  play(s0,p,c,k=0){if(s0.phase!=='play'||s0.turn!==p||!s0.hands[p].includes(c))return null;
   const op=this.opts(s0.table,c),got=op.length?op[k]:null;if(op.length&&!got)return null;
   const s=clone(s0);s.n++;s.hands[p]=s.hands[p].filter(x=>x!==c);const empty=s.hands.every(x=>!x.length),lastCard=!s.deck.length&&empty,k2=side(s,p);s.last=null;
-  if(got){s.caps[k2].push(c,...got);s.table=s.table.filter(x=>!got.includes(x));s.took=k2;
+  if(got){if(this.combo){s.pu=p;if(c===31||got.includes(31))s.due=p}s.caps[k2].push(c,...got);s.table=s.table.filter(x=>!got.includes(x));s.took=k2;
    const sc=!lastCard&&(this.ace&&val(c)===1?!got.some(x=>val(x)===1):!s.table.length); // l'ultima carta della mano non fa mai scopa, nemmeno con l'asso
    if(sc)s.sc[k2]++;s.last={p,c,got,sc,before:s0.table,n:s.n}}
   else s.table.push(c);
   s.turn=(p+1)%s.np;
   if(empty){if(s.deck.length)this.deal(s);else this.count(s)}
   return s},
- count(s){if(s.took!=null){if(s.table.length)s.rest={k:s.took,c:s.table};s.caps[s.took].push(...s.table);s.table=[]} // le carte rimaste vanno a chi ha preso per ultimo, prima di contare i punti
+ count(s){if(this.combo){s.dk=s.n;if(s.due==null&&s.table.includes(31)&&s.pu!=null)s.due=s.pu}/* chi si e' preso il due di bastoni */if(s.took!=null){if(s.table.length)s.rest={k:s.took,c:s.table};s.caps[s.took].push(...s.table);s.table=[]} // le carte rimaste vanno a chi ha preso per ultimo, prima di contare i punti
   if(s.fatte)s.fatte=s.fatte.map((x,i)=>x+s.sc[i]);
   const C=s.caps,has=c=>C.map(x=>+x.includes(c)),four=!this.combo&&s.np===4&&s.to>=31; // scopa in 4: ogni denaro 1 punto, piu' settebello e re bello
   s.sum=[['Scope',s.sc],['Carte',most(C.map(x=>x.length))],['Denari',(n=>four?n:most(n))(C.map(x=>x.filter(c=>suit(c)===0).length))],['Settebello',has(6)],['Primiera',most(C.map(primiera))]];
@@ -475,8 +475,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 <script src="mira.js?v=688e7612"></script>
 <script src="scalata.js?v=7b3ce6b1"></script>
 <script src="mira-viste.js?v=7b8a3a92"></script>
-<script src="affari.js?v=ed64dd2a"></script>
-<script src="affari-viste.js?v=17707077"></script>
+<script src="affari.js?v=b6fa2a02"></script>
+<script src="affari-viste.js?v=7d53b858"></script>
 <script src="detective.js?v=122920bf"></script>
 <script src="detective-viste.js?v=21247579"></script>
 <script src="nascond.js?v=7952ec9d"></script>
@@ -489,7 +489,7 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 <script src="casino-viste.js?v=4dd4ee33"></script>
 <script src="festa.js?v=7d545f5c"></script>
 <script src="premi.js?v=1ab4e892"></script>
-<script src="mese.js?v=885a94f5"></script>
+<script src="mese.js?v=7c159afb"></script>
 <script src="elenco.js?v=cf3b594a"></script>
 <script src="icone.js?v=41668731"></script>
 <script src="sium.js?v=b61b911c"></script>
@@ -959,9 +959,16 @@ function fineSerata(s,can){const pt=SERATA.punti(s),fin=SERATA.ultimo(s),m=Math.
 // 300 a bowling: si segna la data, una volta sola per partita. Sullo stesso telefono non si sa chi ha giocato, quindi non vale
 const visti3=new WeakSet();function trecento(s){if(s.game!=='bowling'||s.phase!=='end'||s.sch||mode==='same'||visti3.has(s)||s.bots[seat]||s.pts[GAMES.bowling.sq(s,seat)]!==300||!FB?.perfetto)return;const cn=GAMES.bowling.squ(s),cq=cn?(seat+cn)%s.np:-1;if(cn&&(mode!=='net'||s.bots[cq]||!s.ids?.[cq]))return;visti3.add(s);const d=new Date(),k=mode==='net'?code+'-'+(s.endn||s.n):'c'+d.getTime();if(done.has('t3'+k))return;done.add('t3'+k);
  FB.perfetto(k,[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),cn?s.names[cq]:undefined).then(ranking).catch(()=>{done.delete('t3'+k);visti3.delete(s)})}
+// Media al bowling, separata per partite da 10, 5 e 3 turni: cu.bo={10:[somma,partite,migliore]}. Online e contro il computer, non a coppie
+const visteB=new WeakSet(),mediaB=(u,t)=>{const x=u?.cu?.bo?.[t];return x?.[1]?{m:Math.round(x[0]/x[1]*10)/10,n:x[1],top:x[2]}:null},virg=x=>String(x).replace('.',',');
+function segnaBowling(s){if(s.game!=='bowling'||s.phase!=='end'||s.sch||mode==='same'||visteB.has(s)||s.bots[seat]||GAMES.bowling.squ(s)||!FB?.segna)return;visteB.add(s);const k='bo'+(mode==='net'?code+'-'+(s.endn||s.n):'c'+Date.now()),p=s.pts[seat],t=+s.to;if(done.has(k))return;done.add(k);
+ FB.segna(c=>{const x=c.bo?.[t]||[0,0,0];return{...c,bo:{...c.bo,[t]:[x[0]+p,x[1]+1,Math.max(x[2],p)]}}},k).then(ranking).catch(()=>{done.delete(k);visteB.delete(s)})}
+// Due di bastoni a Bazziga: cu.db=[volte che l'ho preso, mani giocate]. Solo online, una volta per mano
+function segnaDue(s){if(s.game!=='bazziga'||!s.dk||mode!=='net'||s.bots[seat]||!s.ids.some((id,p)=>id&&p!==seat)||!FB?.segna)return;const k='db'+code+'-'+s.dk;if(done.has(k))return;done.add(k);FB.segna(c=>({...c,db:[(c.db?.[0]||0)+(s.due===seat),(c.db?.[1]||0)+1]}),k).then(ranking).catch(()=>done.delete(k))}
+const dueH=u=>{const l=ranked.filter(x=>x.cu?.db?.[1]).map(x=>({n:x.name,v:x.cu.db[0],m:x.cu.db[1]})).sort((a,b)=>b.v-a.v||b.v/b.m-a.v/a.m);return l.length?`<h3>Il due di bastoni</h3><p>Chi se lo prende sempre, a Bazziga.</p><table><tr><th></th><td>Preso</td><td>su mani</td></tr>${l.map(x=>`<tr${x.n===u.name?' class="io2"':''}><th>${esc(x.n)}</th><td><b>${x.v}</b></td><td>${x.m}</td></tr>`).join('')}</table>`:''};
 // Crediti finti del casino': quello che vinco o perdo online va nel mio conto
 function incassa(s){if(!VIEWS.crediti.giochi.includes(s.game)||s.bots[seat]||!s.ids.some((id,p)=>id&&p!==seat)||!FB?.crediti)return;const k='cr'+code+'-'+(s.endn||s.n);if(done.has(k))return;done.add(k);FB.crediti(c=>VIEWS.crediti.somma(c,VIEWS.crediti.delta(s,seat)),k).then(ranking).catch(()=>done.delete(k))}
-function finish(){duel();trecento(S);if(mode==='net'&&S.phase==='end'){record(S);incassa(S);showInvites()}if(S.phase==='end')coriandoli(S);const s=S,G=cur(),r=s.tot||s.goals||s.pts,hand=s.phase==='hand',ks=mySides(),w=best(r),
+function finish(){duel();trecento(S);segnaBowling(S);segnaDue(S);if(mode==='net'&&S.phase==='end'){record(S);incassa(S);showInvites()}if(S.phase==='end')coriandoli(S);const s=S,G=cur(),r=s.tot||s.goals||s.pts,hand=s.phase==='hand',ks=mySides(),w=best(r),
  net=mode==='net',mineYes=!!s.again?.[seat],yes=net?s.names.filter((_,i)=>s.again?.[i]&&i!==seat&&!s.bots[i]):[],miss=net?s.names.filter((_,i)=>!s.again?.[i]&&i!==seat&&!s.bots[i]):[],rd=!!s.ready?.[seat],can=!net||!s.bots[seat]&&!(hand?rd:mineYes),row=a=>ks.map(k=>a[k]).join(' – '), // una sola persona avvia la mano dopo
  who=k=>team()?members(k).join(', '):s.names[k];
  cover(G.solo?soloTitle(s,G,hand):hand?G.games?(p=>p<0?'Partita pari':team()?'Partita a '+who(p):'Partita a '+s.names[p])(best(s.pts)):'Fine mano':w<0?'Pareggio':team()?(w===side(s,view)&&mode!=='same'?'Avete vinto!':'Vincono '+who(w)):'Vince '+s.names[w],G.solo?'':row(r),G.solo?(hand?'Si gioca '+toText(s)+'.':G.coop?`Partite vinte insieme: ${s.wins[0]}`:s.np===2||s.tot?`${s.to>1?'Sfide':'Partite'} vinte: ${s.names.map((n,i)=>n+' '+s.wins[i]).join(', ')}`:'')+(!hand&&net?(yes.length?`\n${yes.join(', ')} ${yes.length>1?'vogliono':'vuole'} ${G.coop?'giocarne un\'altra':'la rivincita'}!`:'')+(mineYes&&miss.length?`\nIn attesa di ${miss.join(', ')}…`:''):''):(s.rest?`Ultima presa: ${s.rest.c.map(label).join(', ')} ${s.rest.c.length>1?'vanno':'va'} a ${team()&&mode!=='same'?sideName(s.rest.k).toLowerCase():who(s.rest.k)}\n`:'')+(s.sum?'':ks.map(who).join(' – ')+'\n')+(hand?G.games?`Vince la sfida chi arriva a ${s.to} vittorie.`:'':`${G.games?'Sfide':'Partite'} vinte: ${row(s.wins)}`)+(hand||!net?'':(yes.length?`\n${yes.join(', ')} ${yes.length>1?'vogliono':'vuole'} ${G.coop?'giocarne un\'altra':'la rivincita'}!`:'')+(mineYes?`\nIn attesa di ${miss.join(', ')}…`:'')),can?(hand?'PRONTO':G.coop?'UN\'ALTRA?':'RIVINCITA?'):'',()=>hand?net?update(x=>x.phase==='hand'&&!x.ready?.[seat]?setReady(x,seat):null):move(nextHand(S)):net?update(x=>x.phase==='end'&&!x.again?.[seat]?askAgain(x,seat):null):move(rematch(S)));$('ok').classList.add('riv');if(s.ser&&!hand)fineSerata(s,can);
@@ -1086,6 +1093,8 @@ function stats(name){const u=ranked.find(x=>x.name===name);if(!u)return;const am
  sheet(`${avatar(u.avatar||'a0')}<span class="nst" style="--n:${Math.max(6,u.name.length)}">${nm(u.name)}</span>`,`<div class="big3">${big(PREMI.punti(u),'punti')}${big(PREMI.fatti(u).length+'/'+PREMI.OB.length,'obiettivi')}</div><div class="big3">${big(+u.won,'vinte')}${big(+u.played,'giocate')}${big(u.played?Math.round(u.won/u.played*100)+'%':'–','di vittorie')}</div>
   <div class="big3">${big(+st.cur||0,'vittorie di fila ora')}${big(+st.max||0,'serie più lunga')}${big(+st.scope||0,'scope')}${big(+st.goal||0,'goal')}</div>
   ${(l=>l.length?`<h3>Titoli</h3><div class="titl">${l.map(t=>`<div>${t.i}<div><b>${t.n}</b><small>${t.x} ${t.d}</small></div></div>`).join('')}</div>`:'')(MESE.del(u.name))}
+  ${dueH(u)}
+  ${(l=>l.length?`<h3>Bowling</h3><table><tr><th></th><td>Media</td><td>Record</td><td>Partite</td></tr>${l.map(([t,x])=>`<tr><th>${t} turni</th><td><b>${virg(x.m)}</b></td><td>${x.top}</td><td>${x.n}</td></tr>`).join('')}</table>`:'')([10,5,3].map(t=>[t,mediaB(u,t)]).filter(x=>x[1]))}
   <h3>Gioco per gioco</h3>${G.length?`<table><tr><th></th><td>Vinte</td><td>Giocate</td></tr>${G.map(([k,v])=>`<tr><th>${GAMES[k].name}</th><td>${+v.w}</td><td>${+v.p}</td></tr>`).join('')}</table>`:'<p>Ancora nessuna partita online.</p>'}
   ${am.length?`<h3>Record</h3><table>${am.map(k=>`<tr><th>${ARC[k].name}</th><td>${SALA.mille(u.ar[k])}</td></tr>`).join('')}</table>`:''}
   <h3>Scontri diretti</h3>${vs.length?vs.map(([k,v])=>`<details class="vsd"><summary>${avatar(ranked.find(x=>x.name===k)?.avatar||'a0')}<b>${nm(k)}</b><span>${+v.w} vinte su ${+v.p}</span></summary>${contro(u.name,k)}</details>`).join(''):'<p>Qui compaiono i risultati contro ogni avversario.</p>'}
@@ -1146,7 +1155,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2027-01-01-22';let newest='';
+const VERSION='2027-01-01-23';let newest='';
 const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c','schede':'ee442dbe'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('segnap').onclick=()=>carica('schede').then(()=>SCHEDE.apri()).catch(()=>msg('Non riesco ad aprire le schede: controlla la connessione'));$('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
@@ -1222,5 +1231,5 @@ window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
 <script src="sala.js?v=3d8dcb1a"></script>
-<script type="module" src="online.js?v=4519839d"></script>
+<script type="module" src="online.js?v=382a4abc"></script>
 </body></html>

@@ -27,21 +27,22 @@ const K='#26130c',I=(d,v='0 0 64 64')=>`<svg viewBox="${v}" aria-hidden="true"><
   .map(([g,n,d,i])=>({id:g,n,d,i:I(i),v:w(g),q:2,gioco:1})).concat([
   {id:'fiamme',n:'In fiamme',d:'vittorie di fila, adesso',q:3,v:u=>num(u.st?.cur),i:I('<path d="M34 3q2 14 12 21t9 20q-3 17-23 17T9 44q0-11 9-19 1 8 6 10Q24 14 34 3z" fill="#e2480f"/><path d="M33 35q9 8 8 15t-9 7-9-7 10-15z" fill="#f7c53f" stroke="none"/>')},
   {id:'stacca',n:'Stacanovista del mese',d:'partite giocate questo mese',q:5,mese:1,v:(u,k)=>conti(di(u,k)).tutte,i:I('<circle cx="32" cy="35" r="25" fill="#fffaf0"/><path d="M32 20v16l10 6M25 4h14" fill="none"/>')},
-  {id:'sfiga',n:'Sfortunato del mese',d:'sconfitte questo mese',q:3,mese:1,v:(u,k)=>conti(di(u,k)).l,i:I('<path d="M17 39a12 12 0 0 1 0-24 16 16 0 0 1 30-3 14 14 0 0 1 2 27z" fill="#aebdcb"/><path d="M20 48l-4 11M34 48l-4 11M48 48l-4 11" stroke="#2f7fe0" stroke-width="6"/>')}]);
+  {id:'bastoni',n:'Re dei bastoni',d:'due di bastoni presi a Bazziga',q:2,male:1,v:u=>num(u.cu?.db?.[0]),i:I(cor+'<g fill="#5a9a48"><path d="M17 28h10l6 31q-9 4-16 0z" transform="rotate(-14 24 44)"/><path d="M37 28h10l0 31q-7 4-16 0z" transform="rotate(14 40 44)"/></g><circle cx="23" cy="42" r="2" fill="#26130c"/><circle cx="41" cy="44" r="2" fill="#26130c"/>')},
+  {id:'sfiga',male:1,n:'Sfortunato del mese',d:'sconfitte questo mese',q:3,mese:1,v:(u,k)=>conti(di(u,k)).l,i:I('<path d="M17 39a12 12 0 0 1 0-24 16 16 0 0 1 30-3 14 14 0 0 1 2 27z" fill="#aebdcb"/><path d="M20 48l-4 11M34 48l-4 11M48 48l-4 11" stroke="#2f7fe0" stroke-width="6"/>')}]);
 let chi={},suoi={};
 function calcola(R){const k=PREMI.mese();chi={};suoi={};for(const t of T){const l=R.map(u=>[u.name,t.v(u,k),t.gioco?num(u.games?.[t.id]?.w)/Math.max(1,num(u.games?.[t.id]?.p)):0]).filter(x=>x[1]>=t.q).sort((a,b)=>b[1]-a[1]||b[2]-a[2]||a[0].localeCompare(b[0]))[0];if(l){chi[t.id]={u:l[0],v:l[1]};(suoi[l[0]]=suoi[l[0]]||[]).push({...t,x:l[1]})}}
  // Accanto al nome: il gioco dove ha vinto di piu', altrimenti uno degli altri
  for(const n in suoi)suoi[n].sort((a,b)=>num(b.gioco)-num(a.gioco)||(a.gioco?b.x-a.x:0));return chi}
 const del=n=>Object.hasOwn(suoi,n)?suoi[n]:[],
  // Icone (e nome del titolo) da mettere accanto al nome. corto: solo l'icona
- tag=(n,corto)=>{const l=del(n);if(!l.length)return'';const a=l[0],s=l.find(t=>t.id==='sfiga'&&t!==a),f=(t,x)=>`<span class="tito" title="${t.n}">${t.i}${x?`<i>${t.n}</i>`:''}</span>`;return corto?f(a):f(a,1)+(s?f(s):'')};
+ tag=(n,corto)=>{const l=del(n);if(!l.length)return'';const a=l[0],s=l.filter(t=>t.male&&t!==a),f=(t,x)=>`<span class="tito" title="${t.n}">${t.i}${x?`<i>${t.n}</i>`:''}</span>`;return corto?f(a):f(a,1)+s.map(x=>f(x)).join('')};
 const esc=s=>GH.esc(s);
 function elenco(){const k=PREMI.mese(),io=GH.ranked.find(u=>u.name===GH.myName),A=n=>GH.avatar(GH.ranked.find(u=>u.name===n)?.avatar||'a0'),o=[...T].sort((a,b)=>num(!!chi[b.id])-num(!!chi[a.id]));
  GH.sheet('Titoli',`<p>Ogni titolo ha un solo proprietario: chi lo supera glielo porta via. Per prenderne uno libero bastano <b>2 vittorie</b> online a quel gioco.</p><div class="titl">${o.map(t=>{const c=chi[t.id],m=io?t.v(io,k):0;return`<div class="${c?c.u===GH.myName?'tmio':'':'lib'}">${t.i}<div><b>${t.n}</b><small>${c?`${c.v} ${t.d}`:`Libero: servono ${t.q} ${t.d}`}</small></div>${c?`<span class="ttpr">${A(c.u)}<em>${esc(c.u)}</em>${c.u===GH.myName?'':`<small>tu ${m}</small>`}</span>`:`<span class="ttpr"><small>tu ${m}</small></span>`}</div>`}).join('')}</div>`)}
 // Avvisi quando un titolo cambia mano rispetto all'ultima volta che ho guardato
 function cambi(me){const ora=Object.fromEntries(Object.entries(chi).map(([k,v])=>[k,v.u])),prima=GH.store.get('tit-'+GH.myId);GH.store.set('tit-'+GH.myId,ora);if(!prima)return[];
- return T.filter(t=>ora[t.id]&&ora[t.id]!==prima[t.id]&&(ora[t.id]===me||prima[t.id]===me)).map(t=>{const a=ora[t.id],b=prima[t.id],sf=t.id==='sfiga',io=a===me;
-  return{i:t.i,t:io?sf?'Ahia: '+t.n:'Titolo tuo: '+t.n:sf?'Non sei più lo Sfortunato!':'Titolo perso: '+t.n,s:io?b?sf?`Prima lo era ${b}`:`L'hai portato via a ${b}`:sf?'Dai che gira':'Era libero, adesso tienitelo':sf?`Adesso tocca a ${a}`:`Te l'ha portato via ${a}`,f:elenco}})}
+ return T.filter(t=>ora[t.id]&&ora[t.id]!==prima[t.id]&&(ora[t.id]===me||prima[t.id]===me)).map(t=>{const a=ora[t.id],b=prima[t.id],sf=!!t.male,io=a===me;
+  return{i:t.i,t:io?sf?'Ahia: '+t.n:'Titolo tuo: '+t.n:sf?`Non sei più ${t.id==='sfiga'?'lo Sfortunato':t.n}!`:'Titolo perso: '+t.n,s:io?b?sf?`Prima lo era ${b}`:`L'hai portato via a ${b}`:sf?'Dai che gira':'Era libero, adesso tienitelo':sf?`Adesso tocca a ${a}`:`Te l'ha portato via ${a}`,f:elenco}})}
 // ---- Riassunto: una schermata alla volta, si va avanti toccando
 const mille=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.'),plur=(n,a,b)=>`${mille(n)} ${n===1?a:b}`,Cap=s=>s[0].toUpperCase()+s.slice(1);
 const haDati=k=>GH.ranked.some(u=>conti(di(u,k)).tutte>0);
