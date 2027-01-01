@@ -1,4 +1,4 @@
-// ---- Nascond House: guardie del NAS e ladri in una casa al buio. Ogni turno i ladri si nascondono, poi le guardie puntano le torce. I disegni stanno in nascond-viste.js
+// ---- Strega della Godhouse (prima Nascond House): guardie del NAS e ladri in una casa al buio. Ogni turno i ladri si nascondono, poi le guardie puntano le torce. I disegni stanno in nascond-viste.js
 {
 // colpi: caselle che ogni guardia controlla in un turno. zo: lato del riquadro segnalato. sp: sorprese nascoste, che nessuno vede finche' non ci capita
 const MIS={5:{colpi:1,zo:3,sp:4},6:{colpi:1,zo:3,sp:5},7:{colpi:2,zo:4,sp:7},8:{colpi:2,zo:5,sp:9},10:{colpi:3,zo:5,sp:12}},LATI=[5,6,7,8,10],AUTO=n=>n<3?5:n<5?6:n<7?7:8,
@@ -6,11 +6,13 @@ const MIS={5:{colpi:1,zo:3,sp:4},6:{colpi:1,zo:3,sp:5},7:{colpi:2,zo:4,sp:7},8:{
  TURNI={5:{2:11,3:11,4:11,5:11,6:10,7:6,8:6},6:{2:13,3:17,4:16,5:15,6:14,7:9,8:9},7:{2:9,3:11,4:11,5:13,6:13,7:8,8:7},8:{2:12,3:14,4:15,5:14,6:14,7:10,8:10},10:{2:14,3:18,4:17,5:17,6:17,7:10,8:10}};
 const guardie=n=>n>6?2:1,cas=(N,i)=>[i%N,i/N|0],vicine=(N,i,r=1)=>{const[x,y]=cas(N,i),o=[];for(let b=Math.max(0,y-r);b<=Math.min(N-1,y+r);b++)for(let a=Math.max(0,x-r);a<=Math.min(N-1,x+r);a++)o.push(b*N+a);return o},
  nelRiq=(N,z,i)=>{const[x,y]=cas(N,i);return x>=z.x&&x<z.x+z.l&&y>=z.y&&y<z.y+z.l},verso=(N,a,b)=>{const[x,y]=cas(N,a),[u,v]=cas(N,b);return[Math.sign(u-x),Math.sign(v-y)]};
-GAMES.nascond=board({name:'Nascond House',cat:'gruppo',np:[8],min:2,online:true,cpuNp:5,attesa:()=>45000,MIS,AUTO,TURNI,guardie,cas,nelRiq,verso,
+// Dieci mobili per stanza, mai due uguali vicini
+const mobili=N=>{const m=[];for(let i=0;i<N*N;i++){const no=[i%N?m[i-1]:-1,m[i-N],i%N?m[i-N-1]:-1,i%N<N-1?m[i-N+1]:-1];m.push(pickOne([0,1,2,3,4,5,6,7,8,9].filter(k=>!no.includes(k))))}return m};
+GAMES.nascond=board({name:'Strega della Godhouse',cat:'gruppo',np:[8],min:2,online:true,cpuNp:5,attesa:()=>45000,MIS,AUTO,TURNI,guardie,cas,nelRiq,verso,
  lun:[0,...LATI],lunDef:0,lunTitle:'Quanto è grande la casa?',lunBtn:k=>k?k+'×'+k:'Auto',lunLabel:k=>k?`Casa di ${k*k} caselle`:'Casa grande in base a quanti siete',
  info:'Una casa al buio. I ladri si nascondono, le guardie del NAS puntano le torce. Chi viene preso passa con le guardie. Da 2 a 8 giocatori. «Auto» sceglie la casa in base a quanti siete.',
  start(o){const{z,...s}=base('nascond',o),n=s.np,N=LATI.includes(+o.lun)?+o.lun:AUTO(n),g=guardie(n),ini=s.names.map((_,p)=>(p-s.first%n+n)%n<g);
-  Object.assign(s,{lun:+o.lun||0,N,T:this.turni(n,N),turno:0,turn:-1,pts:z(),ini,nas:[...ini],pos:z().map(()=>null),scu:z(),bloc:z(),bin:z(),fermo:z(),orma:z().map(()=>null),nota:z().map(()=>null),preso:z(),chiuse:[],sp:[],mob:Array.from({length:N*N},()=>rnd(14)),win:null,ev:null,fs:null});return this.nuovo(s)},
+  Object.assign(s,{lun:+o.lun||0,N,T:this.turni(n,N),turno:0,turn:-1,pts:z(),ini,nas:[...ini],pos:z().map(()=>null),scu:z(),bloc:z(),bin:z(),fermo:z(),orma:z().map(()=>null),nota:z().map(()=>null),preso:z(),chiuse:[],sp:[],mob:mobili(N),win:null,ev:null,fs:null});return this.nuovo(s)},
  turni:(n,N)=>TURNI[N]?.[n]||12,
  libere:s=>{const c=new Set(s.chiuse);return Array.from({length:s.N*s.N},(_,i)=>i).filter(i=>!c.has(i))},
  // Inizio turno: caselle «?» di nuovo al completo, i ladri intrappolati restano dove sono
