@@ -70,6 +70,8 @@ try{
    if(giorno){const g=u.gi||{};if(g.d===giorno&&(+g.p||0)>=p)return;const ieri=new Date(giorno+'T12:00');ieri.setDate(ieri.getDate()-1);const k=`${ieri.getFullYear()}-${String(ieri.getMonth()+1).padStart(2,'0')}-${String(ieri.getDate()).padStart(2,'0')}`;
     n.gi=g.d===giorno?{...g,p}:{d:giorno,g:id,p,s:g.d===k?(+g.s||0)+1:1,m:Math.max(+g.m||0,g.d===k?(+g.s||0)+1:1),t:(+g.t||0)+1}}
    if((+u.ar?.[id]||0)<p)n.ar={...u.ar,[id]:p};else if(!giorno)return;t.set(r,n)}),
+  // Partita perfetta a bowling: la data resta per sempre nella propria scheda, e quindi sulla parete
+  perfetto:(k,d)=>F.runTransaction(db,async t=>{const r=F.doc(db,'users',auth.currentUser.uid),u=wrap(await t.get(r));if(!u||(u.t3||[]).some(x=>x.k===k))return;t.update(r,{t3:[...(u.t3||[]),{d,k}]})}),
   ranking:async()=>(await F.getDocs(F.collection(db,'users'))).docs.map(d=>d.data()),
   async clean(){const s=await F.getDocs(F.query(F.collection(db,'rooms'),F.where('at','<',Date.now()-3*864e5),F.limit(20)));await Promise.all(s.docs.map(d=>F.deleteDoc(d.ref)))}
  };

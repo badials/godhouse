@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=f82ea98e"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=5e3f969b"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -464,7 +464,7 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 };
 </script>
 <script src="giochi.js?v=517c3b1d"></script>
-<script src="viste.js?v=6fb3d381"></script><script src="scala.js?v=471ce308"></script><script src="scala-viste.js?v=2479c1f7"></script><script src="tavolo.js?v=1482843f"></script><script src="parole.js?v=aeaafaa0"></script><script src="tavolo-viste.js?v=cada0c42"></script><script src="amici.js?v=4bcb4b1f"></script><script src="azione.js?v=fd3dd204"></script><script src="amici-viste.js?v=d39e501c"></script><script src="jungo.js?v=23a512f7"></script><script src="jungo-viste.js?v=37b1bc26"></script><script src="hockey.js?v=113590a1"></script><script src="hockey-viste.js?v=e89a726a"></script><script src="serata.js?v=99729b2b"></script><script src="serata-viste.js?v=b383b7ab"></script><script src="coop.js?v=3056bdac"></script><script src="coop-viste.js?v=d09d6133"></script><script src="avventura.js?v=910ee471"></script><script src="avventura-viste.js?v=bbeace49"></script><script src="difesa.js?v=ec2ed2f6"></script><script src="difesa-viste.js?v=f0f026d8"></script><script src="mente.js?v=3f7f45ae"></script><script src="mente-viste.js?v=589d5423"></script><script src="sfide.js?v=cb396d53"></script>
+<script src="viste.js?v=6fb3d381"></script><script src="scala.js?v=471ce308"></script><script src="scala-viste.js?v=2479c1f7"></script><script src="tavolo.js?v=1482843f"></script><script src="parole.js?v=aeaafaa0"></script><script src="tavolo-viste.js?v=cada0c42"></script><script src="amici.js?v=4bcb4b1f"></script><script src="azione.js?v=fd3dd204"></script><script src="amici-viste.js?v=d39e501c"></script><script src="jungo.js?v=23a512f7"></script><script src="jungo-viste.js?v=37b1bc26"></script><script src="hockey.js?v=113590a1"></script><script src="hockey-viste.js?v=e89a726a"></script><script src="serata.js?v=99729b2b"></script><script src="serata-viste.js?v=e9bee0d7"></script><script src="coop.js?v=3056bdac"></script><script src="coop-viste.js?v=d09d6133"></script><script src="avventura.js?v=910ee471"></script><script src="avventura-viste.js?v=bbeace49"></script><script src="difesa.js?v=ec2ed2f6"></script><script src="difesa-viste.js?v=f0f026d8"></script><script src="mente.js?v=3f7f45ae"></script><script src="mente-viste.js?v=589d5423"></script><script src="sfide.js?v=cb396d53"></script>
 <script src="sfide-viste.js?v=68dfe934"></script>
 <script src="colpi.js?v=f0081122"></script>
 <script src="colpi-viste.js?v=3e0bde0e"></script>
@@ -936,7 +936,10 @@ function fineSerata(s,can){const pt=SERATA.punti(s),fin=SERATA.ultimo(s),m=Math.
  $('op').textContent=(fin?`${GAMES[s.game].name} era l'ultimo gioco. `:`Gioco ${s.ser.i+1} di ${s.ser.l.length} finito. `)+(!can&&mode==='net'?'Aspettiamo che siano tutti pronti.':'');
  $('rdy').innerHTML=`<table class="sacl sert">${o.map(([n,p,d,i],k)=>`<tr class="${n===myName?'io':''}"><td>${1+o.findIndex(x=>x[1]===p)}</td><td>${pic(i)}<span>${nm(n)}</span></td><td><small>+${d}</small>${p}</td></tr>`).join('')}</table>`;
  $('ok').textContent=fin?'ALTRA SERATA?':'POI: '+GAMES[s.ser.l[s.ser.i+1]].name.toUpperCase();$('ok').classList.toggle('lungo',!fin)}
-function finish(){duel();if(mode==='net'&&S.phase==='end'){record(S);showInvites()}if(S.phase==='end')coriandoli(S);const s=S,G=cur(),r=s.tot||s.goals||s.pts,hand=s.phase==='hand',ks=mySides(),w=best(r),
+// 300 a bowling: si segna la data, una volta sola per partita. Sullo stesso telefono non si sa chi ha giocato, quindi non vale
+const visti3=new WeakSet();function trecento(s){if(s.game!=='bowling'||s.phase!=='end'||s.sch||mode==='same'||visti3.has(s)||s.bots[seat]||s.pts[seat]!==300||!FB?.perfetto)return;visti3.add(s);const d=new Date(),k=mode==='net'?code+'-'+(s.endn||s.n):'c'+d.getTime();if(done.has('t3'+k))return;done.add('t3'+k);
+ FB.perfetto(k,[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')).then(ranking).catch(()=>{done.delete('t3'+k);visti3.delete(s)})}
+function finish(){duel();trecento(S);if(mode==='net'&&S.phase==='end'){record(S);showInvites()}if(S.phase==='end')coriandoli(S);const s=S,G=cur(),r=s.tot||s.goals||s.pts,hand=s.phase==='hand',ks=mySides(),w=best(r),
  net=mode==='net',mineYes=!!s.again?.[seat],yes=net?s.names.filter((_,i)=>s.again?.[i]&&i!==seat&&!s.bots[i]):[],miss=net?s.names.filter((_,i)=>!s.again?.[i]&&i!==seat&&!s.bots[i]):[],rd=!!s.ready?.[seat],can=!net||!s.bots[seat]&&!(hand?rd:mineYes),row=a=>ks.map(k=>a[k]).join(' – '), // una sola persona avvia la mano dopo
  who=k=>team()?members(k).join(', '):s.names[k];
  cover(G.solo?soloTitle(s,G,hand):hand?G.games?(p=>p<0?'Partita pari':team()?'Partita a '+who(p):'Partita a '+s.names[p])(best(s.pts)):'Fine mano':w<0?'Pareggio':team()?(w===side(s,view)&&mode!=='same'?'Avete vinto!':'Vincono '+who(w)):'Vince '+s.names[w],G.solo?'':row(r),G.solo?(hand?'Si gioca '+toText(s)+'.':G.coop?`Partite vinte insieme: ${s.wins[0]}`:s.np===2||s.tot?`${s.to>1?'Sfide':'Partite'} vinte: ${s.names.map((n,i)=>n+' '+s.wins[i]).join(', ')}`:'')+(!hand&&net?(yes.length?`\n${yes.join(', ')} ${yes.length>1?'vogliono':'vuole'} ${G.coop?'giocarne un\'altra':'la rivincita'}!`:'')+(mineYes&&miss.length?`\nIn attesa di ${miss.join(', ')}…`:''):''):(s.rest?`Ultima presa: ${s.rest.c.map(label).join(', ')} ${s.rest.c.length>1?'vanno':'va'} a ${team()&&mode!=='same'?sideName(s.rest.k).toLowerCase():who(s.rest.k)}\n`:'')+(s.sum?'':ks.map(who).join(' – ')+'\n')+(hand?G.games?`Vince la sfida chi arriva a ${s.to} vittorie.`:'':`${G.games?'Sfide':'Partite'} vinte: ${row(s.wins)}`)+(hand||!net?'':(yes.length?`\n${yes.join(', ')} ${yes.length>1?'vogliono':'vuole'} ${G.coop?'giocarne un\'altra':'la rivincita'}!`:'')+(mineYes?`\nIn attesa di ${miss.join(', ')}…`:'')),can?(hand?'PRONTO':G.coop?'UN\'ALTRA?':'RIVINCITA?'):'',()=>hand?net?update(x=>x.phase==='hand'&&!x.ready?.[seat]?setReady(x,seat):null):move(nextHand(S)):net?update(x=>x.phase==='end'&&!x.again?.[seat]?askAgain(x,seat):null):move(rematch(S)));$('ok').classList.add('riv');if(s.ser&&!hand)fineSerata(s,can);
@@ -1120,7 +1123,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2027-01-01-5';let newest='';
+const VERSION='2027-01-01-6';let newest='';
 const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
@@ -1196,5 +1199,5 @@ window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
 <script src="sala.js?v=3d8dcb1a"></script>
-<script type="module" src="online.js?v=0dc13e3b"></script>
+<script type="module" src="online.js?v=b95c1aa4"></script>
 </body></html>
