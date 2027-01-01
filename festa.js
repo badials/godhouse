@@ -16,3 +16,7 @@ GAMES.serata=board({name:'Serata Godhouse',cat:'gruppo',np:[8],min:2,online:true
  rules:'<h3>Come funziona</h3><ul><li>Entrano da 2 a 8 persone, ognuna dal suo dispositivo.</li><li>Si pescano a sorte 3, 5 o 7 giochi brevi, adatti a quante persone siete.</li><li>Finito un gioco, quando tutti toccano il tasto parte il successivo.</li></ul><h3>Punti</h3><p>Tre punti a chi vince ogni gioco. Se non vince nessuno, un punto a testa. Chi ne ha di più alla fine è il campione della serata.</p><p>Ogni gioco vale anche per la classifica, come una partita normale.</p>'});
 VIEWS.serata={nochips:true,draw:()=>''};
 return{POOL,va,punti,ultimo,avanti,vince}})();
+
+// ---- Ritrovo: stanza senza gioco. Chi c'e' entra, ognuno vota e chi ha aperto fa partire il piu' votato
+GAMES.ritrovo=board({name:'Un gioco insieme',cat:'ritrovo',np:[8],min:2,online:true,info:'',start:s=>s,play:()=>null,cpu:()=>null,rules:'<p>Chi c\'è entra nella stanza. Ognuno tocca il gioco che vorrebbe e chi ha fatto la richiesta fa partire il più votato.</p>'});
+VIEWS.ritrovo={nochips:true,draw:()=>''};
