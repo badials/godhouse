@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=91788fc7"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=f8af39a1"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -475,6 +475,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 <script src="affari-viste.js?v=08bcbeff"></script>
 <script src="detective.js?v=122920bf"></script>
 <script src="detective-viste.js?v=21247579"></script>
+<script src="nascond.js?v=ca573b9e"></script>
+<script src="nascond-viste.js?v=490cf9e6"></script>
 <script src="festa.js?v=7d545f5c"></script>
 <script src="premi.js?v=1ab4e892"></script>
 <script src="mese.js?v=885a94f5"></script>
@@ -738,7 +740,7 @@ function take(s){const chat=s.call&&s.call.n===s.n&&s.n>seen;hush();talking=!!ch
  if(s.ask&&s.ask.n===s.n&&mode!=='same'&&s.ask.p!==view){bubble(s.ids?s.ids[s.ask.p]||s.ask.p:s.ask.p,'La migliore!');Sound.chime(2)}}
 const cur=()=>GAMES[S.game];
 // ---- Forza del computer. Nei giochi di carte «facile» a volte gioca a caso, «difficile» prova ogni carta in tante mani possibili (senza sbirciare: le carte che non vede le rimescola)
-var FORZE=new Set('briscola tressette scopa scopone bazziga tris quattro navale dama scacchi memory codice dadi mulino muri biliardo minigolf hockey bowling freccette carri bocce basket braccio pong arco'.split(' '));
+var FORZE=new Set('briscola tressette scopa scopone bazziga tris quattro navale dama scacchi memory codice dadi mulino muri biliardo minigolf hockey bowling freccette carri bocce basket braccio pong arco nascond'.split(' '));
 function mossaCpu(G,s,p){const h=s.hands?.[p];if(G.kind==='board'||mode!=='cpu'||DIFF===1||!h||!G.kind)return G.cpu(s,p);
  const lecite=h.flatMap(c=>{const n=G.opts?G.opts(s.table,c).length:0;return n>1?fill(n,(_,k)=>[c,k]):[[c]]}).filter(a=>G.play(s,p,...a));if(lecite.length<2)return G.cpu(s,p);
  if(!DIFF)return Math.random()<(G.kind==='scopa'?.8:.5)?pickOne(lecite):G.cpu(s,p);
@@ -1129,7 +1131,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2027-01-01-13';let newest='';
+const VERSION='2027-01-01-14';let newest='';
 const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c','schede':'ee442dbe'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('segnap').onclick=()=>carica('schede').then(()=>SCHEDE.apri()).catch(()=>msg('Non riesco ad aprire le schede: controlla la connessione'));$('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
