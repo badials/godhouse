@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=1b40d56d"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=a4f2181e"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -476,7 +476,7 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 <script src="detective-viste.js?v=21247579"></script>
 <script src="festa.js?v=0f6e8b0a"></script>
 <script src="premi.js?v=1ab4e892"></script>
-<script src="mese.js?v=a1c29dda"></script>
+<script src="mese.js?v=885a94f5"></script>
 <script src="elenco.js?v=c92c6a7c"></script>
 <script src="icone.js?v=41668731"></script>
 <script src="sium.js?v=b61b911c"></script>
@@ -950,9 +950,9 @@ $('felt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retur
 
 $('felt').onsubmit=e=>{e.preventDefault();const f=e.target;if(f.dataset.talk){const t=f.t.value.trim();if(!t)return;f.reset();return chat(null,t)}VIEWS[S.game].submit?.(f,nowV)};
 // ---- Messaggi veloci: solo frasi pronte. Stanno in un documento a parte (CODICE-chat), cosi' non disturbano le mosse
-const PHRASES=['Bella!','Che fortuna!','Muoviti!','Grande!','Ahia…','Nooo!','Ci sei?','Buona partita!','Ti è andata bene','Adesso vinco io','😂','😎','👏','😭','😡','🍀','🔥','❤️','Vacce a beve','Andamo bè','E na madonna','Cu sei oh','Ma famo davero davero','Ho sbajato','C\'hai più culo che anima','A cojó','Pozzi arde','🤣','🤦','🤡','🙈','😱','😴','💪','🍻'];
+const PHRASES=['Bella!','Che fortuna!','Muoviti!','Grande!','Ahia…','Nooo!','Ci sei?','Buona partita!','Ti è andata bene','Adesso vinco io','😂','😎','👏','😭','😡','🍀','🔥','❤️','Vacce a beve','Andamo bè','E na madonna','Cu sei oh','Ma famo davero davero','Ho sbajato','C\'hai più culo che anima','A cojó','Pozzi arde','🤣','🤦','🤡','🙈','😱','😴','💪','🍻','Buon anno!'];
 // L'ordine di PHRASES non si cambia: nei messaggi viaggia solo il numero
-const GRUPPI=[['Le nostre',18,27],['Faccine',10,18,27,35],['Altre frasi',0,10]];
+const GRUPPI=[['Le nostre',18,27],['Faccine',10,18,27,35],['Altre frasi',0,10]];if(MESE.capodanno())GRUPPI.unshift(['Capodanno',35,36]);
 $('phr').innerHTML=GRUPPI.map(([h,...z])=>{const l=[];for(let a=0;a<z.length;a+=2)for(let i=z[a];i<z[a+1];i++)l.push(i);const f=h==='Faccine';return`<h3>${h}</h3><div class="${f?'pfa':'pfr'}">${l.map(i=>`<button data-t="${i}">${PHRASES[i]}</button>`).join('')}</div>`}).join('');
 $('chatb').onclick=$('chat2').onclick=()=>$('phr').hidden=!$('phr').hidden;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#phr,#chatb,#chat2'))$('phr').hidden=true});
@@ -962,7 +962,7 @@ $('phr').onclick=async e=>{const b=e.target.closest('button');if(!b||Date.now()<
 let chatLog=[];
 async function chat(t,x){if(x){chatLog=[...chatLog,{by:myName,t:x}].slice(-40);if(cur()?.talk)draw()}
  try{await FB.change(code+'-chat',v=>{const o=v?JSON.parse(v.j):{},log=x?[...(o.log||[]),{by:myName,t:x}].slice(-40):o.log;return{n:(v?.n||0)+1,at:Date.now(),open:false,j:JSON.stringify({by:myId,t,log})}})}catch{say('Messaggio non inviato.')}}
-function bubble(id,t){const p=typeof id==='number'?id:S?.ids?.indexOf(id)??-1;const txt=typeof t==='string'?t:PHRASES[t];if(p<0||!txt)return;const old=$('chat').querySelector(`[data-p="${p}"]`),e=document.createElement('div');old?.remove();e.dataset.p=p;e.className='bub';e.textContent=txt;$('chat').append(e);place();clearTimeout(chatT[p]);if(typeof t==='number'){const me=p===view&&cur()?.kind!=='board',a=me?$('hand'):document.querySelector(`#seats [data-p="${p}"],#felt [data-p="${p}"]`),q=a?.getBoundingClientRect();MESE.vola(txt,$('over').hidden&&q?.width?q:null,p===seat?'Tu':S.names[p],t>=10&&t<18||t>=27)}chatT[p]=setTimeout(()=>e.remove(),4200)}
+function bubble(id,t){const p=typeof id==='number'?id:S?.ids?.indexOf(id)??-1;const txt=typeof t==='string'?t:PHRASES[t];if(p<0||!txt)return;const old=$('chat').querySelector(`[data-p="${p}"]`),e=document.createElement('div');old?.remove();e.dataset.p=p;e.className='bub';e.textContent=txt;$('chat').append(e);place();clearTimeout(chatT[p]);if(typeof t==='number'){const me=p===view&&cur()?.kind!=='board',a=me?$('hand'):document.querySelector(`#seats [data-p="${p}"],#felt [data-p="${p}"]`),q=a?.getBoundingClientRect();MESE.vola(txt,$('over').hidden&&q?.width?q:null,p===seat?'Tu':S.names[p],t>=10&&t<18||t>=27&&t<35);if(t===35)MESE.fuochi(4500)}chatT[p]=setTimeout(()=>e.remove(),4200)}
 // I messaggi mandati prima che entrassi non si mostrano
 function listen(room){let off=null,dead=false;FB.getRoom(room+'-chat').then(x=>{if(dead)return;let last=x?.n||0;chatLog=x&&JSON.parse(x.j).log||[];if(cur()?.talk&&S)draw();off=FB.watch(room+'-chat',v=>{if(v.n<=last)return;last=v.n;const m=JSON.parse(v.j);if(code!==room)return;if(m.log)chatLog=m.log;if(m.by!==myId){if(m.t!=null)bubble(m.by,+m.t);Sound.chime(2)}if(m.log&&cur()?.talk&&S.phase!=='wait')draw()},()=>{})}).catch(()=>{});return()=>{dead=true;off?.();chatLog=[];$('chat').innerHTML='';$('phr').hidden=true}}
 // ---- Foglio a tutto schermo: regolamenti e statistiche
@@ -1038,7 +1038,7 @@ function stats(name){const u=ranked.find(x=>x.name===name);if(!u)return;const am
   <p class="nota">Contano le partite online contro altre persone. I giochi CO-OP compaiono solo qui sopra, gioco per gioco, e non entrano nel totale. Nei giochi a squadre le scope sono quelle della squadra. Tocca un avversario per vedere vinte e perse in ogni gioco; se in partite con più persone vince un terzo, tra voi due non cambia niente.</p>`)}
 $('rank').onclick=e=>{const b=e.target.closest('button');if(b)stats(b.dataset.u)};$('mystats').onclick=()=>stats(myName);
 let periodo=store.get('periodo')==='s'?'s':'m';
-async function ranking(){try{ranked=(await FB.ranking());MESE.calcola(ranked);if(S&&!$('game').hidden)duel();if(!$('home').hidden&&!cercato&&['pref','arcade','soli'].includes(cat))showCat();podio();$('riass').textContent=MESE.bottone();if(ioU())codaP.push(...MESE.pronto(),...MESE.cambi(myName));nuoviPremi();mostraPremio()}catch(e){console.warn('classifica',e)}}
+async function ranking(){try{ranked=(await FB.ranking());MESE.calcola(ranked);if(S&&!$('game').hidden)duel();if(!$('home').hidden&&!cercato&&['pref','arcade','soli'].includes(cat))showCat();podio();$('riass').textContent=MESE.bottone();if(ioU()&&!S)MESE.auguri();if(ioU())codaP.push(...MESE.pronto(),...MESE.cambi(myName));nuoviPremi();mostraPremio()}catch(e){console.warn('classifica',e)}}
 function podio(){latoPc();const P=PREMI,k=P.mese(),f=periodo==='m'?u=>P.delMese(u,k):P.punti,r=ranked.map(u=>[u,f(u)]).sort((a,b)=>b[1]-a[1]||b[0].won-a[0].won||a[0].played-b[0].played||a[0].name.localeCompare(b[0].name)),top=r[0]?.[1]||0,kings=r.filter(x=>top&&x[1]===top).map(x=>x[0]);let pos=0;
  $('quando').innerHTML=[['m',P.nomeMese(k)[0].toUpperCase()+P.nomeMese(k).slice(1)],['s','Sempre']].map(([q,t])=>`<button data-q="${q}" aria-pressed="${periodo===q}">${t}</button>`).join('');
  $('throne').innerHTML=`<svg viewBox="0 0 100 62" aria-hidden="true"><path d="M8 54L2 14l24 16L50 3l24 27 24-16-6 40z" fill="#c5281f" stroke="#2a0c10" stroke-width="3" stroke-linejoin="round"/><path d="M8 48h84v11H8z" fill="#23528f" stroke="#2a0c10" stroke-width="3"/><g fill="#fbf0d6" stroke="#2a0c10" stroke-width="2"><circle cx="50" cy="35" r="6"/><circle cx="27" cy="39" r="4"/><circle cx="73" cy="39" r="4"/></g></svg>`
@@ -1092,7 +1092,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2026-12-30-3';let newest='';
+const VERSION='2027-01-01-1';let newest='';
 const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);

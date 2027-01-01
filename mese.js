@@ -86,4 +86,16 @@ function vola(t,da,nome,faccina){const calmo=matchMedia('(prefers-reduced-motion
    put(e,[k(0,0,.2,0,0),{...k(dx*.35,dy*.3,1.15,1,g*.5),offset:.2},{...k(dx*.8,dy*.75,1,1,-g*.5),offset:.7},k(dx,dy,.9,0,g)],{duration:r(1500,2300),delay:j*70,easing:'ease-out'})}return}
  const e=document.createElement('div');e.className='vfr';e.innerHTML='<b></b><small></small>';e.firstChild.textContent=t;e.lastChild.textContent=nome;e.style.setProperty('--l',Math.max(9,t.length));const g=r(4,9)*(Math.random()<.5?-1:1),mx=W/2,my=H*r(.3,.42),k=(a,b,s,o,q)=>({transform:`translate(${a}px,${b}px) translate(-50%,-50%) scale(${s}) rotate(${q}deg)`,opacity:o});
  put(e,[k(x,y,.1,0,-g*3),{...k(mx,my,1.18,1,g),offset:.2,easing:'ease-in-out'},{...k(mx,my,1,1,g*.6),offset:.28},{...k(mx,my-6,1.03,1,g*.8),offset:.76,easing:'ease-in'},k(mx+W*.75*Math.sign(g),my-H*.25,.8,0,g*4)],{duration:2300,easing:'cubic-bezier(.2,.8,.3,1)'})}
-return{di,dopo,conti,calcola,del,tag,elenco,cambi,apri,bottone,pronto,vola,T}})();
+// ---- Capodanno: dal primo al 6 gennaio, fuochi alla prima apertura di ogni giorno e quando qualcuno manda «Buon anno!»
+const capodanno=()=>{const d=new Date();return d.getMonth()===0&&d.getDate()<7};
+let FU=null;
+function fuochi(ms,testo){const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;FU?.();if(calmo&&!testo)return;
+ const E=document.createElement('div');E.id='fuochi';E.className=testo?'sera':'';E.innerHTML='<canvas aria-hidden="true"></canvas>'+(testo?`<div role="status"><b>${testo}</b><span>dalla Godhouse</span></div>`:'');document.body.append(E);
+ const C=E.firstChild,g=C.getContext('2d'),q=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight,COL=['#f7c53f','#ff5a4d','#5fd0ff','#7dea8b','#ff8ad8','#fff6e2'],r=(a,b)=>a+Math.random()*(b-a);let P=[],Z=[],t0=performance.now(),last=t0,pross=0,id=0,fine=false;C.width=W*q;C.height=H*q;g.scale(q,q);
+ const via=()=>{if(fine)return;fine=true;FU=null;cancelAnimationFrame(id);E.classList.add('via');setTimeout(()=>E.remove(),500)};FU=via;setTimeout(via,ms+1200);if(calmo)return;
+ const scoppia=z=>{const n=W<600?46:70,v=Math.min(W,H)*r(.35,.6),c2=COL[Math.random()*COL.length|0],anello=Math.random()<.3;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+r(0,.1),k=v*(anello?r(.9,1):Math.sqrt(Math.random()));P.push({x:z.x,y:z.y,vx:Math.cos(a)*k,vy:Math.sin(a)*k,l:0,d:r(.9,1.6),c:i%3?z.c:c2})}};
+ const giro=t=>{if(fine)return;const dt=Math.min(.04,(t-last)/1000);last=t;if(t-t0<ms&&t>pross){pross=t+r(220,520);Z.push({x:r(W*.12,W*.88),y:H,a:r(H*.12,H*.45),c:COL[Math.random()*COL.length|0]})}
+  g.clearRect(0,0,W,H);g.lineCap='round';for(const z of Z){const y=z.y;z.y-=Math.max(H*.35,(z.y-z.a)*3.2)*dt;g.strokeStyle=z.c;g.lineWidth=3;g.beginPath();g.moveTo(z.x,y+14);g.lineTo(z.x,z.y);g.stroke();if(z.y<=z.a){z.k=1;scoppia(z)}}Z=Z.filter(z=>!z.k);
+  for(const p of P){p.l+=dt;const f=Math.exp(-1.9*dt);p.vx*=f;p.vy=p.vy*f+H*.16*dt;const x=p.x,y=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;g.globalAlpha=Math.max(0,1-p.l/p.d);g.strokeStyle=p.c;g.lineWidth=2.6;g.beginPath();g.moveTo(x-p.vx*.035,y-p.vy*.035);g.lineTo(p.x,p.y);g.stroke()}g.globalAlpha=1;P=P.filter(p=>p.l<p.d);id=requestAnimationFrame(giro)};id=requestAnimationFrame(giro)}
+function auguri(){if(!capodanno())return;const d=new Date(),k='auguri-'+GH.myId,v=d.getFullYear()+'-'+d.getDate();if(GH.store.get(k)===v)return;GH.store.set(k,v);fuochi(5000,'Buon '+d.getFullYear()+'!')}
+return{capodanno,fuochi,auguri,di,dopo,conti,calcola,del,tag,elenco,cambi,apri,bottone,pronto,vola,T}})();
