@@ -164,7 +164,7 @@ function mano5(cs){const v=cs.map(c=>fv(c)===1?14:fv(c)),n={};v.forEach(x=>n[x]=
  if(g[0][0]===3)return[3,g[0][1],...alte([g[0][1]],2)];if(g[0][0]===2&&g[1]?.[0]===2)return[2,g[0][1],g[1][1],...alte([g[0][1],g[1][1]],1)];if(g[0][0]===2)return[1,g[0][1],...alte([g[0][1]],3)];return[0,...alte([],5)]}
 const meglio=(a,b)=>{for(let i=0;i<6;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
 const fiches=k=>k.toLocaleString('it-IT');
-GAMES.poker=board({name:'Poker',cat:'scala',np:[2,3,4,5,6,7,8],to:()=>[1000,500,2000],toTitle:'Quante fiches a testa?',toLabel:k=>k+' fiches a testa',won:(s,p)=>!!s.win?.[p],info:'Texas Hold\'em con fiches finte: due carte in mano, cinque in tavola. Vince chi resta con tutte le fiches.',
+GAMES.poker=board({name:'Poker',cat:'scala',mostra:['scala','casino'],np:[2,3,4,5,6,7,8],to:()=>[1000,500,2000],toTitle:'Quante fiches a testa?',toLabel:k=>k+' fiches a testa',won:(s,p)=>!!s.win?.[p],info:'Texas Hold\'em con fiches finte: due carte in mano, cinque in tavola. Vince chi resta con tutte le fiches.',
  who:s=>s.phase==='play'&&s.passo!=='scoperte'?[s.turn]:[],
  start(o){const{z,...s}=base('poker',o);Object.assign(s,{pts:fill(s.np,()=>s.to),giro:0,win:null,maz:(s.first+s.np-1)%s.np});this.dai(s);return s},
  segue:(s,p,f)=>{for(let i=1;i<=s.np;i++){const q=(p+i)%s.np;if(f(q))return q}return-1},
@@ -201,7 +201,7 @@ GAMES.poker=board({name:'Poker',cat:'scala',np:[2,3,4,5,6,7,8],to:()=>[1000,500,
 
 // ---- Blackjack: tutti contro il banco, con fiches finte
 const val21=h=>{let t=sum(h.map(c=>Math.min(10,fv(c)))),as=h.some(c=>fv(c)===1);const m=as&&t<12;return{t:m?t+10:t,m}},bj=h=>h.length===2&&val21(h).t===21;
-GAMES.blackjack=board({name:'Blackjack',cat:'scala',np:[2,3,4,5,6],open:true,to:()=>[10,5,20],toTitle:'Quante mani?',toLabel:k=>k+' mani',won:(s,p)=>!!s.win?.[p],info:'Tutti contro il banco: arriva più vicino possibile a 21 senza sballare. Dopo l\'ultima mano vince chi ha più fiches.',
+GAMES.blackjack=board({name:'Blackjack',cat:'scala',mostra:['scala','casino'],np:[2,3,4,5,6],open:true,to:()=>[10,5,20],toTitle:'Quante mani?',toLabel:k=>k+' mani',won:(s,p)=>!!s.win?.[p],info:'Tutti contro il banco: arriva più vicino possibile a 21 senza sballare. Dopo l\'ultima mano vince chi ha più fiches.',
  who:s=>s.phase!=='play'?[]:s.passo==='punta'?s.pts.map((x,i)=>x>0&&!s.punt[i]?i:-1).filter(i=>i>=0):s.passo==='gioca'?[s.turn]:[],
  start(o){const{z,...s}=base('blackjack',o);Object.assign(s,{pts:fill(s.np,()=>1000),giro:0,win:null});this.nuova(s);return s},
  nuova(s){s.giro++;s.passo='punta';s.punt=s.pts.map(()=>0);s.carte=s.pts.map(()=>[]);s.banco=[];s.res=null;s.sta=s.pts.map(()=>false);s.turn=s.pts.findIndex(x=>x>0);s.ev=null},
