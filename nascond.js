@@ -1,9 +1,9 @@
 // ---- Nascond House: guardie del NAS e ladri in una casa al buio. Ogni turno i ladri si nascondono, poi le guardie puntano le torce. I disegni stanno in nascond-viste.js
 {
-// colpi: caselle che ogni guardia controlla in un turno. zo: lato del riquadro segnalato. sp: caselle «?» presenti
+// colpi: caselle che ogni guardia controlla in un turno. zo: lato del riquadro segnalato. sp: sorprese nascoste, che nessuno vede finche' non ci capita
 const MIS={5:{colpi:1,zo:3,sp:4},6:{colpi:1,zo:3,sp:5},7:{colpi:2,zo:4,sp:7},8:{colpi:2,zo:5,sp:9},10:{colpi:3,zo:5,sp:12}},LATI=[5,6,7,8,10],AUTO=n=>n<3?5:n<5?6:n<7?7:8,
  // Turni a disposizione delle guardie, tarati con migliaia di partite simulate perche' si vinca circa meta' e meta'; con una casa piu' grande di quella automatica e' piu' dura per le guardie
- TURNI={5:{2:10,3:11,4:11,5:10,6:9,7:6,8:6},6:{2:13,3:17,4:16,5:15,6:14,7:9,8:9},7:{2:9,3:10,4:10,5:10,6:10,7:6,8:6},8:{2:13,3:14,4:13,5:12,6:11,7:9,8:8},10:{2:14,3:14,4:14,5:13,6:12,7:8,8:8}};
+ TURNI={5:{2:11,3:11,4:11,5:11,6:10,7:6,8:6},6:{2:13,3:17,4:16,5:15,6:14,7:9,8:9},7:{2:9,3:11,4:11,5:13,6:13,7:8,8:7},8:{2:12,3:14,4:15,5:14,6:14,7:10,8:10},10:{2:14,3:18,4:17,5:17,6:17,7:10,8:10}};
 const guardie=n=>n>6?2:1,cas=(N,i)=>[i%N,i/N|0],vicine=(N,i,r=1)=>{const[x,y]=cas(N,i),o=[];for(let b=Math.max(0,y-r);b<=Math.min(N-1,y+r);b++)for(let a=Math.max(0,x-r);a<=Math.min(N-1,x+r);a++)o.push(b*N+a);return o},
  nelRiq=(N,z,i)=>{const[x,y]=cas(N,i);return x>=z.x&&x<z.x+z.l&&y>=z.y&&y<z.y+z.l},verso=(N,a,b)=>{const[x,y]=cas(N,a),[u,v]=cas(N,b);return[Math.sign(u-x),Math.sign(v-y)]};
 GAMES.nascond=board({name:'Nascond House',cat:'gruppo',np:[8],min:2,online:true,cpuNp:5,attesa:()=>45000,MIS,AUTO,TURNI,guardie,cas,nelRiq,verso,
@@ -16,7 +16,8 @@ GAMES.nascond=board({name:'Nascond House',cat:'gruppo',np:[8],min:2,online:true,
  // Inizio turno: caselle «?» di nuovo al completo, i ladri intrappolati restano dove sono
  nuovo(s){s.turno++;s.passo='nascondi';s.neb=0;s.ind=[];s.mira=s.names.map(()=>null);s.prima=[...s.pos];const l=this.libere(s),q=l.filter(i=>!s.sp.includes(i));while(s.sp.length<MIS[s.N].sp&&q.length>s.N)s.sp.push(q.splice(rnd(q.length),1)[0]);
   s.ok=s.names.map((_,p)=>!!s.nas[p]);s.nota=s.names.map(()=>null);s.names.forEach((_,p)=>{if(!s.nas[p]&&s.bloc[p]&&s.pos[p]!==null){s.ok[p]=true;s.nota[p]='fermo';s.ind.push({t:'riga',y:s.pos[p]/s.N|0})}});return s.ok.every(Boolean)?this.nascosti(s):s},
- colpi:(s,p)=>s.fermo[p]?0:MIS[s.N].colpi+(s.bin[p]?1:0),
+ // Chi e' passato con le guardie punta una casella sola, se no andando avanti diventa troppo facile
+ colpi:(s,p)=>s.fermo[p]?0:(s.ini[p]?MIS[s.N].colpi:1)+(s.bin[p]?1:0),
  // Tutti nascosti: le caselle «?» fanno effetto, poi tocca alle guardie
  nascosti(s){const N=s.N,L=s.names.map((_,p)=>p).filter(p=>!s.nas[p]),lib=this.libere(s);
   for(const p of L){if(s.bloc[p]){s.bloc[p]=0;continue}if(s.orma[p]!==null){const da=s.orma[p];s.orma[p]=null;s.ind.push({t:'orma',c:da,d:verso(N,da,s.pos[p])})}}
@@ -38,9 +39,9 @@ GAMES.nascond=board({name:'Nascond House',cat:'gruppo',np:[8],min:2,online:true,
  play(s0,p,a){if(s0.phase!=='play'||!a||!this.who(s0).includes(p)||a.t!==s0.turno)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;s.ev=null;const L=this.libere(s);
   if(s.passo==='nascondi'){if(!L.includes(a.c))return null;s.pos[p]=a.c;s.ok[p]=true;return s.ok.every(Boolean)?this.nascosti(s):s}
   const k=Math.min(this.colpi(s,p),L.length);if(!Array.isArray(a.m)||new Set(a.m).size!==a.m.length||a.m.length!==k||a.m.some(c=>!L.includes(c)))return null;s.mira[p]=[...a.m];return this.who(s).length?s:this.luce(s)},
- cpu(s,p){const L=this.libere(s),N=s.N;if(s.passo==='nascondi'){const q=L.filter(i=>s.sp.includes(i)),l=L.filter(i=>!s.sp.includes(i));return{t:s.turno,c:q.length&&rnd(100)<22||!l.length?pickOne(q):pickOne(l)}}
+ cpu(s,p){const L=this.libere(s),N=s.N;if(s.passo==='nascondi')return{t:s.turno,c:pickOne(L)}
   // Ogni indizio pesa: un riquadro puo' essere falso, riga e orma no. Le caselle gia' puntate dai colleghi si lasciano stare
-  const pre=new Set(s.mira.flatMap(m=>m||[])),sa=DIFF>1?1:DIFF?.85:.35,w=L.map(i=>{if(pre.has(i))return.01;let v=1+(s.sp.includes(i)?.5:0);for(const d of s.ind){if(Math.random()>sa)continue;if(d.t==='riq')v*=nelRiq(N,d,i)?4:1;else if(d.t==='riga')v*=(i/N|0)===d.y?6:1;else if(d.t==='orma'){const e=verso(N,d.c,i);v*=e[0]===d.d[0]&&e[1]===d.d[1]?4:1}}return v*(.8+Math.random()*.4)}),m=[];
+  const pre=new Set(s.mira.flatMap(m=>m||[])),sa=DIFF>1?1:DIFF?.85:.35,w=L.map(i=>{if(pre.has(i))return.01;let v=1;for(const d of s.ind){if(Math.random()>sa)continue;if(d.t==='riq')v*=nelRiq(N,d,i)?4:1;else if(d.t==='riga')v*=(i/N|0)===d.y?6:1;else if(d.t==='orma'){const e=verso(N,d.c,i);v*=e[0]===d.d[0]&&e[1]===d.d[1]?4:1}}return v*(.8+Math.random()*.4)}),m=[];
   for(let k=Math.min(this.colpi(s,p),L.length);k--;){let t=w.reduce((a,b)=>a+b,0)*Math.random(),j=0;while(j<w.length-1&&(t-=w[j])>0)j++;while(m.includes(L[j]))j=(j+1)%L.length;m.push(L[j]);w[j]=0}return{t:s.turno,m}},
  durata:s=>s.ev?1500+Math.min(8,s.ev.col.length)*260+(s.ev.zona.length?500:0):0,ritardo(s){return this.durata(s)},pausa(s){return s.ev?this.durata(s)+(s.fs?2600:900)+rnd(500):500+rnd(700)},
  won:(s,p)=>!!s.win?.[p],foe:(s,p,q)=>s.win[p]!==s.win[q]});
