@@ -56,7 +56,7 @@ function lista(){const v=L.filter(x=>!x.del),a=v.filter(x=>!conto(x).fine),f=v.f
  return testa('Schede punteggi')+`<div class="sxc"><button class="sxn" data-z="nuova">${ICA}<span>Nuova scheda<small>Giocate dal vivo? I punti si segnano qui</small></span></button>${sez('In corso',a)}${sez('Finite',f)}${sez('Segnate dagli amici',o)}${v.length||o.length?'':'<p class="sxz">Carte e dadi sul tavolo, punti sul telefono. Scegli il gioco e chi gioca: i totali li fa il sito.</p>'}</div>`}
 function nuova(){const N=V.n,G=Object.keys(MOD).sort((a,b)=>(a==='altro')-(b==='altro')),m=MOD[N.g];
  if(!N.g)return testa('Che gioco è?')+`<div class="sxc"><div class="sxg">${G.map(g=>`<button data-z="g:${g}"><span class="sxi">${ico(g)}</span>${nomeG(g)}</button>`).join('')}</div></div>`;
- const am=(GH.ranked||[]).map(u=>u.name).filter(n=>!N.p.includes(n)),cop=N.p.length>=4&&N.p.length%2===0&&!['yatzee','bowling'].includes(m.tp),T=m.to.filter(x=>x||m.tp!=='yatzee'),to=N.to;
+ const am=(GH.ranked||[]).map(u=>u.name).filter(n=>!N.p.includes(n)),cop=N.p.length>=4&&N.p.length%2===0&&m.tp!=='yatzee',T=m.to.filter(x=>x||m.tp!=='yatzee'),to=N.to;
  const lab=x=>m.tp==='bowling'?x+' turni':m.tp==='vinte'?x?x+(x===1?' vittoria':' vittorie'):'Senza limite':x?mila(x)+' punti':'Senza limite',
   chi=N.p.map((n,i)=>`<button data-z="togli:${i}" aria-label="Togli ${esc(n)}">${avn(n)}<b>${esc(n)}</b><i>✕</i></button>`).join('');
  return testa(nomeG(N.g))+`<div class="sxc sxf">${N.g==='altro'?`<h2>Come si chiama?</h2><input id="sxnome" maxlength="24" placeholder="Nome del gioco" aria-label="Nome del gioco" value="${esc(N.n||'')}">`:''}
@@ -71,7 +71,7 @@ const mia=s=>!s.di,cap=(s,c,p)=>`<span class="sxfa">${facce(s.pl[p])}</span><b>$
 function scheda(){const s=cerca(V.id);if(!s){V={v:'lista'};return lista()}const c=conto(s),io=mia(s),f={mani:tMani,zero:tZero,vinte:tVinte,yatzee:tYat,bowling:tBow}[s.tp],
   sot=s.tp==='mani'?s.to?s.el?`Chi arriva a ${mila(s.to)} è fuori`:`Si arriva a ${mila(s.to)}${s.lo?', vince chi ha meno punti':''}`:s.lo?'Vince chi ha meno punti':'Senza limite di punti':s.tp==='vinte'?s.to?`Vince chi arriva a ${s.to}`:'Partite vinte':s.tp==='zero'?`Da ${s.to} a zero`:s.tp==='bowling'?s.to+' turni':'15 caselle',
   ban=c.fine?`<div class="sxwin">${c.pari?'<b>Pareggio!</b>':`${facce(s.pl[c.vince])}<b>${s.pl[c.vince].m.length>1?'Vincono':'Vince'} ${esc(s.pl[c.vince].n)}!</b>`}</div>`:'';
- const pie=!io||V.k?'':`<footer class="sxb">${c.fine?'<button data-z="rivincita">Rivincita</button>':''}${s.tp==='mani'?`<button data-z="mano" class="${c.fine?'alt':''}">Segna una mano</button>`:''}${!c.fine&&['bowling','zero'].includes(s.tp)?`<button data-z="tira">Segna: ${esc(s.pl[c.turno].n)}</button>`:''}</footer>`;
+ const pie=!io||V.k?'':`<footer class="sxb">${c.fine?'<button data-z="rivincita">Rivincita</button>':''}${s.tp==='mani'?`<button data-z="mano" class="${c.fine?'alt':''}">Segna una mano</button>`:''}${!c.fine&&['bowling','zero'].includes(s.tp)?`<button data-z="tira">Segna un tiro</button>`:''}</footer>`;
  return testa(esc(s.n),io?'<button class="alt" data-z="altro" aria-label="Altre scelte">•••</button>':'')+`<div class="sxm"><div class="sxc"><p class="sxo">${sot}. ${giorno(s.d)}${io?'':`. La segna ${esc(s.di)}, tu puoi solo guardarla`}</p>${ban}${f(s,c,io)}</div>${V.k?tastiera(s,c):pie}</div>`}
 const tab=(s,c,righe,cl='')=>`<div class="sxw"><table class="sxta ${cl}" style="--n:${s.pl.length}"><thead><tr><th></th>${s.pl.map((_,p)=>`<th class="${c.testa[p]?'sxpr':''}${c.fuori[p]?' sxfu':''}${c.turno===p?' sxtu':''}">${cap(s,c,p)}</th>`).join('')}</tr></thead><tbody>${righe}</tbody></table></div>`;
 function tMani(s,c,io){const K=V.k,R=s.r.map((r,i)=>K?.r===i?K.b:r),nuo=K&&K.r===s.r.length;if(nuo)R.push(K.b);
@@ -86,7 +86,7 @@ function tBow(s,c,io){const K=V.k;return`<div class="sxbo">${s.pl.map((p,q)=>{co
 // ---- Tastiera dei punti
 function tastiera(s,c){const K=V.k,t=(z,x,cl='',a='')=>`<button data-z="${z}" class="${cl}" ${a}>${x}</button>`;let h='',b='';
  if(s.tp==='bowling'){const u=K.i===s.to-1,a=K.b,ul=a.at(-1),pi=!a.length||u&&(a.length===1&&a[0]===10||a.length===2&&(a[1]===10&&a[0]===10||a[0]+a[1]===10&&a[0]!==10))?10:10-ul;
-  h=`${esc(s.pl[K.p].n)}, turno ${K.i+1}, ${a.length+1}º tiro`;b=`<div class="sxk k6">${Array.from({length:11},(_,i)=>t('bir:'+i,i===pi?pi===10?'X':'/':i,i===pi?'oro':'',i>pi?'disabled':'')).join('')}${t('bcan','⌫','alt')}</div>`}
+  const M=s.pl[K.p].m;h=`${esc(M[(K.i+a.length)%M.length])}, turno ${K.i+1}, ${a.length+1}º tiro`;b=`<div class="sxk k6">${Array.from({length:11},(_,i)=>t('bir:'+i,i===pi?pi===10?'X':'/':i,i===pi?'oro':'',i>pi?'disabled':'')).join('')}${t('bcan','⌫','alt')}</div>`}
  else if(s.tp==='yatzee'){const[n,f,fx]=CAS[K.j];h=`${esc(s.pl[K.p].n)}: ${n}`;
   if(f)b=`<div class="sxk k3">${[0,1,2,3,4,5].map(i=>t('val:'+i*f,`${i*f}<small>${i===1?'un dado':i+' dadi'}</small>`)).join('')}</div>`;else if(fx)b=`<div class="sxk k2">${t('val:'+fx,fx+'<small>Fatta</small>','oro')}${t('val:0','0<small>Non fatta</small>')}</div>`;else b=cifre('Segna');if(s.r[K.p][K.j]!=null)b+=t('val:','Svuota la casella','alt sxla')}
  else{h=s.tp==='zero'?`${esc(s.pl[K.p].n)}: quanto hai fatto in tre frecce?`:`Mano ${K.r+1}: <b>${esc(s.pl[K.c].n)}</b>`;const u=s.tp==='mani'&&ord(s,c,K).at(-1)===K.c;b=cifre(s.tp==='zero'?'Segna':u?'Salva la mano':'Avanti',s.tp==='mani');if(s.tp==='mani'&&K.r<s.r.length)b+=t('canriga','Cancella questa mano','alt sxla');if(s.tp==='zero'&&K.i<s.r[K.p].length&&K.i===s.r[K.p].length-1)b+=t('canlan','Cancella questo turno','alt sxla')}
@@ -111,7 +111,7 @@ function azione(z,a,q){const s=V.v==='scheda'?cerca(V.id):null,K=V.k,N=V.n,pri=s
  if(z==='nuova'){V={v:'nuova',n:{g:null,p:GH.myName?[GH.myName]:[],to:0,man:0,c:false,lo:0,n:''}};return disegna()}
  if(z==='apri'){V={v:'scheda',id:a};disegna();E.querySelector('.sxc').scrollTop=0;return}
  if(N){if(z==='g'){N.g=a;N.to=MOD[a].to[0];V={...V};disegna();E.querySelector('.sxc').scrollTop=0;return}if(z==='metti')metti(a);if(z==='togli')N.p.splice(+a,1);if(z==='coppie')N.c=!N.c;if(z==='to'){N.to=+a;N.man=0}if(z==='lo')N.lo=+a;
-  if(z==='crea'){const m=MOD[N.g];return crea(N.g,N.g==='altro'?N.n.trim()||'Partita':nomeG(N.g),m,N.man||N.to,m.lo||N.lo,['yatzee','bowling'].includes(m.tp)?N.p.map(n=>({n,m:[n]})):squadre(N))}Sound.tic();return disegna()}
+  if(z==='crea'){const m=MOD[N.g];return crea(N.g,N.g==='altro'?N.n.trim()||'Partita':nomeG(N.g),m,N.man||N.to,m.lo||N.lo,m.tp==='yatzee'?N.p.map(n=>({n,m:[n]})):squadre(N))}Sound.tic();return disegna()}
  if(!s||!mia(s))return;
  if(z==='altro'){V.k=null;V.dom={t:esc(s.n),b:[...(conto(s).fine?s.fin?[['riapri','Riapri la partita']]:[]:[['chiudi','Chiudi la partita adesso']]),['rivincita','Nuova scheda, stessi giocatori'],['elimina','Elimina la scheda','rosso']]};return disegna()}
  if(z==='chiudi'){V.dom=null;cambia(s,()=>s.fin=1);festa(s,false);return disegna()}if(z==='riapri'){V.dom=null;cambia(s,()=>s.fin=0);return disegna()}

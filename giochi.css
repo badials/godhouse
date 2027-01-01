@@ -574,3 +574,5 @@ body.gioca[data-tav=tavolo] #felt,body.gioca[data-tav=dadi] #felt,body.gioca[dat
 #schede{--sxr:#5f1018}.sxc{grid-auto-rows:max-content}.av.sxav{background:#23528f;color:#fff6e2}
 .sxc:has(.sxw){display:flex;flex-direction:column;overflow:hidden}.sxw{overflow:auto;min-height:0;flex:0 1 auto;scroll-padding:110px 0 0 50px}.sxta thead th{position:sticky;top:0;z-index:2}.sxta thead th:first-child{z-index:3}.sxc:has(.sxw)>p,.sxwin{flex:none}
 @media(max-height:520px){.sxta thead th{padding:4px 3px}.sxta thead b{margin:2px 0 0}.sxfa{--a:22px}.sxta thead strong{font-size:20px}.sxw{scroll-padding-top:74px}}
+.lobby li.v3{background:#2b7a45!important}.bow .qg.qcp{grid-template-columns:repeat(4,minmax(0,1fr))}.bow .qg.qcp:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:700px){.bow .qg.qcp:has(>:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}}
+@container (min-aspect-ratio:1/1) and (max-height:520px){.bow .qg.qcp,.bow .qg.qcp:has(>:nth-child(5)){grid-template-columns:1fr 1fr!important}}
