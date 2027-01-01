@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=c2820507"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=4fd93bac"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -478,7 +478,7 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 <script src="festa.js?v=7d545f5c"></script>
 <script src="premi.js?v=1ab4e892"></script>
 <script src="mese.js?v=885a94f5"></script>
-<script src="elenco.js?v=c92c6a7c"></script>
+<script src="elenco.js?v=cf3b594a"></script>
 <script src="icone.js?v=41668731"></script>
 <script src="sium.js?v=b61b911c"></script>
 <script>
@@ -544,7 +544,7 @@ function card(c,dis,forza){const s=suit(c),v=val(c);let g;
  else if(v>7){const h=`<g transform="translate(4 6.8) scale(.92)">${half(s,v)}</g>`;g=`${h}<g transform="rotate(180 50 85)">${h}</g><path d="M4 82.500h92v5H4z" fill="${Y}" ${ln}/><path d="M10 85h80" stroke="${R}" stroke-width="2" stroke-dasharray="2 4"/>`}
  else{const z=SIZE[s][v];g=GRID[v].map(p=>pip(s,p[0],p[1],z)).join('')+(v===7?pip(s,50,s>1?85:59,z):'')}
  return`<svg class="c" data-id="${c}" viewBox="0 0 100 170" role="img" aria-label="${label(c)}"><rect width="100" height="170" rx="7" fill="${P}"/>${g}<rect x="3.500" y="3.500" width="93" height="163" rx="4.500" fill="none" stroke="${K}" stroke-width="1.100"/></svg>`}
-VIEWS.disegno=c=>card(c,true);VIEWS.disegnoDorso=()=>back;
+VIEWS.disegno=c=>card(c,true);VIEWS.carta=c=>card(c);VIEWS.disegnoDorso=()=>back;
 const back=`<svg class="c" viewBox="0 0 100 170" aria-hidden="true"><rect width="100" height="170" rx="7" fill="#fbf1d9"/><rect x="6" y="6" width="88" height="158" rx="4" fill="url(#bk)"/></svg>`;
 
 // ---- Avatar: 16 personaggi e simboli delle carte ("a0".."a15"), quelli buffi di VIEWS.avatari (da "a16") oppure una foto ridotta a 160x160
@@ -623,7 +623,7 @@ function stella(k){const l=preferiti(),su=!l.includes(k);store.set('pref-'+myId,
 let cercato='';const liscio=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'');
 function mattonella(k){const G=GAMES[k],A=ARC[k],r=A&&+(ranked.find(x=>x.name===myName)?.ar?.[k])||0,t=A?(r?'record '+String(r).replace(/\B(?=(\d{3})+$)/g,'.'):A.tag):quanti(G);return`<div class="gio${!A&&cat==='cruci'&&VIEWS.solo.fatto(k)?' pz-gf':''}"><button data-g="${k}"><span class="ico">${icona(k)}</span><b>${nomeDi(k)}</b><small>${t}</small></button>${A?`<button class="reg" data-s="${k}" aria-label="${preferiti().includes(k)?'Togli dai':'Aggiungi ai'} preferiti">${preferiti().includes(k)?'★':'☆'}</button>`:`<button class="reg" data-r="${k}" aria-label="Regolamento di ${G.name}" title="Regolamento">?</button>`}</div>`}
 // Sfida del giorno: un arcade o un solitario al giorno, lo stesso per tutti
-const giornoG=()=>{const l=['serpe','duemila','flipper','mine','blocchi','fantasmi','mattoni','solitario','alieni','astero'],d=new Date();return l[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%l.length]},
+const giornoG=()=>{const l=['serpe','duemila','flipper','mine','blocchi','fantasmi','mattoni','solitario','alieni','astero'],d=new Date(),g=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);if(g>20819)l.splice(1,0,'spider','piramide');if(g>20819)l.splice(5,0,'quattrore','cime'),l.push('freecell','dieci');return l[g%l.length]},
  classGiorno=()=>{const o=SALA.oggi();return ranked.filter(u=>u.gi?.d===o).map(u=>[u.name,+u.gi.p||0,u.avatar]).sort((a,b)=>b[1]-a[1])};
 function sfida(){if(typeof SALA==='undefined')return'';const g=giornoG(),l=classGiorno(),i=l.findIndex(x=>x[0]===myName),fatta=i>=0||store.get('giorno-'+myId)===SALA.oggi(),pos=i>=0?1+l.findIndex(x=>x[1]===l[i][1]):0,s=ranked.find(x=>x.name===myName)?.gi;
  return`<div class="sfg"><span class="ico">${icona(g)}</span><div><b>Sfida del giorno: ${nomeDi(g)}</b><small>${i>=0?`<em>${SALA.mille(l[i][1])} punti</em>, sei ${pos}º su ${l.length}${+s?.s>1?`. ${+s.s} giorni di fila`:''}`:fatta?'Già giocata':l.length?`In testa ${nm(l[0][0])} con <em>${SALA.mille(l[0][1])}</em>`:'Un tentativo solo, uguale per tutti'}</small></div><button data-sf="${fatta?'c':'g'}" class="${fatta?'alt':''}">${fatta?'Classifica':'Gioca'}</button></div>`}
@@ -633,7 +633,8 @@ function showCat(){latoPc();const l=Object.entries(GAMES).filter(([k,G])=>catOf(
  $('cats').innerHTML=Object.entries(CATS).map(([k,t])=>`<button data-c="${k}" aria-pressed="${k===cat&&!cercato}">${t}</button>`).join('');
  if(cercato){const q=liscio(cercato),t=[...Object.keys(GAMES).filter(k=>k!=='ritrovo'),...Object.keys(ARC)].filter(k=>liscio(nomeDi(k)).includes(q)||q.length>2&&(ARC[k]?.alias||'').split(' ').some(a=>a.startsWith(q))).sort((a,b)=>liscio(nomeDi(a)).indexOf(q)-liscio(nomeDi(b)).indexOf(q));$('games').innerHTML=t.length?t.map(mattonella).join(''):'<p class="vuoto">Nessun gioco con questo nome.</p>'}
  else if(cat==='pref'){const p=preferiti(),r=recenti().filter(k=>!p.includes(k)).slice(0,9);$('games').innerHTML=sfida()+striscia()+(p.length?p.map(mattonella).join(''):'<p class="vuoto">Apri un gioco e tocca la stella: lo ritrovi qui.</p>')+(r.length?tit('ULTIMI GIOCATI','')+r.map(mattonella).join(''):'')}
- else if(cat==='arcade'||cat==='soli')$('games').innerHTML=sfida()+Object.keys(ARC).filter(k=>ARC[k].cat===cat).map(mattonella).join('');
+ else if(cat==='soli'){const q=t=>Object.keys(ARC).filter(k=>ARC[k].cat==='soli'&&(ARC[k].mz||'')===t).map(mattonella).join('');$('games').innerHTML=sfida()+tit('CON LE CARTE DA SCALA','')+q('fra')+tit('CON LE CARTE DA BRISCOLA','')+sceltaMazzo()+q('ita')+tit('SENZA CARTE','')+q('')}
+ else if(cat==='arcade')$('games').innerHTML=sfida()+Object.keys(ARC).filter(k=>ARC[k].cat===cat).map(mattonella).join('');
  else $('games').innerHTML=(cat==='carte'?sceltaMazzo():'')+(cat==='cruci'?VIEWS.solo.banda(l.filter(([,G])=>!G.da1).map(([k])=>k)):'')+gio(cat==='cruci'?l:l.filter(([,G])=>!G.coop))+(co.length&&cat!=='cruci'?tit('CO-OP','Si vince o si perde insieme')+gio(co):'');
  opzioni()}
 // Le scelte del pannello seguono il gioco aperto
@@ -1119,8 +1120,8 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2027-01-01-3';let newest='';
-const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c'};window.IMPRONTE=IMPRONTE;
+const VERSION='2027-01-01-4';let newest='';
+const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
 // ---- Accesso
@@ -1190,10 +1191,10 @@ async function user(u){current=u;if(working)return;offTables?.();offTables=null;
  myId=u.id;myName=p.name;if(recenti().length||preferiti().length)cat='pref';showCat();myAv=p.avatar||'a0';showMine();amsg('');FB.sync?.(p.name).catch(()=>{});FB.attivaPush?.().catch(()=>{});$('auth').hidden=true;$('hello').innerHTML=nm(myName);showMail();leave();msg('');ascolta();FB.clean().catch(()=>{});chiediAvvisi()}
 $('logout').onclick=()=>{conto();FB.logout()};
 // Quello che serve agli altri file (sala.js e seguenti)
-window.GH={store,avatar,nm,esc,msg,chiudi,showCat,visto,ranking,sheet,rules,$,icona,nomeDi,local,sit,get ranked(){return ranked},get myId(){return myId},get myName(){return myName},get FB(){return FB},get S(){return S},VERSION};
+window.GH={store,avatar,nm,esc,msg,chiudi,showCat,visto,ranking,sheet,rules,$,icona,nomeDi,local,sit,prendiMazzo,get ranked(){return ranked},get myId(){return myId},get myName(){return myName},get FB(){return FB},get S(){return S},VERSION};
 window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
-<script src="sala.js?v=5a69c499"></script>
+<script src="sala.js?v=3d8dcb1a"></script>
 <script type="module" src="online.js?v=0dc13e3b"></script>
 </body></html>
