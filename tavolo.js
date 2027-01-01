@@ -517,7 +517,7 @@ GAMES.chiamata=board({name:'Briscola chiamata',cat:'carte',hand:true,np:[5],to:(
 
 // ---- Corsa dei cavalli. La corsa si decide tutta insieme in s.corsa e poi si guarda: ogni passo e' una carta girata
 const META=7,PASSO=620;
-GAMES.corsa=board({name:'Corsa dei cavalli',cat:'carte',np:[2,3,4,5,6,7,8],META,PASSO,PUNTATE:[50,100,200],to:()=>[5,3,10],toTitle:'Quante corse?',toLabel:k=>k+' corse',info:'Punta sul tuo cavallo e tifa: ogni carta girata fa correre il seme uscito. Occhio alle tappe, che rimandano indietro.',
+GAMES.corsa=board({name:'Corsa dei cavalli',cat:'casino',np:[2,3,4,5,6,7,8],META,PASSO,PUNTATE:[50,100,200],to:()=>[5,3,10],toTitle:'Quante corse?',toLabel:k=>k+' corse',info:'Punta sul tuo cavallo e tifa: ogni carta girata fa correre il seme uscito. Occhio alle tappe, che rimandano indietro.',
  start(o){const{z,...s}=base('corsa',o);return this.nuova(Object.assign(s,{pts:z().map(()=>1000),giro:0,fs:null}))},
  nuova(s){s.giro++;s.passo='punta';s.bet=Array(s.np).fill(null);s.corsa=null;s.tappe=null;s.esito=null;return s},
  who:s=>s.phase==='play'&&s.passo==='punta'?s.names.map((_,i)=>i).filter(i=>!s.bet[i]):[],

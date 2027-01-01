@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=4e9bd9c1"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=660c75fa"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -89,7 +89,7 @@ h2.sub{font-size:20px;margin-top:18px}#nums button,#tos button{min-width:56px}
  <div id="news" role="status" hidden><b>Nuova versione disponibile</b><button id="reload">Aggiorna</button></div>
  <div><div class="copert"><div class="fan" id="fan"></div><h1><span>Godhouse</span> <small>Games Arena</small></h1></div>
  <div class="scelta"><div id="subito"><button id="chice"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><g stroke="#26130c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 26h12l24-14v38L20 38H8z" fill="#c5281f"/><path d="M14 38l4 15h9l-4-14" fill="#fff6e2"/><path d="M51 22l7-5M53 32h8M51 42l7 5" fill="none"/></g></svg><span>Chi c'è per giocare?<small>Chiedi a tutti gli amici in un colpo solo</small></span></button><button id="segnap" class="alt"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><g stroke="#26130c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6h34v52H12z" fill="#fff6e2"/><path d="M20 20h18M20 31h18M20 42h10" fill="none"/><path d="M34 46 54 22l7 6-20 24-9 3z" fill="#f7c53f"/></g></svg><span>Schede punteggi<small>Giocate dal vivo? I punti si segnano qui</small></span></button><button id="resume" hidden>Riprendi la partita</button><h2 id="th" hidden>Tavoli aperti</h2><div id="tables"></div></div>
- <div class="cosa"><h2>A cosa giochiamo?</h2><button class="alt ic" id="cercb" aria-label="Cerca un gioco"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21"/></svg></button></div><input id="cerca" type="search" autocomplete="off" placeholder="Cerca tra tutti i giochi" aria-label="Cerca un gioco" hidden><div id="cats" role="group" aria-label="Categoria"></div><div id="games"></div></div></div>
+ <div class="cosa"><h2>A cosa giochiamo?</h2><button class="alt ic" id="prefb" aria-label="I tuoi preferiti" title="Preferiti"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round" d="M12 3l2.700 5.900 6.300.700-4.700 4.300 1.300 6.300L12 17l-5.600 3.200 1.300-6.300L3 9.600l6.300-.700z"/></svg></button><button class="alt ic" id="cercb" aria-label="Cerca un gioco"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21"/></svg></button></div><input id="cerca" type="search" autocomplete="off" placeholder="Cerca tra tutti i giochi" aria-label="Cerca un gioco" hidden><div id="cats" role="group" aria-label="Categoria"></div><div id="games"></div></div></div>
  <div class="panel">
   
   <h2>Ti hanno dato un codice?</h2>
@@ -466,7 +466,7 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 };
 </script>
 <script src="giochi.js?v=517c3b1d"></script>
-<script src="viste.js?v=6fb3d381"></script><script src="scala.js?v=74006149"></script><script src="scala-viste.js?v=2479c1f7"></script><script src="tavolo.js?v=1482843f"></script><script src="parole.js?v=aeaafaa0"></script><script src="tavolo-viste.js?v=d6bcccec"></script><script src="amici.js?v=4bcb4b1f"></script><script src="azione.js?v=fd3dd204"></script><script src="amici-viste.js?v=d39e501c"></script><script src="jungo.js?v=23a512f7"></script><script src="jungo-viste.js?v=37b1bc26"></script><script src="hockey.js?v=113590a1"></script><script src="hockey-viste.js?v=e89a726a"></script><script src="serata.js?v=5a3cbd6e"></script><script src="serata-viste.js?v=749f6ecf"></script><script src="coop.js?v=3056bdac"></script><script src="coop-viste.js?v=d09d6133"></script><script src="avventura.js?v=910ee471"></script><script src="avventura-viste.js?v=bbeace49"></script><script src="difesa.js?v=ec2ed2f6"></script><script src="difesa-viste.js?v=f0f026d8"></script><script src="mente.js?v=3f7f45ae"></script><script src="mente-viste.js?v=589d5423"></script><script src="sfide.js?v=cb396d53"></script>
+<script src="viste.js?v=6fb3d381"></script><script src="scala.js?v=74006149"></script><script src="scala-viste.js?v=2479c1f7"></script><script src="tavolo.js?v=83dc357a"></script><script src="parole.js?v=aeaafaa0"></script><script src="tavolo-viste.js?v=d6bcccec"></script><script src="amici.js?v=4bcb4b1f"></script><script src="azione.js?v=fd3dd204"></script><script src="amici-viste.js?v=d39e501c"></script><script src="jungo.js?v=23a512f7"></script><script src="jungo-viste.js?v=37b1bc26"></script><script src="hockey.js?v=113590a1"></script><script src="hockey-viste.js?v=e89a726a"></script><script src="serata.js?v=5a3cbd6e"></script><script src="serata-viste.js?v=749f6ecf"></script><script src="coop.js?v=3056bdac"></script><script src="coop-viste.js?v=d09d6133"></script><script src="avventura.js?v=910ee471"></script><script src="avventura-viste.js?v=bbeace49"></script><script src="difesa.js?v=ec2ed2f6"></script><script src="difesa-viste.js?v=f0f026d8"></script><script src="mente.js?v=3f7f45ae"></script><script src="mente-viste.js?v=589d5423"></script><script src="sfide.js?v=cb396d53"></script>
 <script src="sfide-viste.js?v=68dfe934"></script>
 <script src="colpi.js?v=f0081122"></script>
 <script src="colpi-viste.js?v=3e0bde0e"></script>
@@ -483,8 +483,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 <script src="novita-viste.js?v=5caa7249"></script>
 <script src="birra.js?v=b2fe7aa2"></script>
 <script src="birra-viste.js?v=326b2a07"></script>
-<script src="casino.js?v=beb8e024"></script>
-<script src="casino-viste.js?v=cffbff3f"></script>
+<script src="casino.js?v=38966dec"></script>
+<script src="casino-viste.js?v=4dd4ee33"></script>
 <script src="festa.js?v=7d545f5c"></script>
 <script src="premi.js?v=1ab4e892"></script>
 <script src="mese.js?v=885a94f5"></script>
@@ -642,7 +642,7 @@ function sfida(){if(typeof SALA==='undefined')return'';const g=giornoG(),l=class
 const striscia=()=>`<div class="sfg sfse"><span class="ico">${icona('serata')}</span><div><b>Serata Godhouse</b><small>Giochi a sorpresa di fila, da 2 a 8 amici, un solo campione</small></div><button data-g="serata">Apri</button></div>`;
 function latoPc(){$('lato').innerHTML=sfida()+striscia()}
 function showCat(){latoPc();const l=Object.entries(GAMES).filter(([k,G])=>inSez(k).includes(cat)||cat==='cruci'&&G.da1),gio=l=>l.map(([k])=>mattonella(k)).join(''),co=l.filter(([,G])=>G.coop),tit=(a,b)=>`<h3 class="coh"><b>${a}</b><span>${b}</span></h3>`;
- $('cats').innerHTML=Object.entries(CATS).map(([k,t])=>`<button data-c="${k}" aria-pressed="${k===cat&&!cercato}">${t}</button>`).join('');
+ $('prefb').setAttribute('aria-pressed',cat==='pref'&&!cercato);$('cats').innerHTML=Object.entries(CATS).filter(([k])=>k!=='pref').map(([k,t])=>`<button data-c="${k}" aria-pressed="${k===cat&&!cercato}">${t}</button>`).join('');
  if(cercato){const q=liscio(cercato),t=[...Object.keys(GAMES).filter(k=>k!=='ritrovo'),...Object.keys(ARC)].filter(k=>liscio(nomeDi(k)).includes(q)||q.length>2&&(ARC[k]?.alias||'').split(' ').some(a=>a.startsWith(q))).sort((a,b)=>liscio(nomeDi(a)).indexOf(q)-liscio(nomeDi(b)).indexOf(q));$('games').innerHTML=t.length?t.map(mattonella).join(''):'<p class="vuoto">Nessun gioco con questo nome.</p>'}
  else if(cat==='pref'){const p=preferiti(),r=recenti().filter(k=>!p.includes(k)).slice(0,9);$('games').innerHTML=sfida()+striscia()+(p.length?p.map(mattonella).join(''):'<p class="vuoto">Apri un gioco e tocca la stella: lo ritrovi qui.</p>')+(r.length?tit('ULTIMI GIOCATI','')+r.map(mattonella).join(''):'')}
  else if(cat==='soli'){const q=t=>Object.keys(ARC).filter(k=>ARC[k].cat==='soli'&&(ARC[k].mz||'')===t).map(mattonella).join('');$('games').innerHTML=sfida()+tit('CON LE CARTE DA SCALA','')+q('fra')+tit('CON LE CARTE DA BRISCOLA','')+sceltaMazzo()+q('ita')+tit('SENZA CARTE','')+q('')}
@@ -654,6 +654,7 @@ function opzioni(){const fz=FORZE?.has(game),dv=store.get('dif-'+game)??1;$('for
 $('lato').onclick=e=>$('games').onclick(e);
 $('cercb').onclick=()=>{const c=$('cerca');c.hidden=!c.hidden;if(c.hidden){cercato=c.value='';showCat()}else c.focus()};
 $('cerca').oninput=()=>{cercato=$('cerca').value.trim();showCat()};
+$('prefb').onclick=()=>{cat='pref';cercato=$('cerca').value='';$('cerca').hidden=true;showCat()};
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;cercato=$('cerca').value='';$('cerca').hidden=true;showCat()};
 function pickTo(k){const l=goals(game,np);to=l.includes(k)?k:l[0];$('toh').hidden=$('tos').hidden=l.length<2;$('toh').textContent=GAMES[game].toTitle||(GAMES[game].games?'Quante partite?':'A quanti punti si vince?');$('tos').innerHTML=[...l].sort((a,b)=>a-b).map(k=>`<button data-k="${k}" aria-pressed="${k===to}">${GAMES[game].toLabel?.(k)||(GAMES[game].games?k===1?'Partita secca':'A '+k+' vittorie':k+' punti')}</button>`).join('')}
 $('tos').onclick=e=>{const b=e.target.closest('button');if(b){store.set('to-'+game+np,b.dataset.k);pickTo(+b.dataset.k)}};
@@ -1143,7 +1144,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2027-01-01-20';let newest='';
+const VERSION='2027-01-01-21';let newest='';
 const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c','schede':'ee442dbe'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('segnap').onclick=()=>carica('schede').then(()=>SCHEDE.apri()).catch(()=>msg('Non riesco ad aprire le schede: controlla la connessione'));$('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);

@@ -1,4 +1,4 @@
-// ---- Casino': Roulette, Slot Godhouse, Sette e mezzo. Crediti finti, niente soldi. I disegni stanno in casino-viste.js
+// ---- Casino': Roulette, Slot Godhouse, Sette e mezzo, Bingo. Crediti finti, niente soldi. I disegni stanno in casino-viste.js
 {
 const INI=1000,tutti=s=>s.names.map((_,i)=>i),somma=l=>l.reduce((a,b)=>a+b,0),
  // Alla fine vince chi ha piu' crediti
@@ -38,7 +38,7 @@ GAMES.slot=board({...TAV,name:'Slot Godhouse',np:[8],min:2,online:true,cpuNp:4,t
 // ================= Sette e mezzo contro il banco, con le piacentine. Matta: il re di denari
 const MATTA=9,vc=c=>c%10>6?.5:c%10+1,
  conto=h=>{let t=0,m=false;for(const c of h)if(c===MATTA)m=true;else t+=vc(c);if(m){let b=.5;for(const v of[.5,1,2,3,4,5,6,7])if(t+v<=7.500)b=Math.max(b,v);t+=b}return t},reale=h=>conto(h)===7.500;
-GAMES.mezzo=board({...TAV,name:'Sette e mezzo',mostra:['casino','carte'],np:[2,3,4,5,6],open:true,conto,reale,MATTA,to:()=>[10,5,20],toTitle:'Quante mani?',toLabel:k=>k+' mani',info:'Il classico delle feste, con le piacentine: avvicinati a sette e mezzo senza sballare e batti il banco. Crediti finti.',
+GAMES.mezzo=board({...TAV,name:'Sette e mezzo',np:[2,3,4,5,6],open:true,conto,reale,MATTA,to:()=>[10,5,20],toTitle:'Quante mani?',toLabel:k=>k+' mani',info:'Il classico delle feste, con le piacentine: avvicinati a sette e mezzo senza sballare e batti il banco. Crediti finti.',
  who:s=>s.phase!=='play'?[]:s.passo==='punta'?s.pts.map((x,i)=>x>0&&!s.punt[i]?i:-1).filter(i=>i>=0):s.passo==='gioca'?[s.turn]:[],
  start(o){const{z,...s}=base('mezzo',o);Object.assign(s,{pts:s.names.map(()=>INI),giro:0,win:null,fs:null});return this.nuova(s)},
  nuova(s){s.giro++;s.passo='punta';s.punt=s.pts.map(()=>0);s.carte=s.pts.map(()=>[]);s.banco=[];s.res=null;s.sta=s.pts.map(()=>false);s.turn=s.pts.findIndex(x=>x>0);s.ev=null;return s},
@@ -55,4 +55,29 @@ GAMES.mezzo=board({...TAV,name:'Sette e mezzo',mostra:['casino','carte'],np:[2,3
   const h=s.carte[p];if(a.sto){s.sta[p]=true;s.ev={t:'sta',p}}else if(a.carta){h.push(s.deck.pop());const t=conto(h);if(t>7.500)s.sta[p]=true;s.ev={t:t>7.500?'sballa':'carta',p,k:t};if(t===7.500)s.fs={n:s.n,k:'mezzofatto',p}}else return null;return this.gira(s)},
  attesa:()=>60000,
  cpu(s,p){if(s.passo==='punta')return{punta:Math.min(s.pts[p],[50,50,100,100,150][rnd(5)])};const t=conto(s.carte[p]),m=s.carte[p].includes(MATTA);return t<(m?6:5)||t===5&&!rnd(3)?{carta:1}:{sto:1}}});
+
+// ================= Bingo: 75 palline, cartelle 5x5 col centro libero, comprate coi crediti. Il montepremi si divide in tre premi
+const COSTO=50,BANCO=100,PRE=[['Linea',1,.25],['Due linee',2,.25],['Bingo',0,.5]],
+ cart5=()=>{const g=Array(25).fill(0);for(let c=0;c<5;c++)mix(Array.from({length:15},(_,i)=>c*15+i+1)).slice(0,5).forEach((n,r)=>{g[r*5+c]=n});g[12]=0;return g},
+ VIE=[...[0,1,2,3,4].map(r=>[0,1,2,3,4].map(c=>r*5+c)),...[0,1,2,3,4].map(c=>[0,1,2,3,4].map(r=>r*5+c)),[0,6,12,18,24],[4,8,12,16,20]];
+GAMES.bingo=board({...TAV,name:'Bingo',np:[15],min:2,online:true,cpuNp:6,talk:true,COSTO,BANCO,PRE,VIE,to:()=>[3,1,5],toTitle:'Quante partite?',toLabel:k=>k===1?'1 partita':k+' partite',casaN:'Segna da solo',casa:'I numeri si coprono da soli e i premi si assegnano in automatico, senza doverli chiamare.',info:'Compri le cartelle con crediti finti, escono le palline e chi chiama per primo linea, due linee e bingo si prende il montepremi.',
+ start(o){const{z,...s}=base('bingo',o);return this.nuova(Object.assign(s,{nostre:!!o.nostre,pts:s.names.map(()=>INI),giro:0,win:null,turn:-1,ev:null,fs:null}))},
+ nuova(s){s.giro++;s.passo='compra';s.qt=s.pts.map(x=>x<COSTO?0:null);s.cart=s.names.map(()=>[]);s.ord=[];s.k=0;s.premi=PRE.map(()=>null);s.blo=s.names.map(()=>0);s.monte=0;s.ev=null;return s},
+ usciti:s=>new Set([0,...s.ord.slice(0,s.k)]),prossimo:s=>s.premi.findIndex(x=>!x),
+ vale:(s,i)=>i===2?s.monte-2*Math.floor(s.monte*.25):Math.floor(s.monte*PRE[i][2]),
+ linee:(g,u)=>VIE.filter(v=>v.every(q=>u.has(g[q]))),
+ // [cartella, caselle che fanno il premio] o null
+ ha(s,p,i){if(i<0||i>2)return null;const u=this.usciti(s);for(let c=0;c<s.cart[p].length;c++){const g=s.cart[p][c];if(i===2){if(g.every(x=>u.has(x)))return[c,g.map((_,q)=>q)]}else{const l=this.linee(g,u);if(l.length>=PRE[i][1])return[c,[...new Set(l.flat())]]}}return null},
+ dai(s,i,l){const v=this.vale(s,i),q=Math.floor(v/l.length);s.premi[i]=l;l.forEach((p,j)=>{s.pts[p]+=q+(j?0:v-q*l.length)});s.ev={t:'premio',p:l[0],i,l,q:this.ha(s,l[0],i)};s.fs={n:s.n,k:'bingopremio',p:l[0],i,v:q,c:l.length};if(i===2)s.passo='fine'},
+ auto(s){const i=this.prossimo(s),l=i<0?[]:tutti(s).filter(p=>this.ha(s,p,i));if(l.length)this.dai(s,i,l)},
+ who(s){if(s.phase!=='play')return[];if(s.passo==='compra')return tutti(s).filter(p=>s.qt[p]===null);if(s.passo==='fine')return tutti(s);const i=this.prossimo(s);return tutti(s).filter(p=>!s.bots[p]||!s.nostre&&s.blo[p]<=s.k&&this.ha(s,p,i))},
+ play(s0,p,a){if(s0.phase!=='play'||!a||a.g!==s0.giro)return null;const s=clone(s0);s.n++;s.last=null;s.fs=null;
+  if(s.passo==='compra'){if(s.qt[p]!==null||!Number.isInteger(a.q)||a.q<0||a.q>4||a.q*COSTO>s.pts[p])return null;s.qt[p]=a.q;s.pts[p]-=a.q*COSTO;s.cart[p]=Array.from({length:a.q},cart5);s.ev={t:'compra',p};if(s.qt.some(x=>x===null))return s;
+   const t=somma(s.qt);if(!t){s.passo='fine';s.ev={t:'niente'};return s}s.monte=t*COSTO+BANCO;s.ord=mix(Array.from({length:75},(_,i)=>i+1));s.passo='gioca';s.ev={t:'via'};return s}
+  if(s.passo==='fine'){if(!a.via)return null;return s.giro>=s.to||s.pts.every(x=>x<COSTO)?chiudi(s):this.nuova(s)}
+  const i=this.prossimo(s);
+  if(a.e!==undefined){if(a.e!==s.k)return null;if(s.k>=75||s.nostre&&tutti(s).some(q=>this.ha(s,q,i))){this.auto(s);return s.ev?.t==='premio'?s:null}s.ev={t:'numero',x:s.ord[s.k]};s.k++;if(s.nostre)this.auto(s);return s}
+  if(s.nostre||a.c!==i||s.blo[p]>s.k||!s.cart[p].length)return null;if(!this.ha(s,p,i)){s.blo[p]=s.k+3;s.ev={t:'falso',p,i};return s}this.dai(s,i,[p]);return s},
+ attesa:s=>s.passo==='compra'?60000:9e5,ritardo:s=>s.fs?.fin?300:s.nostre&&s.fs?1300:150,pausa:s=>s.passo==='compra'?900+rnd(1500):s.passo==='fine'?s.bots.every(Boolean)?4000:30000:1300+rnd(2600),
+ cpu(s,p){if(s.passo==='compra')return{g:s.giro,q:Math.min(1+rnd(3),Math.floor(s.pts[p]/COSTO))};if(s.passo==='fine')return{g:s.giro,via:1};return{g:s.giro,c:this.prossimo(s)}}});
 }
