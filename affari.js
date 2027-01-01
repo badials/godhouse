@@ -1,4 +1,4 @@
-// ---- Affari ad Ancona: 28 caselle, dadi, vie da comprare, case, scambi. I disegni stanno in affari-viste.js
+// ---- Godopoli Anconetano: 28 caselle, dadi, vie da comprare, case, scambi. I disegni stanno in affari-viste.js
 {
 // t: via, treno (trasporti), imp (imprevisti), tassa, angoli. g: gruppo, c: prezzo, a: affitto base, k: costo di una casa
 const VIA=(n,b,g,c,a,k)=>({t:'via',n,b,g,c,a,k}),TR=(n,b)=>({t:'tr',n,b,c:200}),IMP={t:'imp',n:'Imprevisti',b:'?'},
@@ -9,7 +9,7 @@ const VIA=(n,b,g,c,a,k)=>({t:'via',n,b,g,c,a,k}),TR=(n,b)=>({t:'tr',n,b,c:200}),
  N=28,FILA=7,LIV=[1,4,9,16,24],GIRO=150,INIZIO=1000,
  // Imprevisti: testo ed effetto (m soldi, v vai a, p passi, o ognuno ti da', f in fila, c a casa costruita)
  CARTE=[['Hai trovato 50 euro nel cappotto dell\'anno scorso',{m:50}],['Vinci la gara di brodetto del quartiere',{m:100}],['Il gabbiano ti ruba il panino. Ne compri un altro',{m:-20}],['Ti rigano la macchina al parcheggio degli Archi',{m:-80}],['Rimborso delle tasse: per una volta va bene',{m:120}],['È il tuo compleanno: ognuno ti regala 30 euro',{o:30}],['Offri i moscioli a tutti: 25 euro a testa',{o:-25}],['Sbagli uscita e ti ritrovi in fila sull\'Asse',{f:1}],['Gita al mare: vai a Portonovo',{v:27}],['Hai un treno da prendere: vai alla Stazione',{v:4}],['Struscio in centro: vai in Corso Garibaldi',{v:15}],['Torna alla Partenza',{v:0}],['Hai dimenticato le chiavi: torna indietro di tre caselle',{p:-3}],['Vento a favore: avanti di due caselle',{p:2}],['Lavori sulla facciata: 30 euro per ogni casa',{c:30}],['Vendi la vecchia bici online',{m:60}],['Dentista. Non aggiungiamo altro',{m:-100}],['Gratta e vinci: hai grattato e hai vinto',{m:75}]];
-GAMES.affari=board({name:'Affari ad Ancona',cat:'tavolo',np:[6],min:2,online:true,cpuNp:4,CAS,CARTE,LIV,GIRO,INIZIO,lun:[12,20,30],lunDef:20,lunTitle:'Quanti turni a testa?',lunBtn:k=>k+' turni',lunLabel:k=>k+' turni a testa',info:'Gira per la città, compra vie e piazze, costruisci e fai pagare chi ci passa. Alla fine vince il più ricco.',
+GAMES.affari=board({name:'Godopoli Anconetano',cat:'tavolo',np:[6],min:2,online:true,cpuNp:4,CAS,CARTE,LIV,GIRO,INIZIO,lun:[12,20,30],lunDef:20,lunTitle:'Quanti turni a testa?',lunBtn:k=>k+' turni',lunLabel:k=>k+' turni a testa',info:'Gira per la città, compra vie e piazze, costruisci e fai pagare chi ci passa. Alla fine vince il più ricco.',
  start(o){const{z,...s}=base('affari',o),r=v=>s.names.map(()=>v);return this.conta(Object.assign(s,{lun:[12,20,30].includes(+o.lun)?+o.lun:20,pos:r(0),sol:r(INIZIO),pr:CAS.map(()=>[-1,0]),fuori:r(0),fila:r(0),giro:1,dop:0,passo:'tira',maz:mix([...CARTE.keys()]),off:null,prop:0,mos:0,ev:null,log:[],fs:null,turn:s.first%s.np}))},
  who:s=>s.phase!=='play'?[]:[s.passo==='scambio'?s.off.q:s.turn],
  sue:(s,p)=>s.pr.map((x,i)=>x[0]===p?i:-1).filter(i=>i>=0),grup:g=>CAS.map((c,i)=>c.t==='via'&&c.g===g?i:-1).filter(i=>i>=0),

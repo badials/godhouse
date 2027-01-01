@@ -1,4 +1,4 @@
-// ---- Affari ad Ancona: tabellone, pedine, contratti e scambi. Le regole stanno in affari.js
+// ---- Godopoli Anconetano: tabellone, pedine, contratti e scambi. Le regole stanno in affari.js
 {
 const{passati,dopo,suona,anima,spiega,capito,att}=VIEWS.aiuti,K='#26130c',G=GAMES.affari,C=G.CAS,GC=['#8a5a34','#6cc4e8','#e070a8','#f08a2c','#e0352b','#f3cf3a','#2a56b8'],PC=['#e0352b','#2f7fe0','#2fae57','#f0a020','#9a4fd0','#20b8b0'],eu=v=>(v<0?'−':'')+String(Math.abs(v)).replace(/\B(?=(\d{3})+$)/g,'.')+' €',
  // Riga e colonna della casella: si parte in basso a destra e si gira in senso orario
