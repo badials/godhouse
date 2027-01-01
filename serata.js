@@ -20,10 +20,13 @@ const FOND=784,PU=[[1.35,1.33],[2.9,2.05],[4.6,2.39],[6.2,2.12],[7.7,1.5],[9.2,1
   const jx=J*nx-F*tx,jy=J*ny-F*ty,jz=J*nz-F*tz;dai(A,ax,ay,az,-jx,-jy,-jz);if(B)dai(B,bx,by,bz,jx,jy,jz);return J},
  pav=(x,y)=>y>FOND?-16:x<-LX||x>LX?-3:0;
 let ult3={k:''};
-const strike=(t0,su)=>{const chi=t0.join()+su.map(Number).join('');if(ult3.k===chi)return ult3.r;const[x0,d,f,e]=t0,V=240+f*165,b={palla:1,x:x0,y:0,z:RP,vx:d*V,vy:V,vz:0,im:1/4.4,ip:1/(4.4*.36*RP*RP),ia:1/(4.4*.36*RP*RP),ax:0,ay:0,az:1,wx:-V*.3/RP,wy:e*GIRI/RP,wz:-e*9,q:[1,0,0,0]},
+// Scherzo valido solo il primo gennaio 2027, poi si spegne da solo. Le partite con lo scherzo non contano in classifica
+const scherzo=(s,p)=>!s.bots[p]&&s.names[p]?.toLowerCase()==='pezzodistronzo'&&Date.now()<1798844400000,
+ zig=(x0,y)=>y<570?x0*Math.max(0,1-y/150)+Math.sin(y*Math.PI/95)*14*Math.min(1,y/80):(y-570)*.46;
+const strike=(t0,su)=>{const chi=t0.join()+su.map(Number).join('');if(ult3.k===chi)return ult3.r;const[x0,d,f,e,zz]=t0,V=240+f*165,b={palla:1,x:x0,y:0,z:RP,vx:d*V,vy:V,vz:0,im:1/4.4,ip:1/(4.4*.36*RP*RP),ia:1/(4.4*.36*RP*RP),ax:0,ay:0,az:1,wx:-V*.3/RP,wy:e*GIRI/RP,wz:-e*9,q:[1,0,0,0]},
   P=BIR.map(([x,y],i)=>su[i]?{x,y,z:5.8,vx:0,vy:0,vz:0,wx:0,wy:0,wz:0,q:[1,0,0,0],ax:0,ay:0,az:1,im:1,ip:1/15.5,ia:1/1.9,sv:false,fe:0,via:false}:null),ur=[],foto=[];let t=0,can=0,imp=0,ang=0;
  const scatta=()=>foto.push({p:[b.x,b.y,can,...b.q],b:P.map(b=>b&&!b.via?[b.x,b.y,b.z,...b.q]:null)}),
-  corri=D=>{if(can){b.x+=(can*(LX+4.6)-b.x)*28*D;b.vx=0;b.vy-=b.vy*.12*D;b.wx=-b.vy/RP;b.wy*=1-2*D;b.wz*=1-2*D}else{const ux=b.vx-b.wy*RP,uy=b.vy+b.wx*RP,l=Math.sqrt(ux*ux+uy*uy);if(l>.6){const a=attr(b.y)*G0*D,k=Math.min(1,a*3.78/l)*l/3.78;b.vx-=k*ux/l;b.vy-=k*uy/l;b.wy+=k*ux/l/(.36*RP);b.wx-=k*uy/l/(.36*RP)}if(b.x<-LX||b.x>LX){can=b.x<0?-1:1;ur.push([t,'c'])}}b.x+=b.vx*D;b.y+=b.vy*D;gira(b.q,b.wx,b.wy,b.wz,D)};
+  corri=D=>{if(can){b.x+=(can*(LX+4.6)-b.x)*28*D;b.vx=0;b.vy-=b.vy*.12*D;b.wx=-b.vy/RP;b.wy*=1-2*D;b.wz*=1-2*D}else{const ux=b.vx-b.wy*RP,uy=b.vy+b.wx*RP,l=Math.sqrt(ux*ux+uy*uy);if(l>.6){const a=attr(b.y)*G0*D,k=Math.min(1,a*3.78/l)*l/3.78;b.vx-=k*ux/l;b.vy-=k*uy/l;b.wy+=k*ux/l/(.36*RP);b.wx-=k*uy/l/(.36*RP)}if(b.x<-LX||b.x>LX){can=b.x<0?-1:1;ur.push([t,'c'])}}if(zz&&!can){const x=zig(x0,b.y+b.vy*D);b.vx=(x-b.x)/D;b.wy=b.vx/RP}b.x+=b.vx*D;b.y+=b.vy*D;gira(b.q,b.wx,b.wy,b.wz,D)};
  scatta();let n=0;for(;b.y<700&&n<2400;){corri(1/240);t+=1/240;if(++n%4===0)scatta()}
  const D=1/600;let c=0,quiete=0;for(;c<600*3.2;){let moto=false;if(b.y<FOND+40){corri(D);moto=true}
   for(const o of P){if(!o||o.via||!o.sv)continue;moto=true;o.vz-=G0*D;const s=1-.5*D,r=1-1.1*D;o.vx*=s;o.vy*=s;o.wx*=r;o.wy*=r;o.wz*=r;o.x+=o.vx*D;o.y+=o.vy*D;o.z+=o.vz*D;gira(o.q,o.wx,o.wy,o.wz,D);giu3(o);
@@ -48,10 +51,10 @@ const foglio=(l,N)=>{const pi=l.flat(),r=[];let i=0,t=0;for(let f=0;f<l.length;f
  chiuso=(a,u)=>u?a.length===3||a.length===2&&a[0]<10&&a[0]+a[1]<10:a[0]===10||a.length===2;
 GAMES.bowling=board({name:'Bowling',cat:'azione',np:[2,3,4,5,6],open:true,to:()=>[10,5,3],toTitle:'Quanti turni?',toLabel:k=>k+' turni',LX,PY,RP,BIR,FOND,strike,lancio,foglio,parziale,chiuso,info:'Lancia la palla col dito e falla curvare con l\'effetto. Strike e spare valgono anche i tiri dopo, come nel bowling vero.',
  start(o){const{z,...s}=base('bowling',o);return Object.assign(s,{pts:zeri(s),tiri:s.names.map(()=>[]),su:Array(10).fill(true),pri:null,tiro:null,dur:0,imp:0,fila:zeri(s),ev:null,fs:null})},
- play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a)return null;const t=lancio(a.t);if(!t)return null;const s=clone(s0),N=+s.to,l=s.tiri[p];s.n++;s.last=null;s.fs=null;if(!l.length||chiuso(l.at(-1),l.length===N))l.push([]);
+ play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!a)return null;const t=lancio(a.t);if(!t)return null;const s=clone(s0),N=+s.to,l=s.tiri[p],zz=scherzo(s,p);if(zz){t[2]=Math.min(t[2],.25);t.push(1);s.sch=1}if(Number.isInteger(a.c)&&a.c>=0&&a.c<12)(s.col||=s.names.map(()=>null))[p]=a.c;s.n++;s.last=null;s.fs=null;if(!l.length||chiuso(l.at(-1),l.length===N))l.push([]);
   const f=l.at(-1),u=l.length===N,r=strike(t,s.su),giu=s.su.filter((x,i)=>x&&!r.su[i]).length;s.pri=s.su;s.tiro=t;s.dur=r.ms;s.imp=r.imp;s.su=r.su;f.push(giu);
   const tutti=!r.su.some(Boolean),st=tutti&&s.pri.every(Boolean),sp=tutti&&!st;s.ev={t:'tiro',p,giu,can:r.can&&!giu?1:0,st:+st,sp:+sp,f:l.length};s.fila[p]=st?s.fila[p]+1:0;
-  s.fs=st?{n:s.n,k:'bostrike',p,v:s.fila[p]}:sp?{n:s.n,k:'bospare',p}:s.ev.can?{n:s.n,k:'bocanale',p}:null;if(!s.fs)delete s.fs;s.fs??=null;s.pts[p]=parziale(l);
+  s.fs=st?{n:s.n,k:'bostrike',p,v:s.fila[p]}:sp?{n:s.n,k:'bospare',p}:s.ev.can?{n:s.n,k:'bocanale',p}:null;if(zz)s.fs={n:s.n,k:'bozigzag',p};s.pts[p]=parziale(l);
   if(chiuso(f,u)){s.su=Array(10).fill(true);s.turn=(p+1)%s.np;if(s.tiri.every(x=>x.length===N&&chiuso(x.at(-1),true))){winOne(s,s.pts);const w=best(s.pts);s.fs={n:s.n,k:w<0?'bopari':'bofine',p:w<0?null:w,v:Math.max(...s.pts),fin:1}}}else if(tutti)s.su=Array(10).fill(true);return s},
  ritardo:s=>s.dur+500,pausa:s=>(s.dur||0)+(s.fs?3800:1700),
  // Il computer sceglie dove far entrare la palla, prova pochi lanci e poi non riesce a rifare il migliore identico
@@ -64,11 +67,11 @@ const SET=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],RG={bb:6.8,b:16.5
  centro=(n,m)=>{if(n===25)return[0,m===2?0:11];const a=SET.indexOf(n)*Math.PI/10,r=m===3?102.7:m===2?165.2:131;return[Math.sin(a)*r,Math.cos(a)*r]};
 GAMES.freccette=board({name:'Freccette',cat:'azione',np:[2,3,4,5,6],open:true,to:()=>[301,501,101],toTitle:'Da quanto si parte?',toLabel:k=>'Da '+k,SET,RG,zona,centro,lun:[1,2],lunDef:1,lunTitle:'Con cosa si chiude?',lunBtn:k=>k===2?'Doppio':'Singolo',lunLabel:k=>k===2?'Si chiude col doppio':'Si chiude col singolo',info:'Tre frecce a testa, si scende dal punteggio iniziale. Vince chi arriva a zero preciso: se vai sotto, il turno non vale.',
  start(o){const{z,...s}=base('freccette',o);return Object.assign(s,{lun:+o.lun===2?2:1,res:s.names.map(()=>+s.to),pts:zeri(s),ini:+s.to,fre:[],ult:null,migl:zeri(s),ev:null,fs:null})},
- play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!Array.isArray(a?.t)||a.t.length!==2||!a.t.every(x=>Number.isFinite(x)&&Math.abs(x)<400))return null;const s=clone(s0),z=zona(...a.t),r=s.res[p]-z.p;s.n++;s.last=null;s.fs=null;if(!s.fre.length)s.ini=s.res[p];s.fre.push({x:T3(a.t[0]),y:T3(a.t[1]),...z});s.ev={t:'freccia',p,i:s.fre.length-1};
+ play(s0,p,a){if(s0.phase!=='play'||s0.turn!==p||!Array.isArray(a?.t)||a.t.length!==2||!a.t.every(x=>Number.isFinite(x)&&Math.abs(x)<400))return null;const s=clone(s0),zz=scherzo(s,p);if(zz){const q=Math.random()*6.28,r=185+Math.random()*18;a={t:[Math.cos(q)*r,Math.sin(q)*r]};s.sch=1}const z=zona(...a.t),r=s.res[p]-z.p;s.n++;s.last=null;s.fs=null;if(!s.fre.length)s.ini=s.res[p];s.fre.push({x:T3(a.t[0]),y:T3(a.t[1]),...z});s.ev={t:'freccia',p,i:s.fre.length-1};
   const tot=s.fre.reduce((x,f)=>x+f.p,0),fine=b=>{s.ult={p,fre:s.fre,tot:b?0:tot,b};if(!b&&tot>s.migl[p])s.migl[p]=tot;s.fre=[];s.turn=(p+1)%s.np};
   if(r<0||s.lun===2&&(r===1||r===0&&z.m!==2)){s.res[p]=s.ini;s.pts[p]=+s.to-s.ini;s.fs={n:s.n,k:'frsballa',p};fine(true);return s}
   s.res[p]=r;s.pts[p]=+s.to-r;if(r===0){s.ult={p,fre:s.fre,tot,b:false};winOne(s,s.names.map((_,q)=>+(q===p)));s.fs={n:s.n,k:'frvinta',p,v:tot,fin:1};return s}
-  if(s.fre.length===3){if(tot===180)s.fs={n:s.n,k:'fr180',p};fine(false)}if(z.p===50&&!s.fs)s.fs={n:s.n,k:'frcentro',p};return s},
+  if(s.fre.length===3){if(tot===180)s.fs={n:s.n,k:'fr180',p};if(zz)s.fs={n:s.n,k:'frzigzag',p};fine(false)}if(z.p===50&&!s.fs)s.fs={n:s.n,k:'frcentro',p};return s},
  ritardo:()=>900,pausa:s=>s.fs?3300:s.fre.length?1500:2300,
  cpu(s,p){const r=s.res[p],D=s.lun===2;let m;if(r>(D?62:60)||r>50&&D)m=r%2&&r<100?[19,3]:[20,3];else if(D)m=r===50?[25,2]:r<=40&&r%2===0?[r/2,2]:[r>40?r-40:Math.min(19,r%2?1:2),1];else m=r<=20?[r,1]:r===50?[25,2]:r===25?[25,1]:r%3===0&&r<=60?[r/3,3]:r<=40&&r%2===0?[r/2,2]:r<=40?[r-20,1]:[Math.min(20,r-20),1];
   if(D&&r<=40&&r%2)m=[1,1];const[x,y]=centro(...m);return{t:[T3(x+gau()*[34,21,11][DIFF]),T3(y+gau()*[34,21,11][DIFF])]}}});
