@@ -8,7 +8,7 @@ const LX=20.75,PY=720,RP=4.25,MURO=29,BIR=[[0,0],[-6,1],[6,1],[-12,2],[0,2],[12,
 // Palla: striscia, prende il legno e poi rotola. L'attrito spinge contro lo strisciamento tra palla e pista, da li' nasce la curva
 const FOND=784,PU=[[1.35,1.33],[2.9,2.05],[4.6,2.39],[6.2,2.12],[7.7,1.5],[9.2,1.02],[10.6,.95],[12.1,1.15],[13.7,1.28]].map(([h,r])=>[h-5.8,r]),G0=386,OLIO=.035,LEGNO=.21,
  // L'olio finisce a 430 piu' o: cambia a ogni turno, uguale per tutti
- attr=(y,o)=>y<430+o?OLIO:y<500+o?OLIO+(LEGNO-OLIO)*(y-430-o)/70:LEGNO,GIRI=150,
+ attr=(y,o)=>y<430+o?OLIO:y<500+o?OLIO+(LEGNO-OLIO)*(y-430-o)/70:LEGNO,GIRI=82,
  gira=(q,x,y,z,D)=>{const[a,b,c,d]=q,h=D/2;q[0]+=h*(-x*b-y*c-z*d);q[1]+=h*(x*a+y*d-z*c);q[2]+=h*(y*a+z*b-x*d);q[3]+=h*(z*a+x*c-y*b);const l=1/Math.sqrt(q[0]*q[0]+q[1]*q[1]+q[2]*q[2]+q[3]*q[3]);q[0]*=l;q[1]*=l;q[2]*=l;q[3]*=l},
  // Corpi rigidi veri: ogni birillo ha posizione, rotazione nello spazio, urti e attrito in tre dimensioni. Solo + - * / e radici, cosi' ogni telefono calcola lo stesso tiro
  giu3=(b)=>{const[w,x,y,z]=b.q;b.ax=2*(x*z+w*y);b.ay=2*(y*z-w*x);b.az=1-2*(x*x+y*y)},
