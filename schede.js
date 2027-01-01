@@ -56,16 +56,17 @@ function lista(){const v=L.filter(x=>!x.del),a=v.filter(x=>!conto(x).fine),f=v.f
  return testa('Schede punteggi')+`<div class="sxc"><button class="sxn" data-z="nuova">${ICA}<span>Nuova scheda<small>Giocate dal vivo? I punti si segnano qui</small></span></button>${sez('In corso',a)}${sez('Finite',f)}${sez('Segnate dagli amici',o)}${v.length||o.length?'':'<p class="sxz">Carte e dadi sul tavolo, punti sul telefono. Scegli il gioco e chi gioca: i totali li fa il sito.</p>'}</div>`}
 function nuova(){const N=V.n,G=Object.keys(MOD).sort((a,b)=>(a==='altro')-(b==='altro')),m=MOD[N.g];
  if(!N.g)return testa('Che gioco è?')+`<div class="sxc"><div class="sxg">${G.map(g=>`<button data-z="g:${g}"><span class="sxi">${ico(g)}</span>${nomeG(g)}</button>`).join('')}</div></div>`;
- const am=(GH.ranked||[]).map(u=>u.name).filter(n=>!N.p.includes(n)),cop=N.p.length>=4&&N.p.length%2===0&&m.tp!=='yatzee',T=m.to.filter(x=>x||m.tp!=='yatzee'),to=N.to;
+ const am=(GH.ranked||[]).map(u=>u.name).filter(n=>!N.p.includes(n)),cop=m.tp==='yatzee'?[]:tagli(N.p.length),T=m.to.filter(x=>x||m.tp!=='yatzee'),to=N.to;
  const lab=x=>m.tp==='bowling'?x+' turni':m.tp==='vinte'?x?x+(x===1?' vittoria':' vittorie'):'Senza limite':x?mila(x)+' punti':'Senza limite',
   chi=N.p.map((n,i)=>`<button data-z="togli:${i}" aria-label="Togli ${esc(n)}">${avn(n)}<b>${esc(n)}</b><i>✕</i></button>`).join('');
  return testa(nomeG(N.g))+`<div class="sxc sxf">${N.g==='altro'?`<h2>Come si chiama?</h2><input id="sxnome" maxlength="24" placeholder="Nome del gioco" aria-label="Nome del gioco" value="${esc(N.n||'')}">`:''}
   <h2>Chi gioca?</h2><div class="sxch">${chi||'<p>Ancora nessuno</p>'}</div><form class="row"><input id="sxp" maxlength="14" autocomplete="off" placeholder="Nome di un altro" aria-label="Nome di un giocatore senza account"><button>Aggiungi</button></form>${am.length?`<div class="sxam">${am.map(n=>`<button data-z="metti:${esc(n)}">${avn(n)}${esc(n)}</button>`).join('')}</div>`:''}
-  ${cop?`<button class="alt sxco" data-z="coppie" aria-pressed="${!!N.c}">${N.c?'✓ ':''}A coppie</button>${N.c?`<p class="sxno">${squadre(N).map(p=>esc(p.n)).join(' contro ')}. Le coppie seguono l'ordine in cui li hai messi.</p>`:''}`:''}
+  ${cop.length?`<h2>Squadre?</h2><div class="sxto">${[0,...cop].map(k=>`<button data-z="coppie:${k}" aria-pressed="${(cop.includes(N.c)?N.c:0)===k}">${k?k===2&&N.p.length>4?N.p.length/2+' coppie':k===2?'A coppie':'2 squadre da '+k:'Ognuno per sé'}</button>`).join('')}</div>${cop.includes(N.c)?`<p class="sxno">${squadre(N).map(p=>`<b>${esc(p.n)}</b>`).join(' contro ')}. Le squadre seguono l'ordine in cui li hai messi.</p>`:''}`:''}
   ${T.length?`<h2>${m.tp==='bowling'?'Quanti turni?':m.tp==='zero'?'Da quanto si parte?':m.el?'A quanto si esce?':'A quanto si vince?'}</h2><div class="sxto">${T.map(x=>`<button data-z="to:${x}" aria-pressed="${to===x&&!N.man}">${lab(x)}</button>`).join('')}</div>${m.tp!=='bowling'?`<label class="sxal">Oppure<input id="sxto" inputmode="numeric" maxlength="6" placeholder="un altro numero" value="${N.man||''}"></label>`:''}`:''}
   ${N.g==='altro'?`<h2>Chi vince?</h2><div class="sxto"><button data-z="lo:0" aria-pressed="${!N.lo}">Chi ha più punti</button><button data-z="lo:1" aria-pressed="${!!N.lo}">Chi ha meno punti</button></div>`:''}</div>
   <footer class="sxb"><button data-z="crea" ${N.p.length>=(['yatzee','bowling'].includes(m.tp)?1:2)?'':'disabled'}>${N.p.length>=(['yatzee','bowling'].includes(m.tp)?1:2)?'Inizia la scheda':'Mancano i giocatori'}</button></footer>`}
-const squadre=N=>N.c&&N.p.length>=4&&N.p.length%2===0?Array.from({length:N.p.length/2},(_,i)=>{const m=N.p.slice(2*i,2*i+2);return{n:m.join(' e '),m}}):N.p.map(n=>({n,m:[n]}));
+// In quanti si puo' stare per squadra: a coppie, oppure meta' e meta'
+const tagli=n=>n>=4&&n%2===0?[...new Set([2,n/2])]:[],squadre=N=>tagli(N.p.length).includes(N.c)?Array.from({length:N.p.length/N.c},(_,i)=>{const m=N.p.slice(N.c*i,N.c*i+N.c);return{n:m.slice(0,-1).join(', ')+' e '+m.at(-1),m}}):N.p.map(n=>({n,m:[n]}));
 // ---- Scheda aperta
 const mia=s=>!s.di,cap=(s,c,p)=>`<span class="sxfa">${facce(s.pl[p])}</span><b>${esc(s.pl[p].n)}</b><strong class="${c.tot[p]<0?'neg':''}">${num(c.tot[p])}</strong>`;
 function scheda(){const s=cerca(V.id);if(!s){V={v:'lista'};return lista()}const c=conto(s),io=mia(s),f={mani:tMani,zero:tZero,vinte:tVinte,yatzee:tYat,bowling:tBow}[s.tp],
@@ -108,9 +109,9 @@ const crea=(g,n,m,to,lo,pl)=>{const k=pl.length,s={id:Date.now().toString(36)+Ma
 function tocco(e){const b=e.target.closest('[data-z]');if(!b||b.disabled||!V)return;const[z,a,q]=[b.dataset.z.split(':')[0],b.dataset.z.slice(b.dataset.z.indexOf(':')+1).split(':')[0],b.dataset.z.split(':')[2]];azione(z,a,q)}
 function azione(z,a,q){const s=V.v==='scheda'?cerca(V.id):null,K=V.k,N=V.n,pri=s&&conto(s).fine;
  if(z==='via')return indietro();if(z==='no'){if(V.dom)V.dom=null;else V.k=null;return disegna()}
- if(z==='nuova'){V={v:'nuova',n:{g:null,p:GH.myName?[GH.myName]:[],to:0,man:0,c:false,lo:0,n:''}};return disegna()}
+ if(z==='nuova'){V={v:'nuova',n:{g:null,p:GH.myName?[GH.myName]:[],to:0,man:0,c:0,lo:0,n:''}};return disegna()}
  if(z==='apri'){V={v:'scheda',id:a};disegna();E.querySelector('.sxc').scrollTop=0;return}
- if(N){if(z==='g'){N.g=a;N.to=MOD[a].to[0];V={...V};disegna();E.querySelector('.sxc').scrollTop=0;return}if(z==='metti')metti(a);if(z==='togli')N.p.splice(+a,1);if(z==='coppie')N.c=!N.c;if(z==='to'){N.to=+a;N.man=0}if(z==='lo')N.lo=+a;
+ if(N){if(z==='g'){N.g=a;N.to=MOD[a].to[0];V={...V};disegna();E.querySelector('.sxc').scrollTop=0;return}if(z==='metti')metti(a);if(z==='togli')N.p.splice(+a,1);if(z==='coppie')N.c=+a;if(z==='to'){N.to=+a;N.man=0}if(z==='lo')N.lo=+a;
   if(z==='crea'){const m=MOD[N.g];return crea(N.g,N.g==='altro'?N.n.trim()||'Partita':nomeG(N.g),m,N.man||N.to,m.lo||N.lo,m.tp==='yatzee'?N.p.map(n=>({n,m:[n]})):squadre(N))}Sound.tic();return disegna()}
  if(!s||!mia(s))return;
  if(z==='altro'){V.k=null;V.dom={t:esc(s.n),b:[...(conto(s).fine?s.fin?[['riapri','Riapri la partita']]:[]:[['chiudi','Chiudi la partita adesso']]),['rivincita','Nuova scheda, stessi giocatori'],['elimina','Elimina la scheda','rosso']]};return disegna()}
