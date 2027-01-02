@@ -1,7 +1,7 @@
 // ---- Punti, Re del mese, obiettivi e premi. Tutto si ricava dalla scheda del giocatore: non serve salvare altro
 var PREMI=(()=>{
 // Quanto vale una vittoria: 1 per i giochi lampo, 3 per quelli lunghi, 2 per tutti gli altri
-const P1='tris quattro sette corsa ruba memory dubito nero impiccato blackjack braccio basket rigori hockey vero vicino prima codice numeri fortuna'.split(' '),P3='tressette scopone chiamata bazziga burraco scala40 pinnacola machiavelli ramino poker affari scacchi indizi lupi nomi mago tabu conquista'.split(' '),
+const P1='tris quattro sette corsa ruba memory dubito nero impiccato blackjack braccio basket rigori hockey vero vicino prima codice numeri fortuna'.split(' '),P3='party tressette scopone chiamata bazziga burraco scala40 pinnacola machiavelli ramino poker affari scacchi indizi lupi nomi mago tabu conquista'.split(' '),
  peso=g=>P1.includes(g)?1:P3.includes(g)?3:2,
  punti=u=>Object.entries(u.games||{}).reduce((a,[g,v])=>a+(GAMES[g]&&!GAMES[g].coop?(+v.w||0)*peso(g):0),0),
  INIZIO='2026-12',mese=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,scorso=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return mese(d)},
