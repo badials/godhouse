@@ -140,7 +140,7 @@ const ini=s=>s.game==='poker'?+s.to:INI;
 VIEWS.crediti={giochi:['roulette','slot','mezzo','bingo','corsa','blackjack','poker'],
  delta:(s,p)=>Math.round(s.pts[p]-ini(s)),
  // Conto nuovo dopo una partita. Chi arriva a zero ricomincia da 1000
- somma(c,d){const o={v:c?.v??INI,b:c?.b||0};o.v+=d;if(o.v<=0){o.v=INI;o.b++}return o},
+ somma(c,d){const o={v:c?.v??INI,b:c?.b||0};o.v+=d;o.m=Math.max(c?.m||0,o.v);if(o.v<=0){o.v=INI;o.b++}return o},
  banda(l,io){const r=l.filter(u=>u.cr||u.name===io).map(u=>({n:u.name,a:u.avatar,v:u.cr?.v??INI,b:u.cr?.b||0})).sort((a,b)=>b.v-a.v),me=r.find(x=>x.n===io);
   return`<div class="cre"><div class="cre-i">${fiche(0,'#c9302a').replace('>0<','>G<')}<span>Il tuo conto<b>${num(me?.v??INI)} crediti</b></span></div>${r.length>1?`<ol>${r.slice(0,8).map(x=>`<li class="${x.n===io?'io':''}"><em>${GH.esc(x.n)}</em><b>${num(x.v)}</b>${x.b?`<small>${x.b===1?'al verde una volta':'al verde '+x.b+' volte'}</small>`:''}</li>`).join('')}</ol>`:''}<p>Crediti finti: non valgono soldi e non si comprano. Si muovono solo nelle partite online tra amici.</p></div>`}};
 }

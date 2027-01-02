@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=8351b348"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=af014bb2"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -487,7 +487,7 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 <script src="birra.js?v=b2fe7aa2"></script>
 <script src="birra-viste.js?v=326b2a07"></script>
 <script src="casino.js?v=1a05e3de"></script>
-<script src="casino-viste.js?v=078bc9a9"></script>
+<script src="casino-viste.js?v=3d97444c"></script>
 <script src="conquista.js?v=2e2e46fb"></script>
 <script src="conquista-viste.js?v=40dc8a1a"></script>
 <script src="tasselli.js?v=6aff49ef"></script>
@@ -497,7 +497,7 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 <script src="party-viste.js?v=dcdfa4e8"></script>
 <script src="voci.js?v=3a0640cc"></script>
 <script src="festa.js?v=7d545f5c"></script>
-<script src="premi.js?v=f1a0d3e9"></script>
+<script src="premi.js?v=c96adc46"></script>
 <script src="mese.js?v=7c159afb"></script>
 <script src="elenco.js?v=cf3b594a"></script>
 <script src="icone.js?v=41668731"></script>
@@ -579,7 +579,9 @@ function avatar(a){if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a))return
  const s=n%4,v=[10,9,8,1][n>>2];return`<span class="av"><svg viewBox="${v===1?['14 14 72 72','12 14 76 76','14 88 72 72','12 8 76 76'][s]:v===10?'20 1 60 60':'18 2 64 64'}" aria-hidden="true"><path d="M0-40h100v240H0z" fill="${bg[v===1?(s+1)%4:s]}"/>${v===1?ACE[s]:half(s,v)}</svg></span>`}
 const TITLES={badials:['Master','<svg viewBox="0 0 100 70" role="img" aria-label="Master"><path d="M10 60L3 18l24 17L50 5l23 30 24-17-7 42z" fill="#f7c53f" stroke="#26130c" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="42" r="7" fill="#c5281f"/></svg>'],
  tarantolax9562:['Primo iscritto','<svg viewBox="0 0 70 84" role="img" aria-label="Primo iscritto"><g stroke="#26130c" stroke-width="5" stroke-linejoin="round"><path d="M20 44L10 80l14-6 8 7 6-30zM50 44l10 36-14-6-8 7-6-30z" fill="#c5281f"/><circle cx="35" cy="30" r="26" fill="#23528f"/></g><circle cx="35" cy="30" r="19" fill="none" stroke="#fbf0d6" stroke-width="3"/><path d="M29 23l8-6v26" fill="none" stroke="#fbf0d6" stroke-width="7"/></svg>']},
- nm=n=>{const t=Object.hasOwn(TITLES,n)&&TITLES[n];return t?`<span class="nn${n.length>10?' lg':''}"><span class="tx">${esc(n)}</span><span class="ms" title="${t[0]}">${t[1]}<i>(${t[0]})</i></span></span>`:esc(n)};
+ // Targhetta colorata dietro al nome, se l'ha scelta e sbloccata
+ tinta=n=>{const u=ranked.find(x=>x.name===n),k=u?.tg;return k&&Object.hasOwn(PREMI.TARGHE,k)&&PREMI.ha(u,'n',k)?`<n-c class="nc nc-${k}">${esc(n)}</n-c>`:esc(n)},
+ nm=n=>{const t=Object.hasOwn(TITLES,n)&&TITLES[n];return t?`<span class="nn${n.length>10?' lg':''}"><span class="tx">${tinta(n)}</span><span class="ms" title="${t[0]}">${t[1]}<i>(${t[0]})</i></span></span>`:tinta(n)};
 // Nome con titoli conquistati (corto: solo l'icona, per i posti al tavolo)
 const nmt=(n,corto)=>{const t=MESE.tag(n,corto);return t?`<span class="nmt${corto?' co':''}">${nm(n)}${t}</span>`:nm(n)};
 const people=new Map();
@@ -718,7 +720,7 @@ function place(){if(!S)return;const W=innerWidth;for(const e of document.querySe
   if(me){k='giu';y=r.top-h-4;if(y<8){k='su';y=r.top+24}}else if(r.right<W/2&&r.width>120&&$('seats').offsetHeight>$('seats').offsetWidth*.4&&getComputedStyle($('seats')).flexDirection==='column'){k='lato';x=r.right+12;y=Math.max(8,r.top+r.height/2-h/2)}else{k='su';y=r.bottom+10}
   e.className='bub '+k;e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--t',Math.max(16,Math.min(w-16,cx-x))+'px')}}
 // GOAAAL! a tutto schermo, con i semi delle carte al posto dei coriandoli
-const confetti=()=>fill(26,(_,i)=>{const z=22+Math.random()*34|0;return`<svg width="${z}" height="${z*(i%4>1?2.5:1)}" style="left:${Math.random()*100|0}%;animation-duration:${(1.6+Math.random()*1.8).toFixed(2)}s;animation-delay:-${(Math.random()*2).toFixed(2)}s"><use href="#p${i%4}"/></svg>`}).join(''),
+const confetti=()=>fill(26,(_,i)=>{const z=22+Math.random()*34|0,c=PREMI.CORI[store.get('cori')],k=c&&c.length>2?c.slice(1):0;if(k)return`<svg viewBox="0 0 40 40" width="${z}" height="${z}" style="left:${Math.random()*100|0}%;animation-duration:${(1.6+Math.random()*1.8).toFixed(2)}s;animation-delay:-${(Math.random()*2).toFixed(2)}s">${k[i%k.length]}</svg>`;return`<svg width="${z}" height="${z*(i%4>1?2.5:1)}" style="left:${Math.random()*100|0}%;animation-duration:${(1.6+Math.random()*1.8).toFixed(2)}s;animation-delay:-${(Math.random()*2).toFixed(2)}s"><use href="#p${i%4}"/></svg>`}).join(''),
  letters=(t,d=0)=>[...t].map((c,i)=>`<i style="animation-delay:${(d+i*.08).toFixed(2)}s,${(d+.6+i*.07).toFixed(2)}s">${c===' '?'&nbsp;':c}</i>`).join('');
 function party(s){const p=s.last.p;$('goal').className='';$('goal').innerHTML=confetti()+pic(p)+`<div class="w" aria-label="Goal!">${letters('GOAAAL!')}</div><p>${nm(s.names[p])}: ${s.goals[p]} goal</p>`;$('goal').hidden=false;Sound.goal()}
 // Tris, scala, somma: le tre carte si girano a tutto schermo, per tutti
@@ -1126,14 +1128,24 @@ function podio(){latoPc();const P=PREMI,k=P.mese(),f=periodo==='m'?u=>P.delMese(
 $('quando').onclick=e=>{const b=e.target.closest('button');if(b){periodo=b.dataset.q;store.set('periodo',periodo);podio()}};
 // ---- Obiettivi: avviso quando se ne completa uno, elenco con i progressi, scelta di dorso e tavolo
 const ioU=()=>ranked.find(u=>u.name===myName);let codaP=[],codaT=0;
-const premioH=o=>o.t==='a'?avatar('a'+(AVC+PREMI.DA+o.p)):o.t==='d'?`<svg class="dorp" viewBox="0 0 40 56" aria-hidden="true"><defs><pattern id="pd-${o.p}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">${PREMI.DORSI[o.p][1]}</pattern></defs><rect width="40" height="56" rx="5" fill="#fbf1d9"/><rect x="3" y="3" width="34" height="50" rx="3" fill="url(#pd-${o.p})"/></svg>`:`<i class="tvl" style="background:${PREMI.TAVOLI[o.p][1]}"></i>`,
- premioN=o=>o.t==='a'?`avatar «${VIEWS.avatari[PREMI.DA+o.p][0]}»`:o.t==='d'?`dorso «${PREMI.DORSI[o.p][0]}»`:`tavolo «${PREMI.TAVOLI[o.p][0]}»`;
-function nuoviPremi(){const u=ioU();if(!u)return;const f=PREMI.fatti(u),v=store.get('ob-'+myId);store.set('ob-'+myId,f);if(!v)return;codaP.push(...f.filter(i=>!v.includes(i)));mostraPremio()}
+let nPd=0;const premioH=o=>o.t==='a'?avatar('a'+(AVC+PREMI.DA+o.p)):o.t==='d'?`<svg class="dorp" viewBox="0 0 40 56" aria-hidden="true"><defs><pattern id="pd${++nPd}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">${PREMI.DORSI[o.p][1]}</pattern></defs><rect width="40" height="56" rx="5" fill="#fbf1d9"/><rect x="3" y="3" width="34" height="50" rx="3" fill="url(#pd${nPd})"/></svg>`:o.t==='t'?`<i class="tvl" style="background:${PREMI.TAVOLI[o.p][1]}"></i>`:o.t==='n'?`<i class="tgl"><n-c class="nc nc-${o.p}">${esc((myName||'Nome').slice(0,7))}</n-c></i>`:`<i class="crl">${fill(3,(_,i)=>{const c=PREMI.CORI[o.p].slice(1);return o.p?`<svg viewBox="0 0 40 40">${c[i%c.length]}</svg>`:`<svg><use href="#p${[0,1,3][i]}"/></svg>`}).join('')}</i>`,
+ premioN=o=>o.t==='a'?`avatar «${VIEWS.avatari[PREMI.DA+o.p][0]}»`:o.t==='d'?`dorso «${PREMI.DORSI[o.p][0]}»`:o.t==='t'?`tavolo «${PREMI.TAVOLI[o.p][0]}»`:o.t==='n'?`targhetta «${PREMI.TARGHE[o.p]}»`:`coriandoli «${PREMI.CORI[o.p][0]}»`;
+function nuoviPremi(){const u=ioU();if(!u)return;const f=PREMI.fatti(u),v=store.get('ob-'+myId);store.set('ob-'+myId,f);if(!v)return;const z=f.filter(i=>!v.includes(i));
+ // Piu' di tre insieme: un avviso solo
+ if(z.length>3)codaP.push({i:premioH(PREMI.OB[z[0]]),t:z.length+' obiettivi completati',s:'Tocca per vedere i premi che hai sbloccato',f:obiettivi});else codaP.push(...z);mostraPremio()}
 function mostraPremio(){if(codaT||!codaP.length)return;const z=codaP.shift(),o=PREMI.OB[z],e=document.createElement('button');e.className='avvp';e.innerHTML=o===undefined?`<span class="avt">${z.i}</span><span><b>${esc(z.t)}</b><small>${esc(z.s)}</small></span>`:`<span>${premioH(o)}</span><span><b>Obiettivo: ${o.n}</b><small>Hai sbloccato: ${premioN(o)}</small></span>`;e.onclick=()=>{e.remove();if(o)obiettivi();else z.f()};document.body.append(e);Sound.fanfare();navigator.vibrate?.([50,40,90]);codaT=setTimeout(()=>{e.remove();codaT=0;mostraPremio()},5200)}
-function obiettivi(){const u=ioU()||{},f=PREMI.fatti(u),n=x=>String(x).replace(/\B(?=(\d{3})+$)/g,'.'),ora=store.get('dorso')||'blu',tv=store.get('tavolo')||'',
-  sc=(t,l,sel)=>`<div class="scpp">${Object.keys(l).map(k=>{const ok=PREMI.ha(u,t,k),o={t,p:k};return`<button data-${t==='d'?'dorso':'tav'}="${k}" aria-pressed="${k===sel}" ${ok?'':'disabled'}>${premioH(o)}<small>${ok?l[k][0]:'🔒 '+PREMI.OB.find(z=>z.t===t&&z.p===k).n}</small></button>`}).join('')}</div>`;
- sheet('Obiettivi e premi',`<p>Completati <b>${f.length} su ${PREMI.OB.length}</b>. Gli avatar sbloccati li trovi in Account, Avatar.</p><h3>Dorso delle carte</h3>${sc('d',PREMI.DORSI,ora)}<h3>Tavolo</h3>${sc('t',PREMI.TAVOLI,tv)}<h3>Obiettivi</h3><div class="obl">${PREMI.OB.map((o,i)=>{const v=Math.min(o.q,o.v(u)),ok=v>=o.q;return`<div class="${ok?'ok':''}">${premioH(o)}<div><b>${o.n}</b><small>${o.d}</small><i><u style="width:${v/o.q*100}%"></u></i><em>${ok?'✓ Fatto':n(v)+' / '+n(o.q)}</em></div></div>`}).join('')}</div>`)}
-$('miei').onclick=obiettivi;$('titoli').onclick=()=>MESE.elenco();$('riass').onclick=()=>MESE.apri();$('shb').addEventListener('click',e=>{const b=e.target.closest('[data-dorso],[data-tav]');if(!b)return;const y=$('sheet').scrollTop;if(b.dataset.dorso!=null){store.set('dorso',b.dataset.dorso);PREMI.dorso(b.dataset.dorso)}else store.set('tavolo',b.dataset.tav);obiettivi();$('sheet').scrollTop=y});PREMI.dorso(store.get('dorso'));
+let premiAp=new Set(['fare']);
+function obiettivi(){const u=ioU()||{},P=PREMI,f=P.fatti(u),n=x=>String(x).replace(/\B(?=(\d{3})+$)/g,'.'),
+  sel={d:store.get('dorso')||'blu',t:store.get('tavolo')||'',n:u.tg||'',k:store.get('cori')||''},
+  sez=(id,t,x,c)=>`<details class="pse" data-pse="${id}" ${premiAp.has(id)?'open':''}><summary><b>${t}</b><span>${x}</span></summary>${c}</details>`,
+  sc=(t,l,tit)=>{const k=Object.keys(l),a=k.filter(x=>P.ha(u,t,x));return sez(t,tit,a.length+' su '+k.length,`<div class="scpp">${[...a,...k.filter(x=>!a.includes(x))].map(x=>{const ok=a.includes(x);return`<button data-pr="${t}" data-v="${x}" aria-pressed="${x===sel[t]}" ${ok?'':'disabled'}>${premioH({t,p:x})}<small>${ok?(t==='n'?l[x]:l[x][0]):'🔒 '+P.OB.find(z=>z.t===t&&z.p===x).n}</small></button>`}).join('')}</div>`)},
+  q=o=>Math.min(1,o.v(u)/o.q),riga=o=>{const v=Math.min(o.q,o.v(u)),ok=v>=o.q;return`<div class="${ok?'ok':''}">${premioH(o)}<div><b>${o.n}</b><small>${o.d}</small><i><u style="width:${v/o.q*100}%"></u></i><em>${ok?'✓ Fatto':n(v)+' / '+n(o.q)}</em><small class="pre">Premio: ${premioN(o)}</small></div></div>`},
+  da=P.OB.filter((_,i)=>!f.includes(i)).sort((a,b)=>q(b)-q(a)),fa=P.OB.filter((_,i)=>f.includes(i));
+ sheet('Obiettivi e premi',`<p>Completati <b>${f.length} su ${P.OB.length}</b>. Gli avatar sbloccati li trovi in Account, Avatar.</p>`
+  +sez('fare','Da completare',da.length,`<p>In cima quelli a cui ti manca meno.</p><div class="obl">${da.map(riga).join('')}</div>`)+(fa.length?sez('fatti','Completati',fa.length,`<div class="obl">${fa.map(riga).join('')}</div>`):'')
+  +sc('n',P.TARGHE,'Targhetta del nome')+sc('d',P.DORSI,'Dorso delle carte')+sc('t',P.TAVOLI,'Tavolo')+sc('k',P.CORI,'Coriandoli'))}
+$('miei').onclick=obiettivi;$('titoli').onclick=()=>MESE.elenco();$('riass').onclick=()=>MESE.apri();$('shb').addEventListener('toggle',e=>{const k=e.target.dataset?.pse;if(k)premiAp[e.target.open?'add':'delete'](k)},true);
+$('shb').addEventListener('click',async e=>{const b=e.target.closest('[data-pr]');if(!b)return;const y=$('sheet').scrollTop,t=b.dataset.pr,v=b.dataset.v;if(t==='n'){const u=ioU(),o=u?.tg||'';if(!u||o===v)return;u.tg=v;FB.setTarga(v).then(ranking).catch(()=>{u.tg=o;msg('Non riesco a salvare la targhetta: controlla la connessione')})}else store.set({d:'dorso',t:'tavolo',k:'cori'}[t],v);if(t==='d')PREMI.dorso(v);if(t==='k'){const c=document.createElement('div');c.className='cori pv';c.innerHTML=confetti();document.body.append(c);setTimeout(()=>c.remove(),2600)}obiettivi();$('sheet').scrollTop=y});PREMI.dorso(store.get('dorso'));
 // ---- Inviti ricevuti. Durante una partita online l'invito si vede per pochi secondi, poi torna quando si finisce o si esce
 let rooms=[],inviteNow=null;const told=new Set(),zitti=new Set(),chiama=x=>x.code+x.s.inv[myName]+(x.s.sq2?.[myName]||0),playing=()=>mode==='net'&&S&&(S.phase==='play'||S.phase==='hand');let zittoT=0,zittoK='';
 function showInvites(){const l=rooms.filter(x=>x.s.phase==='wait'&&typeof invited(x.s,myName)==='string'&&!x.s.ids.includes(myId)&&x.s.ids.includes('')&&x.s.names.includes(x.s.inv[myName])&&Date.now()-(x.s.iq?.[myName]||x.at)<15*6e4).sort((a,b)=>b.at-a.at),keys=l.map(chiama);
@@ -1170,7 +1182,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2027-01-02-9';let newest='';
+const VERSION='2027-01-02-10';let newest='';
 const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c','schede':'ee442dbe'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('segnap').onclick=()=>carica('schede').then(()=>SCHEDE.apri()).catch(()=>msg('Non riesco ad aprire le schede: controlla la connessione'));$('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
@@ -1246,5 +1258,5 @@ window.startSite=api=>{FB=api;FB.onUser(user)};window.siteError=t=>amsg(t);
 }
 </script>
 <script src="sala.js?v=3d8dcb1a"></script>
-<script type="module" src="online.js?v=93d46039"></script>
+<script type="module" src="online.js?v=3fab5e43"></script>
 </body></html>

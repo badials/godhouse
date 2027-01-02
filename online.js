@@ -59,6 +59,7 @@ try{
    leggi:async()=>(await F.getDocs(F.query(F.collection(db,'rooms'),F.where('t','==','posta')))).docs.map(d=>({id:d.id,...d.data()})),
    segna:(id,st,ri)=>F.runTransaction(db,async t=>{const o=wrap(await t.get(room(id)));if(o)t.update(room(id),{n:o.n+1,st,...(ri===undefined?{}:{ri})})})},
   richieste:spente=>F.updateDoc(F.doc(db,'users',auth.currentUser.uid),{nr:spente}),
+  setTarga:tg=>F.updateDoc(F.doc(db,'users',auth.currentUser.uid),{tg}),
   setAvatar:avatar=>F.updateDoc(F.doc(db,'users',auth.currentUser.uid),{avatar}),
   person:async id=>wrap(await F.getDoc(F.doc(db,'users',id))),
   getRoom:async k=>wrap(await F.getDoc(room(k))),
