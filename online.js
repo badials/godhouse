@@ -52,6 +52,10 @@ try{
   // Richieste a tutti: chi le spegne non le riceve (gli inviti fatti proprio a lui arrivano sempre)
   // Schede dei punteggi dal vivo: un testo solo, riunito a quello gia' salvato
   schede:fai=>F.runTransaction(db,async t=>{const r=F.doc(db,'users',auth.currentUser.uid),u=wrap(await t.get(r));if(!u)throw new Error('scheda utente');const s=fai(u.sp);t.update(r,{sp:s});return s}),
+  // Consigli e problemi: un documento ciascuno tra le stanze, senza data di scadenza
+  posta:{manda:v=>F.setDoc(room('POSTA-'+Date.now().toString(36)+'-'+auth.currentUser.uid.slice(0,5)),{...v,n:1,t:'posta'}),
+   leggi:async()=>(await F.getDocs(F.query(F.collection(db,'rooms'),F.where('t','==','posta')))).docs.map(d=>({id:d.id,...d.data()})),
+   segna:(id,st,ri)=>F.runTransaction(db,async t=>{const o=wrap(await t.get(room(id)));if(o)t.update(room(id),{n:o.n+1,st,...(ri===undefined?{}:{ri})})})},
   richieste:spente=>F.updateDoc(F.doc(db,'users',auth.currentUser.uid),{nr:spente}),
   setAvatar:avatar=>F.updateDoc(F.doc(db,'users',auth.currentUser.uid),{avatar}),
   person:async id=>wrap(await F.getDoc(F.doc(db,'users',id))),
