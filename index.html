@@ -1012,9 +1012,9 @@ $('felt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retur
 
 $('felt').onsubmit=e=>{e.preventDefault();const f=e.target;if(f.dataset.talk){const t=f.t.value.trim();if(!t)return;f.reset();return chat(null,t)}VIEWS[S.game].submit?.(f,nowV)};
 // ---- Messaggi veloci: solo frasi pronte. Stanno in un documento a parte (CODICE-chat), cosi' non disturbano le mosse
-const PHRASES=['Bella!','Che fortuna!','Muoviti!','Grande!','Ahia…','Nooo!','Ci sei?','Buona partita!','Ti è andata bene','Adesso vinco io','😂','😎','👏','😭','😡','🍀','🔥','❤️','Vacce a beve','Andamo bè','E na madonna','Cu sei oh','Ma famo davero davero','Ho sbajato','C\'hai più culo che anima','A cojó','Pozzi arde','🤣','🤦','🤡','🙈','😱','😴','💪','🍻','Buon anno!'];
+const PHRASES=['Bella!','Che fortuna!','Muoviti!','Grande!','Ahia…','Nooo!','Ci sei?','Buona partita!','Ti è andata bene','Adesso vinco io','😂','😎','👏','😭','😡','🍀','🔥','❤️','Vacce a beve','Andamo bè','E na madonna','Cu sei oh','Ma famo davero davero','Ho sbajato','C\'hai più culo che anima','A cojó','Pozzi arde','🤣','🤦','🤡','🙈','😱','😴','💪','🍻','Buon anno!','Tra un po\' famo notte','Te movi?!','Endio','Non piagne','Te moccighi i gomiti','Fai piano che Gabriele dorme','Fa ben bè','SCI OH!','Ciacca l\'aio','Sci, do volte','No va bè'];
 // L'ordine di PHRASES non si cambia: nei messaggi viaggia solo il numero
-const GRUPPI=[['Le nostre',18,27],['Faccine',10,18,27,35],['Altre frasi',0,10]];if(MESE.capodanno())GRUPPI.unshift(['Capodanno',35,36]);
+const GRUPPI=[['Le nostre',18,27,36,47],['Faccine',10,18,27,35],['Altre frasi',0,10]];if(MESE.capodanno())GRUPPI.unshift(['Capodanno',35,36]);
 $('phr').innerHTML=GRUPPI.map(([h,...z])=>{const l=[];for(let a=0;a<z.length;a+=2)for(let i=z[a];i<z[a+1];i++)l.push(i);const f=h==='Faccine';return`<h3>${h}</h3><div class="${f?'pfa':'pfr'}">${l.map(i=>`<button data-t="${i}">${PHRASES[i]}</button>`).join('')}</div>`}).join('');
 $('chatb').onclick=$('chat2').onclick=()=>$('phr').hidden=!$('phr').hidden;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#phr,#chatb,#chat2'))$('phr').hidden=true});
@@ -1170,7 +1170,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2027-01-02-5';let newest='';
+const VERSION='2027-01-02-6';let newest='';
 const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c','schede':'ee442dbe'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('segnap').onclick=()=>carica('schede').then(()=>SCHEDE.apri()).catch(()=>msg('Non riesco ad aprire le schede: controlla la connessione'));$('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
