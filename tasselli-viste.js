@@ -1,4 +1,4 @@
-// ---- Battaglia di parole: tabellone, tasselli da trascinare o toccare, poteri. Le regole stanno in tasselli.js
+// ---- Bigatto: tabellone, tasselli da trascinare o toccare, poteri. Le regole stanno in tasselli.js
 {
 const{passati,dopo,suona,anima,spiega,capito,att}=VIEWS.aiuti,K='#26130c',G=GAMES.tasselli,{N,LET,ALF,TAB,POT}=G,
  BON={T:['3P','Parola per tre'],D:['2P','Parola per due'],t:['3L','Lettera per tre'],d:['2L','Lettera per due'],g:['','Regalo: un potere a caso'],'*':['★','Centro: la prima parola passa di qui']},

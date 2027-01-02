@@ -1,4 +1,4 @@
-// ---- Battaglia di parole: parole incrociate sul tabellone, caselle che moltiplicano e poteri. I disegni stanno in tasselli-viste.js
+// ---- Bigatto: parole incrociate sul tabellone, caselle che moltiplicano e poteri. I disegni stanno in tasselli-viste.js
 {
 const N=11,LET={a:[12,1],b:[3,5],c:[6,2],d:[4,3],e:[11,1],f:[3,5],g:[3,4],h:[2,6],i:[11,1],l:[6,2],m:[5,3],n:[6,2],o:[12,1],p:[4,3],q:[1,10],r:[7,2],s:[6,2],t:[6,2],u:[4,3],v:[3,4],z:[2,8]},ALF=Object.keys(LET),
  // T: parola x3, D: parola x2, t: lettera x3, d: lettera x2, g: regalo (un potere), *: centro
@@ -27,7 +27,7 @@ const N=11,LET={a:[12,1],b:[3,5],c:[6,2],d:[4,3],e:[11,1],f:[3,5],g:[3,4],h:[2,6
     const va=(q,w,re,m,toc)=>{if(m.length&&toc&&w.length>1&&(q===N||g[C(a,q)]==='.')&&(w.length===2?DUE.has(w):w.length<10&&esiste(w)))out.push(m.map(x=>[...x]));if(q===N||w.length>8)return;const l=g[C(a,q)];if(l!=='.'){if(pf(w+l))va(q+1,w+l,re,m,true);return}
      const t=toc||vic(a,q),us=new Set();for(let i=0;i<re.length;i++){const x=re[i];if(us.has(x))continue;us.add(x);if(!pf(w+x)||!inc(a,q,x))continue;va(q+1,w+x,[...re.slice(0,i),...re.slice(i+1)],[...m,[C(a,q),x,0]],t)}};va(b,'',ra,[],false)}}
   return out};
-const G=GAMES.tasselli=board({name:'Battaglia di parole',cat:'tavolo',mostra:['tavolo','cruci'],np:[2,3,4],cpuNp:3,N,LET,ALF,TAB,CEN,POT,giudica,sbagliate,mosse,diz,to:np=>np>2?[6,4,8]:[8,5,12],toTitle:'Quante mosse a testa?',toLabel:k=>k+' mosse a testa',info:'Incrocia le parole sul tabellone, sfrutta le caselle che moltiplicano e usa i poteri: furto, gelo, jolly e altri. Chi fa più punti vince.',
+const G=GAMES.tasselli=board({name:'Bigatto',cat:'tavolo',mostra:['tavolo','cruci'],np:[2,3,4],cpuNp:3,N,LET,ALF,TAB,CEN,POT,giudica,sbagliate,mosse,diz,to:np=>np>2?[6,4,8]:[8,5,12],toTitle:'Quante mosse a testa?',toLabel:k=>k+' mosse a testa',info:'Incrocia le parole sul tabellone, sfrutta le caselle che moltiplicano e usa i poteri: furto, gelo, jolly e altri. Chi fa più punti vince.',
  start(o){const{z,...s}=base('tasselli',o),sac=mix(ALF.flatMap(l=>Array(Math.round(LET[l][0]*(o.np>2?1.6:1))).fill(l))),pw=mix([0,1,2,3,4,5]).slice(0,3);Object.assign(s,{pts:z(),g:'.'.repeat(N*N),jo:[],sac,ra:[],pw:s.names.map(()=>[...pw]),gel:0,fa:s.names.map(()=>0),pas:0,migl:s.names.map(()=>null),ev:null,fs:null});s.ra=s.names.map(()=>this.pesca(s,[]));return s},
  // Sette lettere, con almeno due vocali e due consonanti finche' si puo'
  pesca(s,l){l=[...l];const voc=x=>'aeiou'.includes(x);while(l.length<7&&s.sac.length){const v=l.filter(voc).length,c=l.length-v,man=7-l.length;let i=s.sac.length-1;if(2-v>=man&&v<2){const k=s.sac.findIndex(voc);if(k>=0)i=k}else if(2-c>=man&&c<2){const k=s.sac.findIndex(x=>!voc(x));if(k>=0)i=k}l.push(s.sac.splice(i,1)[0])}return l},

@@ -490,8 +490,8 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 <script src="casino-viste.js?v=078bc9a9"></script>
 <script src="conquista.js?v=2e2e46fb"></script>
 <script src="conquista-viste.js?v=40dc8a1a"></script>
-<script src="tasselli.js?v=654889c2"></script>
-<script src="tasselli-viste.js?v=77a9633f"></script>
+<script src="tasselli.js?v=6aff49ef"></script>
+<script src="tasselli-viste.js?v=6e534e58"></script>
 <script src="mini.js?v=b028b19c"></script>
 <script src="party.js?v=c8ed592e"></script>
 <script src="party-viste.js?v=dcdfa4e8"></script>
@@ -1170,7 +1170,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2027-01-02-6';let newest='';
+const VERSION='2027-01-02-7';let newest='';
 const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c','schede':'ee442dbe'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('segnap').onclick=()=>carica('schede').then(()=>SCHEDE.apri()).catch(()=>msg('Non riesco ad aprire le schede: controlla la connessione'));$('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
