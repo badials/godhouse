@@ -20,7 +20,7 @@ input{background:var(--card);color:var(--dark);padding:10px 14px;width:100%;font
 .c{display:block;width:100%;aspect-ratio:100/170;border-radius:7%/4%;box-shadow:0 3px 8px #0006}
 @keyframes drop{from{transform:translateY(var(--from,60px)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="giochi.css?v=af014bb2"></head><body>
+</style><link rel="stylesheet" href="giochi.css?v=0d4107eb"></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="20" r="15.500" fill="#fbf0d6" stroke="#c5281f" stroke-width="1.800"/><g fill="#c5281f"><path id="pt" d="M20 20C15 15 15.500 9 20 5.500 24.500 9 25 15 20 20z"/><use href="#pt" transform="rotate(90 20 20)"/><use href="#pt" transform="rotate(180 20 20)"/><use href="#pt" transform="rotate(270 20 20)"/></g><path d="M12 12l16 16M28 12L12 28" stroke="#23528f" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="20" r="4.200" fill="#efb41c" stroke="#26130c" stroke-width="1.1" stroke-linejoin="round"/></symbol>
@@ -469,7 +469,7 @@ GAMES.goal={name:'Goal',kind:'goal',np:[2],open:true,info:'Uno contro uno: attra
 };
 </script>
 <script src="giochi.js?v=517c3b1d"></script>
-<script src="viste.js?v=6fb3d381"></script><script src="scala.js?v=74006149"></script><script src="scala-viste.js?v=707b6dda"></script><script src="tavolo.js?v=83dc357a"></script><script src="parole.js?v=aeaafaa0"></script><script src="tavolo-viste.js?v=d6bcccec"></script><script src="amici.js?v=4bcb4b1f"></script><script src="azione.js?v=fd3dd204"></script><script src="amici-viste.js?v=d39e501c"></script><script src="jungo.js?v=23a512f7"></script><script src="jungo-viste.js?v=37b1bc26"></script><script src="hockey.js?v=113590a1"></script><script src="hockey-viste.js?v=e89a726a"></script><script src="serata.js?v=2e819263"></script><script src="serata-viste.js?v=1a41a11f"></script><script src="coop.js?v=3056bdac"></script><script src="coop-viste.js?v=d09d6133"></script><script src="avventura.js?v=910ee471"></script><script src="avventura-viste.js?v=bbeace49"></script><script src="difesa.js?v=ec2ed2f6"></script><script src="difesa-viste.js?v=f0f026d8"></script><script src="mente.js?v=3f7f45ae"></script><script src="mente-viste.js?v=589d5423"></script><script src="sfide.js?v=cb396d53"></script>
+<script src="viste.js?v=6fb3d381"></script><script src="scala.js?v=74006149"></script><script src="scala-viste.js?v=707b6dda"></script><script src="tavolo.js?v=83dc357a"></script><script src="parole.js?v=aeaafaa0"></script><script src="tavolo-viste.js?v=d6bcccec"></script><script src="amici.js?v=4bcb4b1f"></script><script src="azione.js?v=fd3dd204"></script><script src="amici-viste.js?v=d39e501c"></script><script src="jungo.js?v=23a512f7"></script><script src="jungo-viste.js?v=37b1bc26"></script><script src="hockey.js?v=113590a1"></script><script src="hockey-viste.js?v=e89a726a"></script><script src="serata.js?v=2e819263"></script><script src="serata-viste.js?v=0d5bcf5b"></script><script src="coop.js?v=3056bdac"></script><script src="coop-viste.js?v=d09d6133"></script><script src="avventura.js?v=910ee471"></script><script src="avventura-viste.js?v=bbeace49"></script><script src="difesa.js?v=ec2ed2f6"></script><script src="difesa-viste.js?v=f0f026d8"></script><script src="mente.js?v=3f7f45ae"></script><script src="mente-viste.js?v=589d5423"></script><script src="sfide.js?v=cb396d53"></script>
 <script src="sfide-viste.js?v=68dfe934"></script>
 <script src="colpi.js?v=f0081122"></script>
 <script src="colpi-viste.js?v=3e0bde0e"></script>
@@ -1182,7 +1182,7 @@ function showTables(l){l=rooms=l.filter(x=>x.at>Date.now()-2*36e5).map(x=>({code
 $('tables').onclick=e=>{const b=e.target.closest('button');if(b)online(()=>join(b.dataset.r))};
 
 // ---- Avviso di aggiornamento: confronta questa versione con versione.json sul sito
-const VERSION='2027-01-02-10';let newest='';
+const VERSION='2027-01-02-11';let newest='';
 const IMPRONTE={'arcade':'ac09ae4f','arcade2':'a47a06e5','soli':'97c90a70','soli2':'c64f430c','carte':'091484c2','dizionario':'52b44bbc','sium':'b61b911c','schede':'ee442dbe'};window.IMPRONTE=IMPRONTE;
 async function news(){if(document.hidden||location.protocol==='file:')return;try{const v=(await(await fetch('versione.json?t='+Date.now(),{cache:'no-store'})).json()).versione;if(v&&v!==VERSION){newest=v;$('news').hidden=false}}catch{}}
 $('segnap').onclick=()=>carica('schede').then(()=>SCHEDE.apri()).catch(()=>msg('Non riesco ad aprire le schede: controlla la connessione'));$('reload').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newest));news();setInterval(news,6e5);document.addEventListener('visibilitychange',news);
