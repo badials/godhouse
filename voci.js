@@ -12,7 +12,7 @@ addEventListener('unhandledrejection',e=>{errori.push(String(e.reason?.message||
 const leggiChat=d=>{try{const l=JSON.parse(d?.j||'[]');return Array.isArray(l)?l:[]}catch{return[]}},letti=()=>GH.store.get('voci-letti')||0,
  daLeggere=()=>msg.filter(m=>m.d>letti()&&m.u!==GH.myName).length,segnaLetti=()=>{if(msg.length)GH.store.set('voci-letti',msg.at(-1).d)},
  cambiaChat=f=>GH.FB.change(STANZA,o=>{const l=f(leggiChat(o));return l&&{n:(o?.n||0)+1,t:'chat',j:JSON.stringify(l.slice(-80))}});
-function ascolta(){ferma?.();ferma=null;if(!GH.FB?.watch||!GH.myId)return;ferma=GH.FB.watch(STANZA,d=>{const prima=msg.at(-1)?.d||0;msg=leggiChat(d);if(v==='chat'&&!document.hidden){segnaLetti();chat()}else if(prima&&msg.at(-1)?.d>prima&&msg.at(-1).u!==GH.myName&&!$('home').hidden)Sound.ding?.();fondo()},()=>{ferma=null});if(capo())contaPosta()}
+function ascolta(){ferma?.();ferma=null;if(!GH.FB?.watch||!GH.myId)return;ferma=GH.FB.watch(STANZA,d=>{const prima=msg.at(-1)?.d||0;msg=leggiChat(d);if(v==='chat'&&!document.hidden){segnaLetti();chat()}else if(prima&&msg.at(-1)?.d>prima&&msg.at(-1).u!==GH.myName&&!$('home').hidden)Sound.ding?.();fondo()},()=>{ferma=null});if(capo()){contaPosta();if(/[?&]posta\b/.test(location.search)){history.replaceState(history.state,'',location.pathname);if(!$('home').hidden)apri('posta')}}}
 const contaPosta=()=>GH.FB.posta?.leggi().then(l=>{lista=l;nuove=l.filter(x=>x.st==='nuova').length;fondo()}).catch(()=>{});
 // ---- Tasti in fondo alla pagina iniziale
 function fondo(){const e=$('fondo');if(!e)return;const n=daLeggere(),u=msg.at(-1);
@@ -43,6 +43,6 @@ function apri(t){if(t==='posta'&&!capo())return;if(!E){E=document.createElement(
   E.addEventListener('change',async e=>{if(e.target.id!=='vof'||!e.target.files[0])return;try{foto=await riduci(e.target.files[0]);$('vofp').innerHTML=`<img src="${foto}" alt="Anteprima"><button type="button" class="alt" data-nofoto="1">Togli</button>`}catch{avviso('Questa immagine non si apre: prova con un\'altra')}e.target.value=''})}
  v=t;$('home').hidden=true;E.hidden=false;E.innerHTML='';try{history.pushState({vo:1},'')}catch{}if(t==='chat'){segnaLetti();chat();fondo();GH.ranking?.().then(()=>v==='chat'&&chat())}else if(t==='posta')posta();else modulo(t)}
 function esci(ind){if(!v)return;v='';E.hidden=true;E.innerHTML='';$('home').hidden=false;fondo();if(!ind)try{if(history.state?.vo)history.back()}catch{}}
-addEventListener('popstate',()=>v&&esci(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&v==='chat'){segnaLetti();chat()}});
+addEventListener('popstate',()=>v&&esci(true));navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.posta&&capo()&&!$('home').hidden){if(v)esci(true);apri('posta')}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&v==='chat'){segnaLetti();chat()}});
 document.addEventListener('click',e=>{const b=e.target.closest('#fondo [data-v],#vocib');if(b)apri(b.dataset.v||'chat')});
 return{apri,ascolta,fondo,via:()=>v&&esci(true)}})();

@@ -53,7 +53,9 @@ try{
   // Schede dei punteggi dal vivo: un testo solo, riunito a quello gia' salvato
   schede:fai=>F.runTransaction(db,async t=>{const r=F.doc(db,'users',auth.currentUser.uid),u=wrap(await t.get(r));if(!u)throw new Error('scheda utente');const s=fai(u.sp);t.update(r,{sp:s});return s}),
   // Consigli e problemi: un documento ciascuno tra le stanze, senza data di scadenza
-  posta:{manda:v=>F.setDoc(room('POSTA-'+Date.now().toString(36)+'-'+auth.currentUser.uid.slice(0,5)),{...v,n:1,t:'posta'}),
+  posta:{async manda(v){const id='POSTA-'+Date.now().toString(36)+'-'+auth.currentUser.uid.slice(0,5);await F.setDoc(room(id),{...v,n:1,t:'posta'});
+    // Un avviso sul telefono di badials, solo per i problemi. Se non parte, la segnalazione e' comunque salvata
+    if(v.k==='p'&&NOTI)auth.currentUser.getIdToken().then(gettone=>fetch(NOTI,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({gettone,posta:id}),keepalive:true})).catch(()=>{})},
    leggi:async()=>(await F.getDocs(F.query(F.collection(db,'rooms'),F.where('t','==','posta')))).docs.map(d=>({id:d.id,...d.data()})),
    segna:(id,st,ri)=>F.runTransaction(db,async t=>{const o=wrap(await t.get(room(id)));if(o)t.update(room(id),{n:o.n+1,st,...(ri===undefined?{}:{ri})})})},
   richieste:spente=>F.updateDoc(F.doc(db,'users',auth.currentUser.uid),{nr:spente}),

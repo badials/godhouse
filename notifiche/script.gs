@@ -55,7 +55,17 @@ function servizio_(u) { var m = /^(https:\/\/([a-z0-9.-]+))\//i.exec(u || ''); r
 function avviso_(s, da, codice) { var g = s.inf && typeof s.inf.g === 'string' ? s.inf.g.slice(0, 40) : '', d = s.inf && typeof s.inf.d === 'string' ? s.inf.d.slice(0, 60) : ''; return { t: g ? da + ' ti invita: ' + g : 'Invito da ' + da, b: (d ? d + '. ' : '') + 'Tocca per entrare.', c: codice }; }
 function dai_(x) { return ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON); }
 function doGet() { return dai_({ chiave: mia_().pub }); }
+// Segnalazione di un problema: avvisa solo badials. La segnalazione deve esserci davvero, essere nuova e appena scritta; un avviso solo per ognuna
+function posta_(q) { if (typeof q.gettone !== 'string' || !/^[\w.-]{20,4000}$/.test(q.gettone) || !/^POSTA-[a-z0-9]{6,12}-[A-Za-z0-9]{5}$/.test(q.posta)) return dai_({ errore: 'richiesta' });
+  var doc = function (p) { var r = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + PROGETTO + '/databases/(default)/documents/' + p, { headers: { Authorization: 'Bearer ' + q.gettone }, muteHttpExceptions: true }); return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()).fields : null; }, tx = function (f, n) { return String(f && f.stringValue || '').slice(0, n); };
+  var r = doc('rooms/' + q.posta); if (!r || tx(r.t, 9) !== 'posta' || tx(r.k, 2) !== 'p' || tx(r.st, 9) !== 'nuova' || !r.d || !(Math.abs(Date.now() - Number(r.d.integerValue || r.d.doubleValue)) < 600000)) return dai_({ errore: 'posta' });
+  var c = CacheService.getScriptCache(); if (c.get(q.posta)) return dai_({ errore: 'fatto' }); c.put(q.posta, '1', 1500);
+  var n = doc('names/badials'), id = n && n.uid && n.uid.stringValue, p = id && doc('push/' + id), v = p && p.s && p.s.arrayValue && p.s.arrayValue.values || [], k = mia_(), esiti = [], m = JSON.stringify({ t: 'Problema segnalato da ' + tx(r.u, 20), b: tx(r.x, 120), g: 'posta' });
+  v.slice(0, 4).forEach(function (x) { try { var o = JSON.parse(x.stringValue), or = servizio_(o.endpoint); if (!or) return;
+    esiti.push(UrlFetchApp.fetch(o.endpoint, { method: 'post', contentType: 'application/octet-stream', headers: { Authorization: vapid_(k, or), 'Content-Encoding': 'aes128gcm', TTL: '86400', Urgency: 'high' }, payload: s_(cifra_(m, o.keys.p256dh, o.keys.auth)), muteHttpExceptions: true }).getResponseCode()); } catch (y) { esiti.push(0); } });
+  return dai_({ telefoni: esiti.length, arrivati: esiti.filter(function (x) { return x >= 200 && x < 300; }).length, esiti: esiti }); }
 function doPost(e) { var q; try { q = JSON.parse(e.postData.contents); } catch (x) { return dai_({ errore: 'richiesta' }); }
+  if (q.posta !== undefined) return posta_(q);
   if (typeof q.gettone !== 'string' || !/^[\w.-]{20,4000}$/.test(q.gettone) || !/^[A-Z0-9]{4}$/.test(q.codice || '') || !/^[a-z0-9_]{3,14}$/.test(q.a || '')) return dai_({ errore: 'richiesta' });
   var doc = function (p) { var r = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + PROGETTO + '/databases/(default)/documents/' + p, { headers: { Authorization: 'Bearer ' + q.gettone }, muteHttpExceptions: true }); return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()).fields : null; };
   // L'invito deve esserci davvero nella stanza: il nome di chi invita viene da li', non da chi chiama
